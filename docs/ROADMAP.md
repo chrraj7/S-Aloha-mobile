@@ -166,7 +166,13 @@ The following features are already implemented:
 - Connection tests and API diagnostics.
 - Explicit support for local self-signed servers.
 - Language settings.
-- Time-zone settings.
+- Organisation identity from `GET /api/organisation`, readable before sign-in: name, logo
+  (light and dark), sign-in message and support contact, shown alongside S-Aloha; nothing
+  changes when the organisation sets none ([#8](https://github.com/chrraj7/S-Aloha-mobile/issues/8)).
+- Times shown in the organisation's time zone (`timeZone` from the same route), with the
+  offset when the device is elsewhere; calendar dates (due dates) never converted ([#8](https://github.com/chrraj7/S-Aloha-mobile/issues/8)).
+- Compatibility: test the app against the latest S-Aloha release (v1.1.0: sign-in, session
+  restoration, incident list), then name the compatible version in the README.
 - Privacy settings.
 - App version and build information.
 - App update handling.
