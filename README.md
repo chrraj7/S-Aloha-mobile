@@ -38,6 +38,16 @@ S-Aloha Mobile is an Expo client for reviewing incidents from an S-Aloha account
 - View recent incidents in read-only mode through `GET /api/incidents`.
 - Send the `Authorization: Bearer` and `X-S-Aloha: 1` headers with API calls.
 
+## Compatibility
+
+| S-Aloha | Status | Checked |
+|---|---|---|
+| [v1.1.1](https://github.com/chrraj7/S-Aloha/releases/tag/v1.1.1) | Compatible | 2026-12-11 |
+
+Checked against the parent project's demo stack (`docker-compose.demo.yml`) running the published `v1.1.1` images, by running this app's API client (`src/api.ts`) with Node.js for the three demo accounts (`demo.admin`, `demo.manager`, `demo.user`): sign-in with `returnToken`, session restore through `GET /api/auth/me`, the incident list and the fields the app reads, sign-out, and a wrong password (HTTP 401). Both addresses were checked: the web interface (nginx), recommended outside a development network, and the API port 8080. The screens themselves were not run on a device.
+
+Signing out deletes the token from SecureStore, but S-Aloha does not revoke tokens on the server: a token stays valid until it expires (`Jwt:ExpiryHours`, 8 hours by default), as the parent project's security reference states.
+
 ## Quick Start
 
 **Requirements:** Node.js 22.13+ or 24.3+ (CI uses 24), npm, an accessible S-Aloha instance, and Expo Go or an iOS/Android simulator.
