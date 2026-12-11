@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, ApiError, type Incident } from '../src/api';
+import { api, ApiError, type Incident, type Organisation } from '../src/api';
 import { BrandMark } from '../src/brandMark';
 import { colors, radius, typography } from '../src/theme';
 import { clearToken } from '../src/session';
+import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -13,6 +14,7 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [org, setOrg] = useState<Organisation | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -27,7 +29,7 @@ export default function HomeScreen() {
     } finally { setLoading(false); }
   }, [router]);
 
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useFocusEffect(useCallback(() => { void load(); void loadOrganisation().then(setOrg); }, [load]));
 
   async function logout() {
     try { await api.logout(); } catch { /* Expired sessions can still be cleared locally. */ }
@@ -38,7 +40,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <View style={styles.identity}><BrandMark size={34} /><View><Text style={styles.eyebrow}>S-ALOHA · MOBILE</Text><Text style={styles.title}>Hello{displayName ? `, ${displayName}` : ''}</Text></View></View>
+          <View style={styles.identity}><BrandMark size={34} /><View><Text style={styles.eyebrow}>{shortNameOf(org).toUpperCase()} · MOBILE</Text><Text style={styles.title}>Hello{displayName ? `, ${displayName}` : ''}</Text></View></View>
           <Pressable accessibilityRole="button" onPress={logout} style={styles.logout}><Text style={styles.logoutText}>Sign out</Text></Pressable>
         </View>
         <View style={styles.hero}>
@@ -56,7 +58,7 @@ export default function HomeScreen() {
             <Text style={styles.cardMeta}>{incident.status || 'Unknown status'} · {incident.affectedService || 'Service not specified'}</Text>
           </View>
         ))}
-        <Text style={styles.note}>Read-only mobile preview · <Text style={styles.noteStrong}>AGPLv3 source code</Text></Text>
+        <Text style={styles.note}>Read-only mobile preview · <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.noteStrong}>AGPLv3 source code</Text></Text>
       </ScrollView>
     </SafeAreaView>
   );

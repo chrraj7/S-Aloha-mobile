@@ -12,6 +12,9 @@ The following features are already implemented:
 - Session restoration at launch, validated through `GET /api/auth/me`.
 - Sign-out through `POST /api/auth/logout`.
 - Read-only review of recent incidents through `GET /api/incidents`.
+- Organisation identity from `GET /api/organisation`, read before sign-in: logo, name, sign-in
+  message and support contact on the login screen, short name in the header; nothing changes
+  when the organisation sets none or on an S-Aloha version without the route.
 - `Authorization: Bearer` and `X-S-Aloha: 1` API headers.
 - Expo Router navigation with login and home screens.
 - iOS and Android identifiers configured in `app.json`.
@@ -166,13 +169,11 @@ The following features are already implemented:
 - Connection tests and API diagnostics.
 - Explicit support for local self-signed servers.
 - Language settings.
-- Organisation identity from `GET /api/organisation`, readable before sign-in: name, logo
-  (light and dark), sign-in message and support contact, shown alongside S-Aloha; nothing
-  changes when the organisation sets none ([#8](https://github.com/chrraj7/S-Aloha-mobile/issues/8)).
-- Times shown in the organisation's time zone (`timeZone` from the same route), with the
-  offset when the device is elsewhere; calendar dates (due dates) never converted ([#8](https://github.com/chrraj7/S-Aloha-mobile/issues/8)).
-- Compatibility: test the app against the latest S-Aloha release (v1.1.0: sign-in, session
-  restoration, incident list), then name the compatible version in the README.
+- Times shown in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the
+  offset when the device is elsewhere; calendar dates (due dates) never converted, as soon as a
+  screen shows a time ([#8](https://github.com/chrraj7/S-Aloha-mobile/issues/8)).
+- Compatibility: test the app against each S-Aloha release, then name it in the README (v1.1.1
+  checked on 2026-12-11).
 - Privacy settings.
 - App version and build information.
 - App update handling.

@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { api } from '../src/api';
+import { api, type Organisation } from '../src/api';
 import { BrandMark } from '../src/brandMark';
 import { colors, radius, typography } from '../src/theme';
 import { saveToken } from '../src/session';
+import { loadOrganisation, logoOf, SOURCE_URL, supportActionsOf } from '../src/organisation';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -13,6 +14,18 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [org, setOrg] = useState<Organisation | null>(null);
+
+  useEffect(() => { void loadOrganisation().then(setOrg); }, []);
+
+  // Without any setting, the screen is exactly the S-Aloha one (ORG-02).
+  const logo = logoOf(org);
+  const orgName = org?.name?.trim() ?? '';
+  const message = org?.loginMessage?.trim() ?? '';
+  const support = supportActionsOf(org);
+  // The logo keeps its proportions: 46 px high, as wide as its shape asks, at most 160 px.
+  const [ratio, setRatio] = useState(1);
+  useEffect(() => { if (logo) Image.getSize(logo, (w, h) => { if (h) setRatio(w / h); }, () => {}); }, [logo]);
 
   async function submit() {
     setError(''); setBusy(true);
@@ -28,10 +41,18 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.header}>
-          <BrandMark size={46} />
-          <View><Text style={styles.brand}>S-Aloha</Text><Text style={styles.brandSub}>ITIL Platform</Text></View>
-        </View>
+        {logo || orgName ? (
+          // Co-branding: the organisation first, S-Aloha still named (ORG-04); dark logo, else the light one (ORG-05).
+          <View style={styles.header}>
+            {logo ? <Image accessibilityLabel={orgName ? `${orgName} logo` : 'Organisation logo'} resizeMode="contain" source={{ uri: logo }} style={[styles.logo, { width: Math.min(46 * ratio, 160) }]} /> : <BrandMark size={46} />}
+            <View style={styles.headerText}>{orgName ? <Text style={styles.brand}>{orgName}</Text> : null}<Text style={styles.brandSub}>with S-Aloha</Text></View>
+          </View>
+        ) : (
+          <View style={styles.header}>
+            <BrandMark size={46} />
+            <View><Text style={styles.brand}>S-Aloha</Text><Text style={styles.brandSub}>ITIL Platform</Text></View>
+          </View>
+        )}
         <View style={styles.intro}>
           <Text style={styles.kicker}>ITIL PLATFORM FOR IT</Text>
           <Text style={styles.title}>Manage IT service, from incidents to improvement.</Text>
@@ -40,6 +61,7 @@ export default function LoginScreen() {
         <View style={styles.card}>
           <Text style={styles.formTitle}>Sign in</Text>
           <Text style={styles.formSubtitle}>With your Active Directory account.</Text>
+          {message ? <Text style={styles.message}>{message}</Text> : null /* sign-in message, plain text (ORG-06) */}
           <Text style={styles.label}>Username</Text>
           <TextInput autoCapitalize="none" autoCorrect={false} onChangeText={setUsername} placeholder="first.last" placeholderTextColor={colors.tertiary} style={styles.input} value={username} returnKeyType="next" />
           <Text style={styles.label}>Password</Text>
@@ -48,8 +70,14 @@ export default function LoginScreen() {
           <Pressable accessibilityRole="button" disabled={busy || !username || !password} onPress={submit} style={({ pressed }) => [styles.button, (busy || !username || !password) && styles.disabled, pressed && styles.pressed]}>
             {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={styles.buttonText}>Sign in</Text>}
           </Pressable>
-          <Text style={styles.source}>Source code · AGPLv3</Text>
+          <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.source}>Source code · AGPLv3</Text>
         </View>
+        {support.length ? (
+          <View style={styles.support}>
+            <Text style={styles.supportTitle}>Need help?</Text>
+            {support.map((a) => <Text accessibilityRole="link" key={a.url} onPress={() => void Linking.openURL(a.url)} style={styles.supportLink}>{a.label}</Text>)}
+          </View>
+        ) : null}
         <Text style={styles.footer}>Your credentials are verified by your organization’s directory.</Text>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -60,6 +88,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28 },
   header: { alignItems: 'center', flexDirection: 'row', gap: 12, marginBottom: 34 },
+  logo: { height: 46 },
+  headerText: { flexShrink: 1 },
   brand: { color: colors.text, fontFamily: typography.display, fontSize: 22, fontWeight: '600', letterSpacing: 0.2 },
   brandSub: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, marginTop: 3 },
   intro: { marginBottom: 24 },
@@ -77,6 +107,10 @@ const styles = StyleSheet.create({
   buttonText: { color: '#04101f', fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   disabled: { opacity: 0.5 }, pressed: { opacity: 0.8 },
   error: { backgroundColor: colors.accentRedSoft, borderColor: colors.accentRed, borderLeftWidth: 3, borderRadius: radius.control, color: colors.text, fontFamily: typography.body, fontSize: 13, marginTop: 12, padding: 10 },
+  message: { borderLeftColor: colors.accentBlue, borderLeftWidth: 2, color: colors.text, fontFamily: typography.body, fontSize: 13, lineHeight: 19, marginBottom: 6, paddingLeft: 10 },
+  support: { alignItems: 'center', gap: 6, marginTop: 18 },
+  supportTitle: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
+  supportLink: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '600' },
   source: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, marginTop: 18, textAlign: 'center' },
   footer: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, lineHeight: 18, marginTop: 20, textAlign: 'center' },
 });

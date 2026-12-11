@@ -36,6 +36,7 @@ S-Aloha Mobile is an Expo client for reviewing incidents from an S-Aloha account
 - Store the session token with Expo SecureStore.
 - Restore the session at launch (`GET /api/auth/me`) and sign out (`POST /api/auth/logout`).
 - View recent incidents in read-only mode through `GET /api/incidents`.
+- Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
 - Send the `Authorization: Bearer` and `X-S-Aloha: 1` headers with API calls.
 
 ## Compatibility

@@ -10,6 +10,19 @@ export type Incident = {
   affectedService?: string | null;
 };
 
+/**
+ * Organisation identity (`GET /api/organisation`, readable without a session). Unset text fields are
+ * empty strings; a logo is the hash of its version, or `null` when there is none.
+ */
+export type Organisation = {
+  timeZone: string;
+  name: string;
+  shortName: string;
+  loginMessage: string;
+  support: { email: string; phone: string; url: string };
+  logos: { clair: string | null; sombre: string | null };
+};
+
 /** Error returned by the S-Aloha API; `status` is 0 when the server could not be reached. */
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -67,6 +80,20 @@ export const api = {
   me: () => authorized<SessionUser>('/auth/me'),
 
   incidents: () => authorized<Incident[]>('/incidents'),
+
+  /** The organisation's identity, before sign-in; `null` on an S-Aloha version without it (HTTP 404). */
+  organisation: async () => {
+    try {
+      return await request<Organisation>('/organisation');
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return null;
+      throw e;
+    }
+  },
+
+  /** Logo address; its hash in the query keeps the cached image until the logo changes. */
+  logoUrl: (theme: 'clair' | 'sombre', hash: string) =>
+    `${API_URL}/api/organisation/logo?theme=${theme}&v=${encodeURIComponent(hash)}`,
 
   logout: async () => {
     const token = await getToken();
