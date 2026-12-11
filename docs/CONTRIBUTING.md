@@ -4,7 +4,7 @@ Thank you for contributing to S-Aloha Mobile. For major changes, open an issue f
 
 ## Local Environment
 
-1. Install Node.js 22.13+ or 24.3+ (the CI uses 24) and npm.
+1. Install Node.js 22.13+, 24.3+ or 26+ (the CI uses 26) and npm.
 2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` for your S-Aloha instance.
 3. Install the locked dependencies with `npm ci`.
 4. Start the application with `npm run start`.

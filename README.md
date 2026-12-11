@@ -51,7 +51,7 @@ Signing out deletes the token from SecureStore, but S-Aloha does not revoke toke
 
 ## Quick Start
 
-**Requirements:** Node.js 22.13+ or 24.3+ (CI uses 24), npm, an accessible S-Aloha instance, and Expo Go or an iOS/Android simulator.
+**Requirements:** Node.js 22.13+, 24.3+ or 26+ (CI uses 26), npm, an accessible S-Aloha instance, and Expo Go or an iOS/Android simulator.
 
 ```bash
 git clone https://github.com/chrraj7/S-Aloha-mobile.git
