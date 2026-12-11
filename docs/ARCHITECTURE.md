@@ -16,7 +16,8 @@ app/index.tsx ──────────────────────
                                ├── /api/auth/login   (Expo SecureStore)
                                ├── /api/auth/me
                                ├── /api/auth/logout
-                               └── /api/incidents
+                               ├── /api/incidents
+                               └── /api/organisation (+ /logo), no session
                                     │
                                     ▼
                                S-Aloha API (parent server)
@@ -25,8 +26,8 @@ app/index.tsx ──────────────────────
 ## Navigation and Screens
 
 - `app/_layout.tsx` configures the global Stack navigator, the dark screen background, and the light status bar.
-- `app/index.tsx` reads the stored token and redirects to `/home` or `/login`.
-- `app/login.tsx` collects credentials, calls `api.login`, stores the token, then replaces the route with `/home`.
+- `app/index.tsx` starts loading the organisation, reads the stored token and redirects to `/home` or `/login`.
+- `app/login.tsx` collects credentials, calls `api.login`, stores the token, then replaces the route with `/home`. When the organisation has set its identity, the screen is co-branded: its logo and name, "with S-Aloha", its sign-in message and its support contact (mail, phone and link actions).
 - `app/home.tsx` loads the profile and incidents, and allows logout. A missing or rejected token (HTTP 401) clears the local session and returns the user to login.
 
 The screens are React Native components and use `SafeAreaView` to account for system areas. Expo Router provides declarative navigation.
@@ -36,6 +37,12 @@ The screens are React Native components and use `SafeAreaView` to account for sy
 `src/api.ts` reads `EXPO_PUBLIC_API_URL` and uses `http://localhost:8080`, the API port of the parent Docker Compose stack, as the default. The client adds the `/api` prefix, the `X-S-Aloha: 1` header, and the `Authorization: Bearer` header when a token is available. Login sends `returnToken: true`, so the API returns the session token in the response body in addition to its cookie.
 
 The `api.me`, `api.incidents`, and `api.logout` functions retrieve the token from session storage before making requests. Failures raise an `ApiError` carrying the HTTP status (`0` when the server cannot be reached); screens branch on that status, never on the message text. Incidents are displayed in read-only mode in this version.
+
+## Organisation
+
+`src/organisation.ts` loads `GET /api/organisation` once per launch, before sign-in (the route needs no session), and keeps the result for the screens: name, short name, sign-in message, support contact, logo hashes and time zone. The logo is read from `GET /api/organisation/logo` with its hash in the query, so the cached image is kept until the logo changes; the dark-background version comes first, as the app has a single dark theme. Without any setting, or on an S-Aloha version without the route (HTTP 404), the screens are exactly the S-Aloha ones; an unreachable server is retried at the next screen.
+
+Times: every time the app shows must use the organisation's time zone (`timeZone`), with the offset when the device is elsewhere, and calendar dates (due dates) are never converted (S-Aloha rules ORG-11 and ORG-13). The app shows no time yet.
 
 ## Session and Security
 

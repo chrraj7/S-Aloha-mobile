@@ -1,0 +1,40 @@
+import { api, type Organisation } from './api';
+
+let pending: Promise<Organisation | null> | null = null;
+
+/**
+ * The organisation, loaded once per launch, before sign-in. An older S-Aloha (no route) gives `null`
+ * and the app looks as it does without any setting; an unreachable server gives `null` too, and the
+ * next call tries again.
+ */
+export function loadOrganisation(): Promise<Organisation | null> {
+  pending ??= api.organisation().catch(() => {
+    pending = null;
+    return null;
+  });
+  return pending;
+}
+
+/** The dark-background logo first (the app has a single dark theme), then the light one. */
+export function logoOf(org: Organisation | null): string | null {
+  if (org?.logos?.sombre) return api.logoUrl('sombre', org.logos.sombre);
+  if (org?.logos?.clair) return api.logoUrl('clair', org.logos.clair);
+  return null;
+}
+
+/** Name shown in headers: the short name, then the name, then S-Aloha. */
+export const shortNameOf = (org: Organisation | null) => org?.shortName?.trim() || org?.name?.trim() || 'S-Aloha';
+
+/** Support actions that the organisation has set, in display order. */
+export function supportActionsOf(org: Organisation | null): { label: string; url: string }[] {
+  const s = org?.support;
+  if (!s) return [];
+  return [
+    s.email && { label: s.email, url: `mailto:${s.email}` },
+    s.phone && { label: s.phone, url: `tel:${s.phone.replace(/[^\d+]/g, '')}` },
+    s.url && { label: 'Support site', url: s.url },
+  ].filter((a): a is { label: string; url: string } => !!a);
+}
+
+/** The app's source code (AGPLv3), linked from every screen. */
+export const SOURCE_URL = 'https://github.com/chrraj7/S-Aloha-mobile';
