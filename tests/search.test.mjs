@@ -19,3 +19,11 @@ test('a snippet on one line, cut when long', () => {
   assert.equal(snippetOf('x'.repeat(300)).length, 220);
   assert.equal(snippetOf(null), '');
 });
+
+test('similar cases: for indexed types only, without those already linked', async () => {
+  const { suggestsSimilar, unlinked } = await import('../src/search.ts');
+  assert.deepEqual(['incident', 'problem', 'article', 'request', 'change'].map(suggestsSimilar), [true, true, true, false, false]);
+  const hits = [{ type: 'problem', id: 5, reference: 'PRB-2026-0005', title: 'a', status: '', snippet: '' }, { type: 'article', id: 3, reference: 'KB-2026-0003', title: 'b', status: '', snippet: '' }];
+  assert.deepEqual(unlinked(hits, [{ type: 'problem', id: 5 }]).map((h) => h.id), [3]);
+  assert.deepEqual(unlinked(hits, [{ type: 'incident', id: 5 }]).length, 2);
+});

@@ -227,6 +227,9 @@ export const api = {
   /** What S-Aloha indexes for reuse (published articles, known errors and resolved problems, resolved incidents), best match first. */
   search: async (text: string, limit = 20) => hitsOf(await authorized<unknown>(`/search${query({ q: text.trim(), limit })}`)),
 
+  /** Records like this one that S-Aloha indexes for reuse (resolved incidents, known errors and resolved problems, published articles), best match first. */
+  similar: async (type: string, id: number, limit = 5) => hitsOf(await authorized<unknown>(`/search/similar${query({ type, id, limit })}`)),
+
   /** The user's notifications, newest first, and how many are unread. */
   notifications: async () => inboxOf(await authorized<unknown>('/notifications')),
 

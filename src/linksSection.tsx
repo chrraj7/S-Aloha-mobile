@@ -7,6 +7,7 @@ import {
   destinationOf, groupedLinks, isFinished, needsProblem, parentActionOf, referenceOf, typeLabel,
   type Family, type LinkedRecord, type Relative,
 } from './links';
+import { snippetOf, suggestsSimilar, unlinked, type SearchHit } from './search';
 import { colors, radius, typography } from './theme';
 import { Badge } from './ui';
 
@@ -41,7 +42,11 @@ export function LinksSection({ type, id, refreshKey, failure, open = false, isMa
   const [confirming, setConfirming] = useState<LinkedRecord | 'parent' | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
+  /** Similar cases the API suggests, not linked yet; `null` until asked for. */
+  const [similar, setSimilar] = useState<SearchHit[] | null>(null);
+  const [finding, setFinding] = useState(false);
   const incident = type === 'incident';
+  const router = useRouter();
 
   useEffect(() => {
     let live = true;
@@ -61,6 +66,22 @@ export function LinksSection({ type, id, refreshKey, failure, open = false, isMa
   const count = (links?.length ?? 0) + (family?.parent ? 1 : 0) + (family?.children.length ?? 0);
   const loading = links === null || (incident && family === null);
   const typed = referenceOf(reference);
+
+  async function findSimilar() {
+    if (finding) return;
+    setFinding(true); setActionError('');
+    try {
+      setSimilar(unlinked(await api.similar(type, id), links ?? []));
+    } catch (e) {
+      const message = await failure(e);
+      if (message !== null) setActionError(message);
+    } finally { setFinding(false); }
+  }
+
+  const linkSimilar = (hit: SearchHit) => act(async () => {
+    await api.link(type, id, hit.reference);
+    setSimilar((current) => (current ? current.filter((h) => !(h.type === hit.type && h.id === hit.id)) : current));
+  });
 
   function close() { setForm(null); setReference(''); setConfirming(null); setActionError(''); }
 
@@ -129,6 +150,24 @@ export function LinksSection({ type, id, refreshKey, failure, open = false, isMa
           ) : <LinkRow key={link.linkId} link={link} />)}
         </View>
       ))}
+      {similar ? (
+        <View style={styles.group}>
+          <Text style={styles.groupTitle}>{`Similar cases${similar.length ? ` (${similar.length})` : ''}`}</Text>
+          {similar.length === 0 ? <Text style={styles.muted}>No similar case that is not linked yet.</Text> : similar.map((hit) => {
+            const destination = destinationOf({ type: hit.type, id: hit.id });
+            return (
+              <View key={`${hit.type}:${hit.id}`} style={[styles.row, styles.removeRow]}>
+                <Pressable accessibilityLabel={`${typeLabel(hit.type)} ${hit.reference}, ${hit.title}`} accessibilityRole={destination ? 'link' : undefined} disabled={!destination} onPress={() => { if (destination) router.push(destination); }} style={styles.flex}>
+                  <Text style={styles.reference}>{typeLabel(hit.type)} · {hit.reference}</Text>
+                  <Text numberOfLines={2} style={styles.title}>{hit.title}</Text>
+                  {hit.snippet ? <Text numberOfLines={2} style={styles.hint}>{snippetOf(hit.snippet, 140)}</Text> : null}
+                </Pressable>
+                <SmallButton accessibilityLabel={`Link ${hit.reference}`} disabled={busy} label="Link" onPress={() => void linkSimilar(hit)} />
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
       {loading && !error ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} />
         : !loading && count === 0 && !error ? <Text style={styles.muted}>No linked records.</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.muted}>{error}</Text> : null}
@@ -161,6 +200,7 @@ export function LinksSection({ type, id, refreshKey, failure, open = false, isMa
               <SmallButton label="Link a record" onPress={() => { close(); setForm('link'); }} />
               {parentAction === 'attach' ? <SmallButton label="Attach to a parent" onPress={() => { close(); setForm('attach'); }} /> : null}
               {removable.length ? <SmallButton label="Remove a link…" onPress={() => { close(); setRemoving(true); }} /> : null}
+              {suggestsSimilar(type) && similar === null ? <SmallButton disabled={finding} label={finding ? 'Searching…' : 'Similar cases'} onPress={() => void findSimilar()} /> : null}
             </>
           )}
         </View>
