@@ -3,9 +3,10 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { api, type Comment, type Incident, type SessionUser } from './api';
 import {
   actionsFor, changesFor, COMMENT_MAX, missingFor, needsEscalationReason, ON_HOLD_REASONS, RESOLUTION_CODES,
-  type ActionValues, type Assignee, type IncidentAction,
+  type ActionValues, type IncidentAction,
 } from './incidentUpdate';
 import { labelOf } from './labels';
+import { DirectorySearch } from './directorySearch';
 import { colors, radius, typography } from './theme';
 import { Chip } from './ui';
 
@@ -75,7 +76,7 @@ export function IncidentActions({ incident, me, transitions, onChanged, failure 
         <View style={styles.form}>
           {active.input === 'assignee' ? (
             <>
-              <AssigneeSearch failure={failure} onChoose={(assignee) => enter({ assignee })} selected={values.assignee} />
+              <DirectorySearch failure={failure} label="Assign to" onChoose={(assignee) => enter({ assignee })} selected={values.assignee} />
               {needsEscalationReason(incident, values.assignee) ? (
                 <>
                   <Text style={styles.label}>Why does it go to this group?</Text>
@@ -114,48 +115,6 @@ export function IncidentActions({ incident, me, transitions, onChanged, failure 
       ) : null}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
     </View>
-  );
-}
-
-/** Finds a person or a group in the directory of the organisation. */
-function AssigneeSearch({ selected, onChoose, failure }: { selected?: Assignee; onChoose: (assignee: Assignee) => void; failure: Failure }) {
-  const [text, setText] = useState('');
-  const [results, setResults] = useState<Assignee[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const ready = text.trim().length >= 2;
-
-  async function search() {
-    if (busy || !ready) return;
-    setBusy(true); setError('');
-    try {
-      setResults(await api.directory(text));
-    } catch (e) {
-      const message = await failure(e);
-      if (message !== null) setError(message);
-    } finally { setBusy(false); }
-  }
-
-  return (
-    <>
-      <Text style={styles.label}>Assign to</Text>
-      <View style={styles.searchRow}>
-        <TextInput accessibilityLabel="Name of a person or a group" autoCapitalize="none" autoCorrect={false} onChangeText={setText} onSubmitEditing={() => void search()} placeholder="Name, two letters at least" placeholderTextColor={colors.tertiary} returnKeyType="search" style={[styles.input, styles.searchInput]} value={text} />
-        <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy || !ready }} disabled={busy || !ready} onPress={() => void search()} style={[styles.button, (busy || !ready) && styles.dim]}>
-          {busy ? <ActivityIndicator color={colors.accentBlue} /> : <Text style={styles.buttonText}>Search</Text>}
-        </Pressable>
-      </View>
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-      {results && results.length === 0 ? <Text style={styles.hint}>Nobody and no group by that name.</Text> : null}
-      {results?.length ? (
-        <View style={styles.row}>
-          {results.slice(0, 12).map((entry) => (
-            <Chip key={`${entry.type}:${entry.id}`} label={entry.type === 'Group' ? `${entry.displayName} · group` : entry.displayName} onPress={() => onChoose(entry)} selected={selected?.id === entry.id && selected.type === entry.type} />
-          ))}
-        </View>
-      ) : null}
-      {results && results.length > 12 ? <Text style={styles.hint}>{results.length - 12} more: type more of the name.</Text> : null}
-    </>
   );
 }
 
@@ -215,8 +174,6 @@ const styles = StyleSheet.create({
   form: { borderTopColor: colors.borderSubtle, borderTopWidth: StyleSheet.hairlineWidth, gap: 8, marginTop: 12, paddingTop: 12 },
   label: { color: colors.secondary, fontFamily: typography.body, fontSize: 13, fontWeight: '600' },
   input: { backgroundColor: colors.app, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, fontFamily: typography.body, fontSize: 15, minHeight: 72, paddingHorizontal: 12, paddingVertical: 10, textAlignVertical: 'top' },
-  searchRow: { flexDirection: 'row', gap: 8 },
-  searchInput: { flex: 1, minHeight: 44 },
   hint: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, lineHeight: 16 },
   send: { alignSelf: 'flex-start' },
   error: { backgroundColor: colors.accentRedSoft, borderColor: colors.accentRed, borderLeftWidth: 3, borderRadius: radius.control, color: colors.text, fontFamily: typography.body, fontSize: 13, lineHeight: 19, marginTop: 10, padding: 10 },

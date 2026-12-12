@@ -3,6 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, type Perimeter } from './api';
+import { DirectorySearch } from './directorySearch';
 import { CHANNELS, IMPACTS, missingForNew, URGENCIES, type NewIncident } from './incidentUpdate';
 import { labelOf } from './labels';
 import { useApiFailure } from './sessionGuard';
@@ -106,6 +107,16 @@ export function IncidentForm({ heading, backLabel, submitLabel, initial, chooseP
             </>
           ) : null}
 
+          <View style={styles.person}>
+            <DirectorySearch failure={failure} label="Affected user" onChoose={(entry) => set({ callerId: entry.id, callerDisplayName: entry.displayName })} peopleOnly selected={form.callerId ? { id: form.callerId, displayName: form.callerDisplayName ?? form.callerId, type: 'User' } : null} />
+            {form.callerId ? (
+              <View style={styles.row}>
+                <Text style={styles.chosen}>{form.callerDisplayName || form.callerId}</Text>
+                <Pressable accessibilityLabel="Remove the affected user" accessibilityRole="button" hitSlop={8} onPress={() => set({ callerId: null, callerDisplayName: null })}><Text style={styles.backText}>Remove</Text></Pressable>
+              </View>
+            ) : <Text style={styles.hint}>The person who has the problem, when it is not you. They are told when the incident is resolved.</Text>}
+          </View>
+
           <Text style={styles.label}>Security</Text>
           <View style={styles.row}><Chip label="Security incident (cyber)" onPress={() => set({ isSecurity: !form.isSecurity })} selected={form.isSecurity} /></View>
 
@@ -134,6 +145,8 @@ const styles = StyleSheet.create({
   input: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 10 },
   area: { minHeight: 96, textAlignVertical: 'top' },
   row: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  person: { gap: 8, marginTop: 18 },
+  chosen: { color: colors.text, fontFamily: typography.body, fontSize: 14, fontWeight: '600' },
   buttons: { marginTop: 22 },
   button: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 96, paddingHorizontal: 14 },
   buttonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },

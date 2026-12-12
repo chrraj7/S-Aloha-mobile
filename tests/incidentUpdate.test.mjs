@@ -140,9 +140,10 @@ test('the body of a new incident leaves status, owner and priority to the API', 
 test('the edit form of an incident', () => {
   assert.deepEqual(formOf(incident), {
     title: 'VPN down', description: 'Since 8 am', impact: 'Élevé', urgency: 'Moyenne', category: 'Réseau',
-    serviceId: 3, channel: 'Téléphone', isSecurity: true, perimeterId: 2,
+    serviceId: 3, channel: 'Téléphone', isSecurity: true, perimeterId: 2, callerId: 'a.user', callerDisplayName: 'Alice User',
   });
   assert.equal(formOf({ id: 1, category: '  ' }).category, null);
+  assert.deepEqual([formOf({ id: 1 }).callerId, formOf({ id: 1, callerId: 'b.tech' }).callerDisplayName], [null, 'b.tech']);
 });
 
 test('an edit sends only what the user changed', () => {
@@ -170,4 +171,18 @@ test('service: the API copies the name of a catalogue service; a free label is k
   const free = { ...incident, serviceId: null, affectedService: 'Old intranet' };
   assert.deepEqual(editChanges({ ...formOf(free), title: 'x' }, formOf(free), free), { title: 'x', affectedService: 'Old intranet' });
   assert.equal(isEdited(formOf(free), formOf(free)), false);
+});
+
+test('affected user: sent when reporting, changed or removed when editing, untouched otherwise', () => {
+  const created = createOf({ ...EMPTY_INCIDENT, title: 'Printer down', callerId: 'a.user', callerDisplayName: 'Alice User' });
+  assert.deepEqual([created.callerId, created.callerDisplayName], ['a.user', 'Alice User']);
+  assert.deepEqual([createOf({ ...EMPTY_INCIDENT, title: 'x', callerId: 'a.user' }).callerDisplayName, createOf({ ...EMPTY_INCIDENT, title: 'x' }).callerId], ['a.user', null]);
+  const opened = formOf(incident);
+  assert.deepEqual(editChanges({ ...opened, callerId: 'b.tech', callerDisplayName: 'Bob Tech' }, opened, incident), { callerId: 'b.tech', callerDisplayName: 'Bob Tech' });
+  assert.deepEqual(editChanges({ ...opened, callerId: null, callerDisplayName: null }, opened, incident), { callerId: null, callerDisplayName: null });
+  // The same account in another case is not a change.
+  assert.deepEqual(editChanges({ ...opened, callerId: 'A.User' }, opened, incident), {});
+  // Someone else changed the affected user meanwhile: an edit of the title does not put the old one back.
+  const now = { ...incident, callerId: 'c.new', callerDisplayName: 'Chloe New' };
+  assert.equal(updateOf(now, editChanges({ ...opened, title: 'VPN down at HQ' }, opened, now)).callerId, 'c.new');
 });

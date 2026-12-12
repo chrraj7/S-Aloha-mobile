@@ -183,10 +183,13 @@ export type NewIncident = {
   isSecurity: boolean;
   /** `null`: the API takes the user's perimeter when they have only one. */
   perimeterId: number | null;
+  /** The affected user (S-Aloha rule INC-05): account name and display name, or `null` for nobody else than the reporter. */
+  callerId: string | null;
+  callerDisplayName: string | null;
 };
 
 export const EMPTY_INCIDENT: NewIncident = {
-  title: '', description: '', impact: 'Moyen', urgency: 'Moyenne', category: null, serviceId: null, channel: null, isSecurity: false, perimeterId: null,
+  title: '', description: '', impact: 'Moyen', urgency: 'Moyenne', category: null, serviceId: null, channel: null, isSecurity: false, perimeterId: null, callerId: null, callerDisplayName: null,
 };
 
 /** What is missing before a new incident can be sent, or `null`. `perimeters`: how many the user may choose from. */
@@ -207,7 +210,7 @@ export function createOf(form: NewIncident): IncidentUpdate {
     affectedService: null, serviceId: form.serviceId,
     isMajor: false, resolution: null, resolutionCode: null, reopenReason: null, occurredAt: null,
     perimeterId: form.perimeterId, onHoldReason: null, isSecurity: form.isSecurity, channel: form.channel,
-    callerId: null, callerDisplayName: null, escalationReason: null,
+    callerId: form.callerId, callerDisplayName: form.callerId ? form.callerDisplayName ?? form.callerId : null, escalationReason: null,
   };
 }
 
@@ -218,6 +221,7 @@ export function formOf(incident: Incident): NewIncident {
     impact: incident.impact ?? EMPTY_INCIDENT.impact, urgency: incident.urgency ?? EMPTY_INCIDENT.urgency,
     category: incident.category?.trim() ? incident.category : null, serviceId: incident.serviceId ?? null,
     channel: incident.channel ?? null, isSecurity: incident.isSecurity === true, perimeterId: incident.perimeterId ?? null,
+    callerId: incident.callerId?.trim() ? incident.callerId : null, callerDisplayName: incident.callerId?.trim() ? incident.callerDisplayName ?? incident.callerId : null,
   };
 }
 
@@ -235,6 +239,10 @@ export function editChanges(form: NewIncident, opened: NewIncident, current: Inc
   if (form.category !== opened.category) changes.category = form.category;
   if (form.channel !== opened.channel) changes.channel = form.channel;
   if (form.isSecurity !== opened.isSecurity) changes.isSecurity = form.isSecurity;
+  if ((form.callerId ?? '').toLowerCase() !== (opened.callerId ?? '').toLowerCase()) {
+    changes.callerId = form.callerId;
+    changes.callerDisplayName = form.callerId ? form.callerDisplayName ?? form.callerId : null;
+  }
   if (form.serviceId !== opened.serviceId) {
     changes.serviceId = form.serviceId;
     // A catalogue service: the API copies its name. No service: the name goes with it.

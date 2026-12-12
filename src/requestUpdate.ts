@@ -178,3 +178,61 @@ export function canRate(record: PracticeRecord, me: SessionUser | null): boolean
   if (!me || text(record, 'status') !== STATUS.closed || record.satisfactionAt) return false;
   return same(text(record, 'createdBy'), me.username) || same(text(record, 'requestedFor'), me.username);
 }
+
+/** A model of the request catalogue (`GET /api/request-catalog`). */
+export type CatalogItem = {
+  id: number;
+  name: string;
+  description?: string | null;
+  /** `false`: a request from this model is approved as soon as it is submitted. */
+  requiresApproval?: boolean;
+  /** Target time to fulfil, in service hours, when the model has one. */
+  targetHours?: number | null;
+};
+
+/** What the form of a new request holds. */
+export type NewRequest = {
+  /** The chosen model, or `null` for a need the catalogue does not list. */
+  catalogItemId: number | null;
+  title: string;
+  description: string;
+  /** What is asked for; a model gives it when this is empty. */
+  requestedItem: string;
+  /** `null`: the API takes the user's perimeter when they have only one. */
+  perimeterId: number | null;
+};
+
+export const EMPTY_REQUEST: NewRequest = { catalogItemId: null, title: '', description: '', requestedItem: '', perimeterId: null };
+
+/** What is missing before a new request can be sent, or `null`. `perimeters`: how many the user may choose from. */
+export function missingForNewRequest(form: NewRequest, perimeters: number): string | null {
+  if (form.catalogItemId === null && !form.requestedItem.trim()) return 'Say what you need, or choose a model of the catalogue.';
+  if (form.catalogItemId === null && !form.title.trim()) return 'Give the request a title.';
+  if (form.title.trim().length > 200) return 'The title is at most 200 characters long.';
+  if (perimeters > 1 && form.perimeterId === null) return 'Choose the perimeter of the request.';
+  return null;
+}
+
+/**
+ * Body of `POST /api/requests`. With a model, an empty title takes the model's name, and the API
+ * takes the requested item, the service, the due time and the tasks from the model. The request is
+ * for the user who submits it; status, approval and owner are set by the API.
+ */
+export function newRequestOf(form: NewRequest, item: CatalogItem | null): RequestUpdate & { catalogItemId: number | null } {
+  return {
+    ...requestUpdateOf({ id: 0 }),
+    title: form.title.trim() || item?.name || '',
+    description: form.description.trim(),
+    requestedItem: form.requestedItem.trim() || null,
+    perimeterId: form.perimeterId,
+    catalogItemId: form.catalogItemId,
+  };
+}
+
+/** What a model promises, in a few words: "Approved at once · due within 8 service hours". */
+export function catalogHint(item: CatalogItem): string {
+  const direct = item.requiresApproval === false;
+  const parts = [direct ? 'Approved at once' : 'Needs a manager\'s approval'];
+  if (typeof item.targetHours === 'number' && item.targetHours > 0) parts.push(`due within ${item.targetHours} service hour${item.targetHours === 1 ? '' : 's'}${direct ? '' : ' once approved'}`);
+  return parts.join(' · ');
+}

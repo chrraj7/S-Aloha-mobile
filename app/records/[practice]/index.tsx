@@ -87,7 +87,10 @@ export default function RecordsScreen() {
   const header = (
     <View>
       <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ Incidents</Text></Pressable>
-      <Text accessibilityRole="header" style={styles.title}>{practice.title}</Text>
+      <View style={styles.titleRow}>
+        <Text accessibilityRole="header" style={styles.title}>{practice.title}</Text>
+        {practice.key === 'requests' ? <Pressable accessibilityLabel="New service request" accessibilityRole="button" onPress={() => router.push('/request/new')} style={styles.create}><Text style={styles.createText}>+ New</Text></Pressable> : null}
+      </View>
       <View style={styles.searchRow}>
         <TextInput
           accessibilityLabel={`Search ${practice.title.toLowerCase()} by reference or title`}
@@ -175,7 +178,10 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 40 },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
-  title: { color: colors.text, fontFamily: typography.display, fontSize: 21, fontWeight: '500', lineHeight: 28 },
+  titleRow: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },
+  title: { color: colors.text, flexShrink: 1, fontFamily: typography.display, fontSize: 21, fontWeight: '500', lineHeight: 28 },
+  create: { alignItems: 'center', backgroundColor: colors.accentBlue, borderRadius: radius.control, justifyContent: 'center', minHeight: 40, paddingHorizontal: 14 },
+  createText: { color: '#04101f', fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   searchRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   search: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, flex: 1, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 9 },
   searchButton: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
