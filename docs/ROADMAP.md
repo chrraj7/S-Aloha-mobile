@@ -27,6 +27,7 @@ The following features are already implemented:
 - History of an incident, a request, a problem or a change (`GET /api/audit`), read on request: field, old and new value, reason, time, author, and what made the change when it was not a person.
 - Links of an incident, a request, a problem or a change (`GET /api/links`), in both directions, grouped by type; for an incident, its parent and its children first (`GET /api/incidents/{id}/family`). An incident, a request, a problem or a change opens from there; a record of a perimeter the user does not see shows as such.
 - Linking a record by its reference (`POST /api/links`) and removing a link after a confirmation (`DELETE /api/links/{id}`); attaching an open incident to a parent, detaching it after a confirmation (`PUT /api/incidents/{id}/parent`). A major incident without a linked problem says it cannot be resolved so.
+- Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
 - Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list; for the user, or for a person found in the directory, who is told when it is approved, rejected or fulfilled. The API takes the requested item, the due time, the owner group and the tasks from the model.
@@ -79,9 +80,7 @@ The following features are already implemented:
 
 ## 3. Notifications
 
-- The notifications S-Aloha keeps for the user (`GET /api/notifications`): assignments to the user or their group, requests to approve, resolutions and other status changes, SLA breaches, and the other events the server records, newest first, with the unread count.
-- Open the related record from a notification; mark one or all as read (`POST /api/notifications/{id}/read`, `/read-all`).
-- Local notifications on the device from that list, when the app reads it (in use, or refreshed in the background as the system allows).
+- Local notifications on the device from the notifications of S-Aloha (reading them, with the unread count, opening the record, marking one or all as read: done), when the app reads it (in use, or refreshed in the background as the system allows).
 - Deep links to the related record.
 - Respect system permissions and user notification settings.
 - (Push notifications and preferences by priority, team, category, or event type: [out of scope](#out-of-scope).)

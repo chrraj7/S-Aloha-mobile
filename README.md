@@ -47,6 +47,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Handle a service request (`PUT /api/requests/{id}`): approve or reject with a reason (managers), take it and start, mark as fulfilled, contest with a reason or confirm closure (requester), cancel. Its tasks: start, done, cancel, reopen, add one. Its satisfaction survey, for the requester, once it is closed. Problems and changes are read and linked, not handled.
 - Read the history of an incident, a request, a problem or a change (`GET /api/audit`): who changed what, when.
 - See what a record is linked to (`GET /api/links`): the parent and the child incidents of an outage (`GET /api/incidents/{id}/family`), and the incidents, problems, changes, requests and other records linked to it; an incident, a request, a problem or a change opens from there. Link a record by its reference (`POST /api/links`), remove a link (`DELETE /api/links/{id}`), attach an open incident to a parent or detach it (`PUT /api/incidents/{id}/parent`).
+- Read the notifications S-Aloha keeps for the user (`GET /api/notifications`), with the unread count on the home screen; open the related record, mark one or all as read.
 - See the account, its role, its role on each perimeter (`GET /api/perimeters`), the server and the version of the app; sign out from there.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
 - Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
@@ -108,7 +109,7 @@ The CI runs `doctor` offline (`EXPO_OFFLINE=1`): it checks the packages against 
 ```text
 app/                 Expo Router routes: entry, login, home (incident register), account, incident, new and edited incident, other practices (register, record), new request, and layout
 src/                 API client, secure session, times, labels, shared components, brand mark, and theme
-tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links, register views)
+tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links, register views, notifications)
 assets/              Brand resources (SVG emblem shown in this README)
 docs/                Architecture, contribution guide, security policy, and roadmap
 .github/workflows/   CI (build, DCO, workflows, dependency review, hygiene), CodeQL, comments
@@ -123,7 +124,7 @@ The application has a single dark theme. Its colors follow the S-Aloha palette a
 
 ## Project Status
 
-This version reads and handles incidents and service requests, and reads and links problems and changes. Attachments, in-app notifications, offline mode, component and end-to-end tests, and store publication remain to be implemented; the app keeps to the existing S-Aloha API, so what would need a change of it (push notifications, token renewal...) is out of scope. See the [roadmap](docs/ROADMAP.md).
+This version reads and handles incidents and service requests, and reads and links problems and changes. Attachments, local alerts on the device, offline mode, component and end-to-end tests, and store publication remain to be implemented; the app keeps to the existing S-Aloha API, so what would need a change of it (push notifications, token renewal...) is out of scope. See the [roadmap](docs/ROADMAP.md).
 
 ## Contributing and Security
 

@@ -6,6 +6,7 @@ import { api, type Incident, type IncidentFilter, type Organisation, type Sessio
 import { countLabel, tilesFor, type Tile } from '../src/dashboard';
 import { BrandMark } from '../src/brandMark';
 import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone } from '../src/labels';
+import { unreadLabel } from '../src/notifications';
 import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
 import { PRACTICES } from '../src/practices';
 import { inOrder, isAll, NO_VIEWS, ownerOf, SORTS, toggled, viewsOf, VIEWS, type SortKey, type Views } from '../src/register';
@@ -25,6 +26,8 @@ export default function HomeScreen() {
   const [displayName, setDisplayName] = useState('');
   const [me, setMe] = useState<SessionUser | null>(null);
   const [counts, setCounts] = useState<Record<string, number | null>>({});
+  /** Unread notifications; `null` while unknown or when they cannot be read. */
+  const [unread, setUnread] = useState<number | null>(null);
 
   // Filters: they stay as they are while an incident is open, the screen remaining in the stack.
   const [text, setText] = useState('');
@@ -119,6 +122,7 @@ export default function HomeScreen() {
         () => setCounts((current) => ({ ...current, [tile.key]: null })),
       );
     }
+    api.notifications().then((inbox) => setUnread(inbox.unread), () => setUnread(null));
   }, [tiles]);
   useFocusEffect(countAll);
 
@@ -138,7 +142,12 @@ export default function HomeScreen() {
             <Text numberOfLines={1} style={styles.title}>Hello{displayName ? `, ${displayName}` : ''}</Text>
           </View>
         </View>
-        <Pressable accessibilityLabel="Account and sign-out" accessibilityRole="button" hitSlop={8} onPress={() => router.push('/account')} style={styles.logout}><Text style={styles.logoutText}>Account</Text></Pressable>
+        <View style={styles.headerButtons}>
+          <Pressable accessibilityLabel={`Notifications${unread ? `, ${unread} unread` : ''}`} accessibilityRole="button" hitSlop={8} onPress={() => router.push('/notifications')} style={styles.logout}>
+            <Text style={styles.logoutText}>Inbox{unread ? <Text style={styles.unread}> {unreadLabel(unread)}</Text> : null}</Text>
+          </Pressable>
+          <Pressable accessibilityLabel="Account and sign-out" accessibilityRole="button" hitSlop={8} onPress={() => router.push('/account')} style={styles.logout}><Text style={styles.logoutText}>Account</Text></Pressable>
+        </View>
       </View>
       <View accessibilityLabel="Counters" style={styles.tiles}>
         {tiles.map((tile) => {
@@ -281,6 +290,8 @@ const styles = StyleSheet.create({
   identityText: { flexShrink: 1 },
   eyebrow: { color: colors.tertiary, fontFamily: typography.body, fontSize: 10, fontWeight: '600', letterSpacing: 1.1 },
   title: { color: colors.text, fontFamily: typography.display, fontSize: 19, fontWeight: '500', marginTop: 2 },
+  headerButtons: { flexDirection: 'row', gap: 8 },
+  unread: { color: colors.accentBlue, fontWeight: '700' },
   logout: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
   logoutText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
