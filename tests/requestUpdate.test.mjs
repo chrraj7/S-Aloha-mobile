@@ -154,3 +154,12 @@ test('what a model promises', () => {
   assert.equal(catalogHint({ id: 1, name: 'Badge', requiresApproval: false, targetHours: 1 }), 'Approved at once · due within 1 service hour');
   assert.equal(catalogHint({ id: 1, name: 'Badge' }), "Needs a manager's approval");
 });
+
+test('a request for someone else names them; for oneself, the API names the user', () => {
+  const forAlice = newRequestOf({ ...EMPTY_REQUEST, requestedItem: 'Mouse', title: 'Mouse', requestedFor: ' a.user ', requestedForDisplayName: 'Alice User' }, null);
+  assert.deepEqual([forAlice.requestedFor, forAlice.requestedForDisplayName], ['a.user', 'Alice User']);
+  const noName = newRequestOf({ ...EMPTY_REQUEST, requestedItem: 'Mouse', title: 'Mouse', requestedFor: 'b.tech', requestedForDisplayName: ' ' }, null);
+  assert.equal(noName.requestedForDisplayName, 'b.tech');
+  const mine = newRequestOf({ ...EMPTY_REQUEST, requestedItem: 'Mouse', title: 'Mouse', requestedForDisplayName: 'Stale name' }, null);
+  assert.deepEqual([mine.requestedFor, mine.requestedForDisplayName], [null, null]);
+});

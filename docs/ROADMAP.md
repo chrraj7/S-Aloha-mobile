@@ -25,7 +25,7 @@ The following features are already implemented:
 - Linking a record by its reference (`POST /api/links`) and removing a link after a confirmation (`DELETE /api/links/{id}`); attaching an open incident to a parent, detaching it after a confirmation (`PUT /api/incidents/{id}/parent`). A major incident without a linked problem says it cannot be resolved so.
 - Account screen: name, account, role, organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
-- Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list. The API takes the requested item, the due time, the owner group and the tasks from the model.
+- Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list; for the user, or for a person found in the directory, who is told when it is approved, rejected or fulfilled. The API takes the requested item, the due time, the owner group and the tasks from the model.
 - The affected user of an incident, when reporting or editing it: a person found in the directory.
 - Tasks of a service request (`/api/requests/{id}/tasks`): open and total count, start, done, cancel, reopen while the request is not finished, add a task to an approved or running request.
 - Satisfaction survey of a closed request (`POST /api/requests/{id}/satisfaction`), for its requester or beneficiary: score from 1 to 5 and a comment.
@@ -64,7 +64,7 @@ The following features are already implemented:
 - Counters for problems and changes; what the user's role is asked to do, as the web console lists it (counters of incidents and requests, with their filtered views: done).
 
 ### Other ITIL Objects
-- Submit a request for someone else; assign a task to someone; requalify a request as an incident or a change (submitting, approving, fulfilling, contesting, confirming, cancelling, tasks and satisfaction: done).
+- Assign a task to someone; requalify a request as an incident or a change (submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and satisfaction: done).
 - Act on problems and changes; show a problem's analyses and corrective actions (reading problems and changes: done).
 - Respect S-Aloha server workflows and business rules.
 

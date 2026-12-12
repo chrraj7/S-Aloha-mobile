@@ -3,6 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, type Perimeter } from '../../src/api';
+import { DirectorySearch } from '../../src/directorySearch';
 import { catalogHint, EMPTY_REQUEST, missingForNewRequest, type CatalogItem, type NewRequest } from '../../src/requestUpdate';
 import { useApiFailure } from '../../src/sessionGuard';
 import { colors, radius, typography } from '../../src/theme';
@@ -86,7 +87,19 @@ export default function NewRequestScreen() {
             </>
           ) : null}
 
-          <Text style={styles.hint}>The request is for you. A manager approves it unless its model says otherwise; you are told at each step.</Text>
+          <View style={styles.person}>
+            <DirectorySearch failure={failure} label="Requested for" onChoose={(entry) => set({ requestedFor: entry.id, requestedForDisplayName: entry.displayName })} peopleOnly selected={form.requestedFor ? { id: form.requestedFor, displayName: form.requestedForDisplayName ?? form.requestedFor, type: 'User' } : null} />
+            {form.requestedFor ? (
+              <View style={styles.row}>
+                <Text style={styles.chosen}>{form.requestedForDisplayName || form.requestedFor}</Text>
+                <Pressable accessibilityLabel="The request is for me" accessibilityRole="button" hitSlop={8} onPress={() => set({ requestedFor: null, requestedForDisplayName: null })}><Text style={styles.backText}>For me</Text></Pressable>
+              </View>
+            ) : null}
+          </View>
+
+          <Text style={styles.hint}>{form.requestedFor
+            ? `The request is for ${form.requestedForDisplayName || form.requestedFor}. A manager approves it unless its model says otherwise; you and they are told when it is approved, rejected or fulfilled.`
+            : 'The request is for you, unless you choose someone above. A manager approves it unless its model says otherwise; you are told at each step.'}</Text>
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <View style={[styles.row, styles.buttons]}>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => void submit()} style={({ pressed }) => [styles.button, styles.primary, (busy || pressed) && styles.dim]}>
@@ -115,6 +128,8 @@ const styles = StyleSheet.create({
   input: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 10 },
   area: { marginBottom: 14, minHeight: 96, textAlignVertical: 'top' },
   row: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  person: { gap: 8, marginBottom: 14 },
+  chosen: { color: colors.text, fontFamily: typography.body, fontSize: 14, fontWeight: '600' },
   buttons: { marginTop: 22 },
   button: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 96, paddingHorizontal: 14 },
   buttonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
