@@ -1,0 +1,54 @@
+/**
+ * Views and order of the incident register. The views combine (mine and major, for instance): each
+ * is a filter of the API (`owner=me`, `major=1`, `sla=risque`), and the API applies them together.
+ * The order is the API's too (`sort`); an S-Aloha that does not sort its register (v1.1.1 and
+ * before) answers newest first, which `inOrder` notices so that the app never claims an order the
+ * list does not have.
+ *
+ * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
+ */
+
+export type ViewKey = 'mine' | 'major' | 'sla';
+export type Views = Record<ViewKey, boolean>;
+
+export const NO_VIEWS: Views = { mine: false, major: false, sla: false };
+
+export const VIEWS: { key: ViewKey; label: string }[] = [
+  { key: 'mine', label: 'Mine' },
+  { key: 'major', label: 'Major' },
+  { key: 'sla', label: 'SLA at risk' },
+];
+
+/** The views with one of them switched on or off; the others stay. */
+export const toggled = (views: Views, key: ViewKey): Views => ({ ...views, [key]: !views[key] });
+
+/** `true` when no view filters the register ("All"). */
+export const isAll = (views: Views): boolean => !views.mine && !views.major && !views.sla;
+
+/** Views of a single view name, as a counter of the home screen opens the register. */
+export const viewsOf = (view: 'all' | ViewKey): Views => (view === 'all' ? NO_VIEWS : { ...NO_VIEWS, [view]: true });
+
+/** `''`: newest first, the API's default order. */
+export type SortKey = '' | 'priority' | 'status';
+
+export const SORTS: { key: SortKey; label: string }[] = [
+  { key: '', label: 'Newest' },
+  { key: 'priority', label: 'Priority' },
+  { key: 'status', label: 'Status' },
+];
+
+type Sortable = { priority?: string | null; status?: string | null };
+
+/**
+ * `true` when the incidents are in the order asked: by priority, P1 first; by status, in the order
+ * of the incident's life (`statuses`), an unknown status last. A page that is not means the API did
+ * not sort it. Newest first is always taken as kept: it is the API's default order.
+ */
+export function inOrder(items: Sortable[], sort: SortKey, statuses: readonly string[]): boolean {
+  if (!sort) return true;
+  const rank = sort === 'priority'
+    ? (item: Sortable) => (item.priority?.trim() ? item.priority.trim() : '￿')
+    : (item: Sortable) => { const index = statuses.indexOf(item.status ?? ''); return String(index < 0 ? statuses.length : index).padStart(4, '0'); };
+  for (let i = 1; i < items.length; i++) if (rank(items[i - 1]) > rank(items[i])) return false;
+  return true;
+}

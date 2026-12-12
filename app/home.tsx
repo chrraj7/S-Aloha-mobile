@@ -8,21 +8,14 @@ import { BrandMark } from '../src/brandMark';
 import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone } from '../src/labels';
 import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
 import { PRACTICES } from '../src/practices';
+import { inOrder, isAll, NO_VIEWS, SORTS, toggled, viewsOf, VIEWS, type SortKey, type Views } from '../src/register';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge, Chip } from '../src/ui';
 
-type RegisterView = 'all' | 'mine' | 'major' | 'sla';
-const VIEWS: { key: RegisterView; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'mine', label: 'Mine' },
-  { key: 'major', label: 'Major' },
-  { key: 'sla', label: 'SLA at risk' },
-];
-
 const OTHER_PRACTICES = [PRACTICES.requests, PRACTICES.problems, PRACTICES.changes];
 
-/** The incident register: search, views and status filter applied by the API, one page at a time. */
+/** The incident register: search, views that combine, status filter and order, all applied by the API, one page at a time. */
 export default function HomeScreen() {
   const router = useRouter();
   const failure = useApiFailure();
@@ -34,8 +27,9 @@ export default function HomeScreen() {
   // Filters: they stay as they are while an incident is open, the screen remaining in the stack.
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
-  const [view, setView] = useState<RegisterView>('all');
+  const [views, setViews] = useState<Views>(NO_VIEWS);
   const [status, setStatus] = useState('');
+  const [sort, setSort] = useState<SortKey>('');
 
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [total, setTotal] = useState(0);
@@ -46,8 +40,8 @@ export default function HomeScreen() {
   const [error, setError] = useState('');
   const [moreError, setMoreError] = useState('');
   const filter = useMemo<IncidentFilter>(
-    () => ({ q: search, status: status || undefined, mine: view === 'mine', major: view === 'major', slaAtRisk: view === 'sla' }),
-    [search, status, view],
+    () => ({ q: search, status: status || undefined, mine: views.mine, major: views.major, slaAtRisk: views.sla, sort: sort || undefined }),
+    [search, sort, status, views],
   );
   // Only the answer to the latest request is shown: a slow one never replaces a newer one.
   const latest = useRef(0);
@@ -99,8 +93,11 @@ export default function HomeScreen() {
   }
 
 
-  const filtered = !!search || view !== 'all' || !!status;
-  function reset() { setText(''); setSearch(''); setView('all'); setStatus(''); }
+  const filtered = !!search || !isAll(views) || !!status;
+  // The order is not a filter: it stays.
+  function reset() { setText(''); setSearch(''); setViews(NO_VIEWS); setStatus(''); }
+  /** The API did not sort the list as asked (an S-Aloha without `sort`): it is newest first, and said so. */
+  const unsorted = !loading && !error && !inOrder(incidents, sort, INCIDENT_STATUSES);
 
   // The counters: each is the total of a filtered register. One that fails shows a dash; the list reports the failure.
   const tiles = useMemo(() => tilesFor(me), [me]);
@@ -116,7 +113,7 @@ export default function HomeScreen() {
 
   function open(tile: Tile) {
     const target = tile.target;
-    if (target.register === 'incidents') { setText(''); setSearch(''); setView(target.view); setStatus(target.status); return; }
+    if (target.register === 'incidents') { setText(''); setSearch(''); setViews(viewsOf(target.view)); setStatus(target.status); return; }
     router.push({ pathname: '/records/[practice]', params: { practice: 'requests', status: target.status, mine: target.mine ? '1' : '0' } });
   }
 
@@ -166,11 +163,16 @@ export default function HomeScreen() {
         <Pressable accessibilityRole="button" onPress={() => setSearch(text.trim())} style={styles.searchButton}><Text style={styles.searchButtonText}>Search</Text></Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.chips} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
-        {VIEWS.map((v) => <Chip key={v.key} label={v.label} onPress={() => setView(v.key)} selected={view === v.key} />)}
+        <Chip label="All" onPress={() => setViews(NO_VIEWS)} selected={isAll(views)} />
+        {VIEWS.map((v) => <Chip key={v.key} label={v.label} onPress={() => setViews(toggled(views, v.key))} selected={views[v.key]} />)}
       </ScrollView>
       <ScrollView contentContainerStyle={styles.chips} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
         <Chip label="Any status" onPress={() => setStatus('')} selected={!status} />
         {INCIDENT_STATUSES.map((s) => <Chip key={s} label={labelOf(s)} onPress={() => setStatus(s)} selected={status === s} />)}
+      </ScrollView>
+      <ScrollView accessibilityLabel="Order of the list" contentContainerStyle={styles.chips} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
+        <Text style={styles.chipsLabel}>Order</Text>
+        {SORTS.map((s) => <Chip key={s.key || 'newest'} label={s.label} onPress={() => setSort(s.key)} selected={sort === s.key} />)}
       </ScrollView>
       {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error ? (
         <View style={styles.state}>
@@ -182,7 +184,12 @@ export default function HomeScreen() {
           <Text style={styles.message}>{filtered ? 'No incident matches these filters.' : 'No incidents in your perimeters.'}</Text>
           {filtered ? <Pressable accessibilityRole="button" onPress={reset} style={styles.action}><Text style={styles.actionText}>Clear filters</Text></Pressable> : null}
         </View>
-      ) : <Text style={styles.count}>{incidents.length} of {total}{search ? ` for “${search}”` : ''}</Text>}
+      ) : (
+        <>
+          <Text style={styles.count}>{incidents.length} of {total}{search ? ` for “${search}”` : ''}</Text>
+          {unsorted ? <Text accessibilityRole="alert" style={styles.unsorted}>This S-Aloha does not sort its register: incidents are shown newest first.</Text> : null}
+        </>
+      )}
     </View>
   );
 
@@ -264,7 +271,9 @@ const styles = StyleSheet.create({
   search: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, flex: 1, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 9 },
   searchButton: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
   searchButtonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
-  chips: { gap: 8, paddingTop: 12 },
+  chips: { alignItems: 'center', gap: 8, paddingTop: 12 },
+  chipsLabel: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
+  unsorted: { color: colors.accentAmber, fontFamily: typography.body, fontSize: 12, lineHeight: 17, marginTop: 6 },
   loader: { marginTop: 28 },
   state: { alignItems: 'flex-start', marginTop: 8 },
   message: { color: colors.secondary, fontFamily: typography.body, fontSize: 14, lineHeight: 21, marginTop: 16 },
