@@ -9,7 +9,7 @@ import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
 import { Badge, Chip } from '../../../src/ui';
 
-/** The register of a practice (service requests, problems, changes), read-only: search, "mine" and status filter applied by the API. */
+/** The register of a practice (service requests, problems, changes): search, "mine" and status filter applied by the API. */
 export default function RecordsScreen() {
   const router = useRouter();
   const failure = useApiFailure();
@@ -129,7 +129,7 @@ export default function RecordsScreen() {
         </Pressable>
       ) : null}
       {moreError ? <Text accessibilityRole="alert" style={styles.message}>{moreError}</Text> : null}
-      <Text style={styles.note}>Read-only on mobile: {practice.title.toLowerCase()} are handled in the web interface.</Text>
+      {practice.key === 'requests' ? null : <Text style={styles.note}>Read-only on mobile: {practice.title.toLowerCase()} are handled in the web interface.</Text>}
     </View>
   );
 

@@ -2,16 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, ApiError, type Comment } from '../../../src/api';
+import { api, ApiError, type Comment, type SessionUser } from '../../../src/api';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { loadOrganisation } from '../../../src/organisation';
 import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
+import { RequestActions } from '../../../src/requestActions';
+import { DEFAULT_REQUEST_TRANSITIONS } from '../../../src/requestUpdate';
 import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
 import { formatInstant, knownZone } from '../../../src/time';
 import { Badge } from '../../../src/ui';
 
-/** One service request, problem or change, read-only, with its comments. */
+/** One service request, problem or change, with its comments. A request can be handled; problems and changes are read-only. */
 export default function RecordScreen() {
   const router = useRouter();
   const failure = useApiFailure();
@@ -22,6 +24,9 @@ export default function RecordScreen() {
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentsError, setCommentsError] = useState('');
   const [zone, setZone] = useState<string | null>(null);
+  const [me, setMe] = useState<SessionUser | null>(null);
+  const [transitions, setTransitions] = useState(DEFAULT_REQUEST_TRANSITIONS);
+  const handled = practice?.key === 'requests';
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -36,6 +41,11 @@ export default function RecordScreen() {
       const [org, found] = await Promise.all([loadOrganisation(), api.record(practice, id)]);
       if (!mounted.current) return;
       setZone(org?.timeZone ?? null); setRecord(found); setError('');
+      if (handled) {
+        // Who is asking, and the status graph of this S-Aloha; without them, the request is only read.
+        api.me().then((user) => { if (mounted.current) setMe(user); }, () => {});
+        api.requestTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setTransitions(graph); }, () => {});
+      }
       try {
         const thread = await api.comments(id, practice.commentType);
         if (mounted.current) { setComments(thread.comments); setCommentsError(''); }
@@ -49,7 +59,7 @@ export default function RecordScreen() {
     } finally {
       if (mounted.current) { setLoading(false); setRefreshing(false); }
     }
-  }, [failure, id, practice]);
+  }, [failure, handled, id, practice]);
 
   useEffect(() => { void load(false); }, [load]);
 
@@ -71,6 +81,7 @@ export default function RecordScreen() {
     <SafeAreaView style={styles.safe}>
       <ScrollView
         contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => void load(true)} refreshing={refreshing} tintColor={colors.accentBlue} />}
       >
         <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ {practice?.title ?? 'Incidents'}</Text></Pressable>
@@ -94,6 +105,8 @@ export default function RecordScreen() {
             </View>
             <Text accessibilityRole="header" selectable style={styles.title}>{textOf(record, 'title') || `Untitled ${practice.one}`}</Text>
             <View style={styles.stateRow}><Badge label={labelOf(textOf(record, 'status'), 'Unknown status')} tone={done ? 'good' : 'info'} /></View>
+
+            {handled ? <RequestActions failure={failure} me={me} onChanged={setRecord} record={record} transitions={transitions} /> : null}
 
             {practice.sections.map((section) => {
               const fields = section.fields.map((field) => ({ field, text: shown(field) })).filter((entry): entry is { field: Field; text: string } => entry.text !== null);
@@ -132,7 +145,7 @@ export default function RecordScreen() {
                   </View>
                 ))}
             </View>
-            <Text style={styles.note}>Read-only on mobile: {practice.title.toLowerCase()} are handled in the web interface.</Text>
+            {handled ? null : <Text style={styles.note}>Read-only on mobile: {practice.title.toLowerCase()} are handled in the web interface.</Text>}
           </View>
         )}
       </ScrollView>
