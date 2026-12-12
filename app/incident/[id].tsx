@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError, type Comment, type Incident, type SessionUser } from '../../src/api';
 import { CommentForm, IncidentActions } from '../../src/incidentActions';
@@ -57,7 +57,8 @@ export default function IncidentScreen() {
     }
   }, [failure, id]);
 
-  useEffect(() => { void load(false); }, [load]);
+  // Loaded when the screen opens, and again in place when it comes back to the front (after an edit).
+  useFocusEffect(useCallback(() => { void load(false); }, [load]));
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const time = (value?: string | null) => formatInstant(value, zone);
@@ -73,7 +74,10 @@ export default function IncidentScreen() {
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => void load(true)} refreshing={refreshing} tintColor={colors.accentBlue} />}
       >
-        <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ Incidents</Text></Pressable>
+        <View style={styles.bar}>
+          <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ Incidents</Text></Pressable>
+          {incident && !error && open ? <Pressable accessibilityLabel="Edit the incident" accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/incident/edit/[id]', params: { id: String(incident.id) } })} style={styles.back}><Text style={styles.backText}>Edit</Text></Pressable> : null}
+        </View>
         {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error || !incident ? (
           <View>
             <Text accessibilityRole="alert" style={styles.message}>{error || 'Unknown incident.'}</Text>
@@ -182,7 +186,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
   flex: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
-  back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
+  bar: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+  back: { justifyContent: 'center', minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   loader: { marginTop: 28 },
   message: { color: colors.secondary, fontFamily: typography.body, fontSize: 14, lineHeight: 21, marginTop: 16 },

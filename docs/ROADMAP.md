@@ -15,6 +15,7 @@ The following features are already implemented:
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
 - Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them.
 - Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several). Reference, status, priority and due times come from the API.
+- Editing an open incident: title, description, impact, urgency, service, category, channel, security mark. Only the fields the user changed are written over the incident as it is at that moment; a service label that is not in the catalogue is kept.
 - Assigning an incident to a person or a group found through `GET /api/directory/search`; a move to another group asks for its reason.
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
@@ -32,8 +33,8 @@ The following features are already implemented:
 ## 1. Core Features
 
 ### Complete Incident Management
-- Edit the fields of an incident (title, description, impact, urgency, service, category).
 - Name the affected user when reporting or editing an incident.
+- Edit a resolved or closed incident (a manager's right in S-Aloha).
 - Remove one's own comment (adding public comments and work notes: done).
 - Declare a major incident, link a problem (status changes and closing: done).
 - Add, view, and remove authorized attachments.
@@ -52,7 +53,6 @@ The following features are already implemented:
 - Display related requests, problems, or changes.
 
 ### Quick Actions
-- Change priority (impact and urgency).
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).
 
 ### Dashboard

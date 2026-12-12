@@ -8,7 +8,7 @@ S-Aloha Mobile is an Expo/React Native application written in TypeScript. Expo R
                     stored token
 app/index.tsx ────────────────────────────────────┐
       │ no token                                  ▼
-      └────────> app/login.tsx ──signs in──> app/home.tsx ──opens──> app/incident/[id].tsx, app/incident/new.tsx
+      └────────> app/login.tsx ──signs in──> app/home.tsx ──opens──> app/incident/[id].tsx, new.tsx, edit/[id].tsx
                        │                          │                          │
                        └────────────┬─────────────┴──────────────────────────┘
                                     ▼
@@ -34,6 +34,7 @@ app/index.tsx ──────────────────────
 - `app/home.tsx` is the incident register, and allows logout. Search (reference or title), one view (all, mine, major, SLA at risk) and a status filter are sent to the API, which applies them; the list loads 20 incidents, then 20 more on request, and shows how many of the total are loaded. The filters stay while an incident is open; coming back refreshes the list in place. Only the answer to the latest request is shown.
 - `app/incident/[id].tsx` shows one incident: status and SLA state, actions, description, assignment, classification, times, resolution and comments, with a form to add one. An incident that does not exist or is outside the user's perimeters is the same HTTP 404. Comments that fail to load leave the incident readable.
 - `app/incident/new.tsx` reports an incident. Services in service, active categories and the account's perimeters are read from the API; a list that is empty or cannot be read leaves its field out, and the perimeter is asked only when the account has several. The created incident replaces the form in the stack.
+- `app/incident/edit/[id].tsx` edits an open incident with the same form (`src/incidentForm.tsx`), without the perimeter. Coming back, the incident screen loads again in place.
 - `src/sessionGuard.ts` gives every signed-in screen the same answer to a failed call: a missing or rejected token (HTTP 401) clears the local session and returns the user to login; any other failure is a message with a retry action.
 
 The screens are React Native components and use `SafeAreaView` to account for system areas. Expo Router provides declarative navigation.
@@ -55,6 +56,8 @@ The API has no partial update: `PUT /api/incidents/{id}` replaces every field. `
 The same module says which actions an incident offers, from its status, its assignee and the status graph read from `GET /api/incidents/transitions` (the graph known to the app is used until then): take it or assign to me, assign to someone else, start, put on hold, resume, resolve, reopen, close. An action that needs an entry (assignee, reason for waiting, resolution and code, reason for reopening) opens a form in `src/incidentActions.tsx`; the app only checks that the entry is there. Roles, perimeters and the rules of the practice stay in the API: closing is offered to manager and admin roles, and the API still refuses it outside their perimeters; a refusal (HTTP 400 or 403) is shown under the form with the API's message.
 
 Assigning to someone else searches the directory of the organisation (`GET /api/directory/search`, two characters at least; the API answers HTTP 503 with its message when the directory is unreachable). A move to another group asks for its reason, which the API requires and keeps in the history (S-Aloha rule INC-17); without a new reason, the one already on the incident is sent unchanged.
+
+An edit sends only the fields the user changed since the form was opened (`editChanges`), over the incident as it is read just before the write: a field changed meanwhile by someone else is not put back, and a form saved without a change sends nothing. Choosing a catalogue service lets the API copy its name; a service label that is not in the catalogue stays until a service is chosen. "Edit" is offered on open incidents: S-Aloha reserves a resolved or closed one to managers.
 
 A new incident is the same body as an update (`createOf`), with status, owner and resolution left empty: the API sets the reference, the status, the priority and the due times.
 
@@ -100,6 +103,6 @@ The CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` (types, un
 
 ## Current Limitations
 
-The application does not support editing an incident's fields or declaring a major incident, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
+The application does not support declaring a major incident or naming the affected user, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
 
 The web target only checks that the app bundles: Expo SecureStore has no web implementation, so sign-in is not available in a browser. Native app icons and splash screens are not configured yet.
