@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, API_URL, type Organisation, type Perimeter, type SessionUser } from '../src/api';
 import { roleLabel } from '../src/labels';
+import { ConnectionTest } from '../src/connectionTest';
 import { loadOrganisation, SOURCE_URL } from '../src/organisation';
 import { clearToken, getToken } from '../src/session';
 import { expiryOf } from '../src/sessionExpiry';
@@ -81,6 +82,11 @@ export default function AccountScreen() {
           <Field label="Address" value={API_URL} />
           <Field label="Time zone" value={knownZone(org?.timeZone) ? org.timeZone : null} />
           <Text style={styles.hint}>The address is set when the app is built. Times are shown in the organisation's time zone.</Text>
+        </View>
+
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>CONNECTION</Text>
+          <ConnectionTest />
         </View>
 
         <View style={styles.section}>
