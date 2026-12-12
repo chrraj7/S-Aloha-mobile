@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Sty
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../../src/api';
+import { presetOf } from '../../../src/dashboard';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { practiceOf, rawOf, textOf, type Practice, type PracticeRecord } from '../../../src/practices';
 import { useApiFailure } from '../../../src/sessionGuard';
@@ -13,11 +14,14 @@ import { Badge, Chip } from '../../../src/ui';
 export default function RecordsScreen() {
   const router = useRouter();
   const failure = useApiFailure();
-  const practice = practiceOf(useLocalSearchParams<{ practice: string }>().practice);
+  const params = useLocalSearchParams<{ practice: string; status?: string; mine?: string }>();
+  const practice = practiceOf(params.practice);
+  // A counter of the home screen opens the register already filtered.
+  const preset = presetOf(params, practice?.statuses ?? []);
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
-  const [mine, setMine] = useState(false);
-  const [status, setStatus] = useState('');
+  const [mine, setMine] = useState(preset.mine);
+  const [status, setStatus] = useState(preset.status);
   const [records, setRecords] = useState<PracticeRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);

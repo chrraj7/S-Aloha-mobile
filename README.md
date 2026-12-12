@@ -35,6 +35,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Sign in with an Active Directory account through `POST /api/auth/login`.
 - Store the session token with Expo SecureStore.
 - Restore the session at launch (`GET /api/auth/me`) and sign out (`POST /api/auth/logout`).
+- See at a glance, on the home screen, how many incidents are new, yours in progress or at risk of an SLA breach, and how many requests wait for you; each counter opens its filtered list.
 - Browse the incident register through `GET /api/incidents`, one page at a time: search by reference or title, views (all, mine, major, SLA at risk) and status filter, all applied by the API.
 - Read an incident (`GET /api/incidents/{id}`): state, SLA, assignment, classification, times, resolution, and its comments (`GET /api/comments`), work notes included when the account may read them.
 - Report an incident (`POST /api/incidents`): title, description, impact, urgency, the affected user when it is someone else, and the service, category, channel and perimeter that the organisation offers.
@@ -104,7 +105,7 @@ The CI runs `doctor` offline (`EXPO_OFFLINE=1`): it checks the packages against 
 ```text
 app/                 Expo Router routes: entry, login, home (incident register), incident, new and edited incident, other practices (register, record), new request, and layout
 src/                 API client, secure session, times, labels, shared components, brand mark, and theme
-tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices)
+tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters)
 assets/              Brand resources (SVG emblem shown in this README)
 docs/                Architecture, contribution guide, security policy, and roadmap
 .github/workflows/   CI (build, DCO, workflows, dependency review, hygiene), CodeQL, comments

@@ -134,6 +134,10 @@ export const api = {
     return pageOf(await send<Incident[]>({ baseUrl: API_URL }, path, await sessionToken()), page, size);
   },
 
+  /** How many records a filtered register holds: one row is asked, the total is read. */
+  count: async (path: string, params: Record<string, string | number>) =>
+    pageOf(await send<unknown[]>({ baseUrl: API_URL }, `${path}${query({ ...params, page: 1, size: 1 })}`, await sessionToken()), 1, 1).total,
+
   /** One incident; HTTP 404 when it does not exist or is outside the user's perimeters. */
   incident: (id: number) => authorized<Incident>(`/incidents/${id}`),
 
