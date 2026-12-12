@@ -6,6 +6,9 @@ import { api, ApiError, type Comment, type SessionUser } from '../../../src/api'
 import { CommentItem } from '../../../src/commentItem';
 import { HistorySection } from '../../../src/historySection';
 import { LinksSection } from '../../../src/linksSection';
+import { PinButton } from '../../../src/pinButton';
+import { refOf } from '../../../src/recent';
+import { noteViewed } from '../../../src/recentStore';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { loadOrganisation } from '../../../src/organisation';
 import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
@@ -56,6 +59,7 @@ export default function RecordScreen() {
       const [org, found] = await Promise.all([loadOrganisation(), api.record(practice, id)]);
       if (!mounted.current) return;
       setZone(org?.timeZone ?? null); setRecord(found); setError(''); setLoads((n) => n + 1);
+      noteViewed(refOf(practice.commentType, found));
       // Who is asking: whose comments can be removed, and for a request what it offers; without it, the record is only read.
       api.me().then((user) => { if (mounted.current) setMe(user); }, () => {});
       if (practice.key === 'changes') {
@@ -108,7 +112,10 @@ export default function RecordScreen() {
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => void load(true)} refreshing={refreshing} tintColor={colors.accentBlue} />}
       >
-        <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ {practice?.title ?? 'Incidents'}</Text></Pressable>
+        <View style={styles.bar}>
+          <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ {practice?.title ?? 'Incidents'}</Text></Pressable>
+          {record && practice && !error ? <PinButton item={refOf(practice.commentType, record)} /> : null}
+        </View>
         {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error || !record || !practice ? (
           <View>
             <Text accessibilityRole="alert" style={styles.message}>{error || 'Unknown page.'}</Text>
@@ -197,7 +204,8 @@ export default function RecordScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
   content: { padding: 20, paddingBottom: 40, ...readable() },
-  back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
+  bar: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+  back: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   loader: { marginTop: 28 },
   message: { color: colors.secondary, fontFamily: typography.body, fontSize: 14, lineHeight: 21, marginTop: 16 },
