@@ -9,6 +9,8 @@ import { LinksSection } from '../../../src/linksSection';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { loadOrganisation } from '../../../src/organisation';
 import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
+import { ProblemActions } from '../../../src/problemActions';
+import { DEFAULT_PROBLEM_TRANSITIONS } from '../../../src/problemUpdate';
 import { RequalifyPanel, RequestActions } from '../../../src/requestActions';
 import { RequestTasks, SatisfactionForm } from '../../../src/requestTasks';
 import { canRate, canRequalify, DEFAULT_REQUEST_TRANSITIONS, isTaskOpen, type RequestTask } from '../../../src/requestUpdate';
@@ -31,6 +33,7 @@ export default function RecordScreen() {
   const [zone, setZone] = useState<string | null>(null);
   const [me, setMe] = useState<SessionUser | null>(null);
   const [transitions, setTransitions] = useState(DEFAULT_REQUEST_TRANSITIONS);
+  const [problemTransitions, setProblemTransitions] = useState(DEFAULT_PROBLEM_TRANSITIONS);
   const [tasks, setTasks] = useState<RequestTask[]>([]);
   const handled = practice?.key === 'requests';
   const [loading, setLoading] = useState(true);
@@ -51,6 +54,9 @@ export default function RecordScreen() {
       setZone(org?.timeZone ?? null); setRecord(found); setError(''); setLoads((n) => n + 1);
       // Who is asking: whose comments can be removed, and for a request what it offers; without it, the record is only read.
       api.me().then((user) => { if (mounted.current) setMe(user); }, () => {});
+      if (practice.key === 'problems') {
+        api.problemTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setProblemTransitions(graph); }, () => {});
+      }
       if (handled) {
         // The tasks and the status graph of this S-Aloha.
         api.requestTasks(id).then((list) => { if (mounted.current && Array.isArray(list)) setTasks(list); }, () => {});
@@ -126,6 +132,7 @@ export default function RecordScreen() {
                 onChanged={(saved) => { setRecord(saved); api.requestTasks(saved.id).then((list) => { if (mounted.current && Array.isArray(list)) setTasks(list); }, () => {}); }}
               />
             ) : null}
+            {practice.key === 'problems' ? <ProblemActions failure={failure} me={me} onChanged={setRecord} record={record} transitions={problemTransitions} /> : null}
             {handled && canRequalify(record, me) ? <RequalifyPanel failure={failure} onRequalified={setRecord} record={record} /> : null}
             {handled && canRate(record, me) ? <SatisfactionForm failure={failure} onRated={setRecord} requestId={record.id} /> : null}
             {handled ? (
@@ -171,7 +178,7 @@ export default function RecordScreen() {
                 ))}
             </View>
             <HistorySection failure={failure} id={record.id} type={practice.commentType} zone={zone} />
-            {handled ? null : <Text style={styles.note}>On mobile, {practice.title.toLowerCase()} are read and linked; they are handled in the web interface.</Text>}
+            {handled ? null : <Text style={styles.note}>{practice.key === 'problems' ? 'On mobile, a manager moves a problem through its statuses; its analyses and corrective actions are handled in the web interface.' : `On mobile, ${practice.title.toLowerCase()} are read and linked; they are handled in the web interface.`}</Text>}
           </View>
         )}
       </ScrollView>
