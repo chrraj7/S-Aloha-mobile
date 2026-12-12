@@ -7,6 +7,7 @@ import { IncidentForm } from '../../../src/incidentForm';
 import { editChanges, formOf, isEdited } from '../../../src/incidentUpdate';
 import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, typography } from '../../../src/theme';
+import { readable } from '../../../src/layout';
 
 /** Edits the fields of an incident. Only what the user changed is sent over the incident as it is now. */
 export default function EditIncidentScreen() {
@@ -54,7 +55,7 @@ export default function EditIncidentScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
-  content: { padding: 20 },
+  content: { padding: 20, ...readable() },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   loader: { marginTop: 28 },

@@ -12,6 +12,7 @@ import { inOrder, type SortKey } from '../../../src/register';
 import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
 import { Badge, Chip } from '../../../src/ui';
+import { readable } from '../../../src/layout';
 
 /** The register of a practice (service requests, problems, changes): search, "mine", status filter and order, applied by the API. */
 export default function RecordsScreen() {
@@ -201,7 +202,7 @@ function RecordCard({ practice, record, onPress }: { practice: Practice; record:
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 40, ...readable() },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   titleRow: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },

@@ -9,6 +9,7 @@ import { looksLikeReference, snippetOf, type SearchHit } from '../src/search';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge } from '../src/ui';
+import { readable } from '../src/layout';
 
 /**
  * Search: a reference opens its record at once; any other text searches what S-Aloha keeps for
@@ -104,7 +105,7 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 40, ...readable() },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   title: { color: colors.text, fontFamily: typography.display, fontSize: 21, fontWeight: '500' },

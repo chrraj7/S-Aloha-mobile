@@ -8,6 +8,7 @@ import { catalogHint, EMPTY_REQUEST, missingForNewRequest, type CatalogItem, typ
 import { useApiFailure } from '../../src/sessionGuard';
 import { colors, radius, typography } from '../../src/theme';
 import { Chip } from '../../src/ui';
+import { readable } from '../../src/layout';
 
 /** Submits a service request: a model of the catalogue, or a need that the catalogue does not list. The API does the rest. */
 export default function NewRequestScreen() {
@@ -116,7 +117,7 @@ export default function NewRequestScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
   flex: { flex: 1 },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 40, ...readable() },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   title: { color: colors.text, fontFamily: typography.display, fontSize: 21, fontWeight: '500', lineHeight: 28 },

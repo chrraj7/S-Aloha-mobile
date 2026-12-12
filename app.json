@@ -4,7 +4,7 @@
     "slug": "s-aloha-mobile",
     "scheme": "saloha",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "plugins": [

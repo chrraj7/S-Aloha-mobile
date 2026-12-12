@@ -14,6 +14,7 @@ import { useApiFailure } from '../../src/sessionGuard';
 import { colors, radius, typography } from '../../src/theme';
 import { formatInstant, fromNow, knownZone } from '../../src/time';
 import { Badge } from '../../src/ui';
+import { readable } from '../../src/layout';
 
 /** One incident: its state, people, times and comments, and the actions the API allows on it. */
 export default function IncidentScreen() {
@@ -191,7 +192,7 @@ function Field({ label, value, hint }: { label: string; value?: string | null; h
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
   flex: { flex: 1 },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 40, ...readable() },
   bar: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   back: { justifyContent: 'center', minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },

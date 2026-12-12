@@ -9,6 +9,7 @@ import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { formatDay } from '../src/time';
 import { Badge } from '../src/ui';
+import { readable } from '../src/layout';
 
 /**
  * The indicators of S-Aloha for the last 30 days, as the reporting of the web interface computes
@@ -129,7 +130,7 @@ function Tile({ label, value, tone }: { label: string; value: string; tone?: 'da
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 40, ...readable() },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   title: { color: colors.text, fontFamily: typography.display, fontSize: 21, fontWeight: '500' },

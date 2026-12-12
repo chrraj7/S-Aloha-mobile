@@ -47,6 +47,7 @@ The following features are already implemented:
 - Requalifying a submitted or approved request as an incident or a change, by its requester or a manager, with the reason (`POST /api/requests/{id}/requalify`, S-Aloha rule REQ-12): the API creates the record, links it and cancels the request; the new record opens.
 - Satisfaction survey of a closed request (`POST /api/requests/{id}/satisfaction`), for its requester or beneficiary: score from 1 to 5 and a comment.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
+- Tablets and landscape: the content of every screen keeps a readable width (760 points, 480 for the sign-in form), centred; three to five counters on a row by width; the app follows the orientation of the device (`orientation: default`).
 - Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
 - Unit tests of the HTTP layer, times and labels, run by the CI.
 - Organisation identity from `GET /api/organisation`, read before sign-in: logo, name, sign-in
@@ -120,11 +121,11 @@ The following features are already implemented:
 - Synchronization indicators and last-update timestamps.
 - VoiceOver, TalkBack, and screen-reader support.
 - Sufficient touch targets and accessible contrast.
-- Improved tablet and wide-screen support.
+- A layout of its own for tablets, such as a list beside the record (a readable, centred width: done).
 - Light and dark themes.
 - System theme support.
 - Dynamic font sizes.
-- Safe-area and orientation support.
+- Check safe areas and orientation on devices (orientation following the device, safe areas through `react-native-safe-area-context`: done).
 - Handling of phone interruptions and background transitions.
 
 ## 7. Collaboration

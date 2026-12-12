@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentServer, type Incident, type IncidentFilter, type Organisation, type SessionUser } from '../src/api';
@@ -20,6 +20,7 @@ import { formatInstant } from '../src/time';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge, Chip } from '../src/ui';
+import { readable, tilesPerRow } from '../src/layout';
 
 const OTHER_PRACTICES = [PRACTICES.requests, PRACTICES.problems, PRACTICES.changes, PRACTICES.articles, PRACTICES.cis, PRACTICES.services];
 
@@ -31,6 +32,8 @@ export default function HomeScreen() {
   const [displayName, setDisplayName] = useState('');
   const [me, setMe] = useState<SessionUser | null>(null);
   const [counts, setCounts] = useState<Record<string, number | null>>({});
+  // More counters on a row when the screen is wide (a tablet, landscape).
+  const tileBasis = `${Math.floor(100 / tilesPerRow(useWindowDimensions().width)) - 3}%` as const;
   /** When the session ends, read from its token; `now` moves every minute to keep the warning true. */
   const [expiry, setExpiry] = useState<Date | null>(null);
   const [now, setNow] = useState(() => new Date());
@@ -182,7 +185,7 @@ export default function HomeScreen() {
         {tiles.map((tile) => {
           const count = counts[tile.key];
           return (
-            <Pressable accessibilityLabel={`${tile.label}: ${countLabel(count)}`} accessibilityRole="button" key={tile.key} onPress={() => open(tile)} style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+            <Pressable accessibilityLabel={`${tile.label}: ${countLabel(count)}`} accessibilityRole="button" key={tile.key} onPress={() => open(tile)} style={({ pressed }) => [styles.tile, { flexBasis: tileBasis }, pressed && styles.pressed]}>
               <Text style={[styles.tileCount, !!count && styles[tile.tone]]}>{countLabel(count)}</Text>
               <Text numberOfLines={2} style={styles.tileLabel}>{tile.label}</Text>
             </Pressable>
@@ -357,7 +360,7 @@ function IncidentCard({ incident, me, onPress, onTaken, failure }: {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 40, ...readable() },
   header: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between', marginBottom: 22 },
   identity: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 10 },
   identityText: { flexShrink: 1 },
