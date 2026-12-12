@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { api, ApiError, type Comment } from '../../../src/api';
+import { labelOf, priorityTone } from '../../../src/labels';
+import { loadOrganisation } from '../../../src/organisation';
+import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
+import { useApiFailure } from '../../../src/sessionGuard';
+import { colors, radius, typography } from '../../../src/theme';
+import { formatInstant, knownZone } from '../../../src/time';
+import { Badge } from '../../../src/ui';
+
+/** One service request, problem or change, read-only, with its comments. */
+export default function RecordScreen() {
+  const router = useRouter();
+  const failure = useApiFailure();
+  const params = useLocalSearchParams<{ practice: string; id: string }>();
+  const practice = practiceOf(params.practice);
+  const id = Number(params.id);
+  const [record, setRecord] = useState<PracticeRecord | null>(null);
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [commentsError, setCommentsError] = useState('');
+  const [zone, setZone] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+
+  const load = useCallback(async (refresh: boolean) => {
+    if (!practice || !Number.isInteger(id) || id <= 0) { setError('Unknown page.'); setLoading(false); return; }
+    if (refresh) setRefreshing(true);
+    try {
+      // The organisation's time zone first: no time is shown in another zone, even briefly.
+      const [org, found] = await Promise.all([loadOrganisation(), api.record(practice, id)]);
+      if (!mounted.current) return;
+      setZone(org?.timeZone ?? null); setRecord(found); setError('');
+      try {
+        const thread = await api.comments(id, practice.commentType);
+        if (mounted.current) { setComments(thread.comments); setCommentsError(''); }
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) throw e;
+        if (mounted.current) setCommentsError(e instanceof Error ? e.message : 'Unable to load the comments.');
+      }
+    } catch (e) {
+      const message = await failure(e);
+      if (message !== null && mounted.current) setError(message);
+    } finally {
+      if (mounted.current) { setLoading(false); setRefreshing(false); }
+    }
+  }, [failure, id, practice]);
+
+  useEffect(() => { void load(false); }, [load]);
+
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  const done = !!record && !!practice && practice.done.includes(textOf(record, 'status'));
+
+  /** The text a field shows, or `null` when it has nothing to show. */
+  function shown(field: Field): string | null {
+    if (!record) return null;
+    const value = rawOf(field, record);
+    if (value === null) return null;
+    if (field.kind === 'yes') return 'Yes';
+    if (field.kind === 'instant') return formatInstant(String(value), zone);
+    if (field.kind === 'label') return labelOf(String(value));
+    return String(value);
+  }
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => void load(true)} refreshing={refreshing} tintColor={colors.accentBlue} />}
+      >
+        <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ {practice?.title ?? 'Incidents'}</Text></Pressable>
+        {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error || !record || !practice ? (
+          <View>
+            <Text accessibilityRole="alert" style={styles.message}>{error || 'Unknown page.'}</Text>
+            {practice ? <Pressable accessibilityRole="button" onPress={() => { setLoading(true); void load(false); }} style={styles.action}><Text style={styles.actionText}>Try again</Text></Pressable> : null}
+          </View>
+        ) : (
+          <View>
+            <View style={styles.top}>
+              <Text selectable style={styles.reference}>{textOf(record, 'reference') || `#${record.id}`}</Text>
+              <View style={styles.badges}>
+                {record.overdue === true || record.overrun === true ? <Badge label="Late" tone="danger" /> : null}
+                {practice.badges.map((field) => {
+                  const value = rawOf(field, record);
+                  if (typeof value !== 'string') return null;
+                  return <Badge key={field.label} label={field.kind === 'label' ? labelOf(value) : value} tone={field.keys[0] === 'priority' ? priorityTone(value) : 'neutral'} />;
+                })}
+              </View>
+            </View>
+            <Text accessibilityRole="header" selectable style={styles.title}>{textOf(record, 'title') || `Untitled ${practice.one}`}</Text>
+            <View style={styles.stateRow}><Badge label={labelOf(textOf(record, 'status'), 'Unknown status')} tone={done ? 'good' : 'info'} /></View>
+
+            {practice.sections.map((section) => {
+              const fields = section.fields.map((field) => ({ field, text: shown(field) })).filter((entry): entry is { field: Field; text: string } => entry.text !== null);
+              if (fields.length === 0) return null;
+              return (
+                <View key={section.title} style={styles.section}>
+                  <Text accessibilityRole="header" style={styles.sectionTitle}>{section.title.toUpperCase()}</Text>
+                  {fields.map(({ field, text }) => field.kind === 'block' ? (
+                    <View key={field.label} style={styles.block}>
+                      <Text style={styles.blockLabel}>{field.label}</Text>
+                      <Text selectable style={styles.body}>{text.trim()}</Text>
+                    </View>
+                  ) : (
+                    <View key={field.label} style={styles.field}>
+                      <Text style={styles.fieldLabel}>{field.label}</Text>
+                      <Text selectable style={styles.fieldValue}>{text}</Text>
+                    </View>
+                  ))}
+                  {section.title === 'Times' && knownZone(zone) ? <Text style={styles.zone}>Times in the organisation's time zone ({zone}).</Text> : null}
+                </View>
+              );
+            })}
+
+            <View style={styles.section}>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>{`COMMENTS${comments.length ? ` (${comments.length})` : ''}`}</Text>
+              {commentsError ? <Text accessibilityRole="alert" style={styles.muted}>{commentsError}</Text>
+                : comments.length === 0 ? <Text style={styles.muted}>No comments.</Text>
+                : comments.map((comment) => (
+                  <View key={comment.id} style={styles.comment}>
+                    <View style={styles.commentTop}>
+                      <Text style={styles.author}>{comment.authorDisplayName || comment.author}</Text>
+                      {comment.visibility === 'Note' ? <Badge label="Work note" tone="warning" /> : null}
+                    </View>
+                    <Text style={styles.commentTime}>{formatInstant(comment.createdAt, zone)}</Text>
+                    <Text selectable style={styles.body}>{comment.body}</Text>
+                  </View>
+                ))}
+            </View>
+            <Text style={styles.note}>Read-only on mobile: {practice.title.toLowerCase()} are handled in the web interface.</Text>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.app },
+  content: { padding: 20, paddingBottom: 40 },
+  back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
+  backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
+  loader: { marginTop: 28 },
+  message: { color: colors.secondary, fontFamily: typography.body, fontSize: 14, lineHeight: 21, marginTop: 16 },
+  action: { alignSelf: 'flex-start', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', marginTop: 12, minHeight: 44, paddingHorizontal: 14 },
+  actionText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
+  top: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  badges: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' },
+  reference: { color: colors.secondary, fontFamily: typography.mono, fontSize: 13, fontWeight: '500' },
+  title: { color: colors.text, fontFamily: typography.display, fontSize: 21, fontWeight: '500', lineHeight: 28, marginTop: 8 },
+  stateRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
+  section: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.card, borderWidth: 1, marginTop: 14, padding: 15 },
+  sectionTitle: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, fontWeight: '700', letterSpacing: 1.1, marginBottom: 8 },
+  block: { paddingVertical: 7 },
+  blockLabel: { color: colors.tertiary, fontFamily: typography.body, fontSize: 13, marginBottom: 4 },
+  body: { color: colors.text, fontFamily: typography.body, fontSize: 14, lineHeight: 21 },
+  muted: { color: colors.tertiary, fontFamily: typography.body, fontSize: 13, lineHeight: 19 },
+  field: { borderBottomColor: colors.borderSubtle, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 12, justifyContent: 'space-between', paddingVertical: 7 },
+  fieldLabel: { color: colors.tertiary, fontFamily: typography.body, fontSize: 13 },
+  fieldValue: { color: colors.text, flexShrink: 1, fontFamily: typography.body, fontSize: 13, textAlign: 'right' },
+  zone: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, marginTop: 10 },
+  comment: { borderTopColor: colors.borderSubtle, borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
+  commentTop: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  author: { color: colors.text, flexShrink: 1, fontFamily: typography.body, fontSize: 13, fontWeight: '600' },
+  commentTime: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, marginBottom: 6, marginTop: 2 },
+  note: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, lineHeight: 17, marginTop: 22 },
+});

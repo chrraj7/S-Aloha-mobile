@@ -1,5 +1,6 @@
 import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
+import type { Practice, PracticeRecord } from './practices';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
 export { ApiError, type Page };
@@ -135,9 +136,18 @@ export const api = {
   /** One incident; HTTP 404 when it does not exist or is outside the user's perimeters. */
   incident: (id: number) => authorized<Incident>(`/incidents/${id}`),
 
-  /** Comments of an incident, oldest first: the public ones, and the work notes when the user may read them. */
-  comments: async (incidentId: number) => {
-    const result = await authorized<{ comments?: Comment[]; canWriteNotes?: boolean }>(`/comments${query({ type: 'incident', id: incidentId })}`);
+  /** One page of the register of a practice, most recent first; same filters as the incident register. */
+  records: async (practice: Practice, filter: Pick<IncidentFilter, 'q' | 'status' | 'mine'> = {}, page = 1, size = PAGE_SIZE): Promise<Page<PracticeRecord>> => {
+    const path = `${practice.path}${query({ q: filter.q?.trim(), status: filter.status, owner: filter.mine ? 'me' : undefined, page, size })}`;
+    return pageOf(await send<PracticeRecord[]>({ baseUrl: API_URL }, path, await sessionToken()), page, size);
+  },
+
+  /** One record of a practice; HTTP 404 when it does not exist or is outside the user's perimeters. */
+  record: (practice: Practice, id: number) => authorized<PracticeRecord>(`${practice.path}/${id}`),
+
+  /** Comments of a record, oldest first: the public ones, and the work notes when the user may read them. */
+  comments: async (incidentId: number, type = 'incident') => {
+    const result = await authorized<{ comments?: Comment[]; canWriteNotes?: boolean }>(`/comments${query({ type, id: incidentId })}`);
     return { comments: result.comments ?? [], canWriteNotes: result.canWriteNotes === true };
   },
 

@@ -6,6 +6,7 @@ import { api, type Incident, type IncidentFilter, type Organisation } from '../s
 import { BrandMark } from '../src/brandMark';
 import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone } from '../src/labels';
 import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
+import { PRACTICES } from '../src/practices';
 import { clearToken } from '../src/session';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
@@ -18,6 +19,8 @@ const VIEWS: { key: RegisterView; label: string }[] = [
   { key: 'major', label: 'Major' },
   { key: 'sla', label: 'SLA at risk' },
 ];
+
+const OTHER_PRACTICES = [PRACTICES.requests, PRACTICES.problems, PRACTICES.changes];
 
 /** The incident register: search, views and status filter applied by the API, one page at a time. */
 export default function HomeScreen() {
@@ -112,6 +115,13 @@ export default function HomeScreen() {
           </View>
         </View>
         <Pressable accessibilityRole="button" hitSlop={8} onPress={logout} style={styles.logout}><Text style={styles.logoutText}>Sign out</Text></Pressable>
+      </View>
+      <View style={styles.practices}>
+        {OTHER_PRACTICES.map((p) => (
+          <Pressable accessibilityRole="link" key={p.key} onPress={() => router.push({ pathname: '/records/[practice]', params: { practice: p.key } })} style={styles.practice}>
+            <Text style={styles.practiceText}>{p.title} ›</Text>
+          </Pressable>
+        ))}
       </View>
       <View style={styles.sectionRow}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>Incidents</Text>
@@ -209,6 +219,9 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontFamily: typography.display, fontSize: 19, fontWeight: '500', marginTop: 2 },
   logout: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
   logoutText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
+  practices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
+  practice: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
+  practiceText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
   sectionRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   report: { alignItems: 'center', backgroundColor: colors.accentBlue, borderRadius: radius.control, justifyContent: 'center', minHeight: 40, paddingHorizontal: 14 },
   reportText: { color: '#04101f', fontFamily: typography.body, fontSize: 13, fontWeight: '700' },

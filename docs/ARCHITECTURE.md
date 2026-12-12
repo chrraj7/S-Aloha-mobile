@@ -18,6 +18,7 @@ app/index.tsx ──────────────────────
                                ├── /api/auth/logout
                                ├── /api/incidents (register, one page; create), /api/incidents/{id} (read, update)
                                ├── /api/incidents/transitions
+                               ├── /api/requests, /api/problems, /api/changes (register, record; read-only)
                                ├── /api/comments (read, add)
                                ├── /api/perimeters, /api/categories, /api/services, /api/directory/search
                                └── /api/organisation (+ /logo), no session
@@ -35,6 +36,7 @@ app/index.tsx ──────────────────────
 - `app/incident/[id].tsx` shows one incident: status and SLA state, actions, description, assignment, classification, times, resolution and comments, with a form to add one. An incident that does not exist or is outside the user's perimeters is the same HTTP 404. Comments that fail to load leave the incident readable.
 - `app/incident/new.tsx` reports an incident. Services in service, active categories and the account's perimeters are read from the API; a list that is empty or cannot be read leaves its field out, and the perimeter is asked only when the account has several. The created incident replaces the form in the stack.
 - `app/incident/edit/[id].tsx` edits an open incident with the same form (`src/incidentForm.tsx`), without the perimeter. Coming back, the incident screen loads again in place.
+- `app/records/[practice]/index.tsx` and `app/records/[practice]/[id].tsx` show the other practices, read-only: service requests, problems and changes, reached from the top of the home screen. One register screen and one record screen serve the three; an unknown practice name in the address shows "Unknown page".
 - `src/sessionGuard.ts` gives every signed-in screen the same answer to a failed call: a missing or rejected token (HTTP 401) clears the local session and returns the user to login; any other failure is a message with a retry action.
 
 The screens are React Native components and use `SafeAreaView` to account for system areas. Expo Router provides declarative navigation.
@@ -48,6 +50,12 @@ The signed-in functions of `api` retrieve the token from session storage before 
 The register is read one page at a time (`page`, `size`), its total from the `X-Total-Count` header. An S-Aloha version without pagination ignores `page` and returns the whole register: the page is then cut in the app.
 
 The closed values of the API (statuses, SLA states, impact, urgency, channels, resolution codes) are French words. The app sends and compares them as they are; `src/labels.ts` gives their English labels, and a value it does not know is shown unchanged.
+
+## Other Practices
+
+The registers of S-Aloha answer alike (`q`, `status`, `owner=me`, `page`, `size`, `X-Total-Count`), so the three practices share the screens and `src/practices.ts` describes each one: its path, its statuses in the order of the record's life, the statuses after which nothing more is expected, the badges of its register and the sections of its record. A field names the keys it reads (a display name, then an account name) and how it is shown: as it is, with its English label, as a time in the organisation's zone, as "Yes", or as a block of text. A field without a value is left out, and so is a section without a field. Adding a field of the API to a record is one line there.
+
+These records are read-only: approving a request or authorising a change stays in the web interface for now.
 
 ## Acting on an Incident
 
