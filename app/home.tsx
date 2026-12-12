@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentServer, type Incident, type IncidentFilter, type Organisation, type SessionUser } from '../src/api';
 import { checkedHome, keptOf, withHome } from '../src/filterMemory';
@@ -14,6 +14,7 @@ import { PRACTICES } from '../src/practices';
 import { inOrder, isAll, NO_VIEWS, ownerOf, SORTS, toggled, viewsOf, VIEWS, type SortKey, type Views } from '../src/register';
 import { DirectorySearch } from '../src/directorySearch';
 import { changesFor, quickActionFor, type Assignee } from '../src/incidentUpdate';
+import { assigneeOfParams } from '../src/ownerLink';
 import { getToken, clearToken } from '../src/session';
 import { expiryOf, minutesLeft, shouldWarn } from '../src/sessionExpiry';
 import { formatClock, formatInstant } from '../src/time';
@@ -52,6 +53,14 @@ export default function HomeScreen() {
   const [sort, setSort] = useState<SortKey>(initial?.sort ?? '');
   /** A person or a group (a team) the incidents are assigned to; "Mine" and an assignee exclude each other. */
   const [assignee, setAssignee] = useState<Assignee | null>(initial?.assignee ?? null);
+  // A person or a team chosen elsewhere (the search screen, the owner of an incident): their incidents.
+  const params = useLocalSearchParams<{ owner?: string; ownerName?: string; ownerType?: string }>();
+  useEffect(() => {
+    const chosen = assigneeOfParams(params);
+    if (!chosen) return;
+    setAssignee(chosen); setChoosingAssignee(false);
+    setViews((current) => ({ ...current, mine: false }));
+  }, [params.owner, params.ownerName, params.ownerType]);
   // Kept for the next session; read again first, so that the filters of the other registers stay.
   useEffect(() => { writeKeptFilters(withHome(keptOf(readKeptFilters(), currentServer()), { views, status, sort, assignee })); }, [assignee, sort, status, views]);
   const [choosingAssignee, setChoosingAssignee] = useState(false);
