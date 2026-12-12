@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canAddTask, canRate, catalogHint, EMPTY_REQUEST, missingForNewRequest, newRequestOf, DEFAULT_REQUEST_TRANSITIONS as T, isTaskOpen, missingForRequest, newTaskOf, taskMovesFor, taskUpdateOf, requestActionsFor, requestChangesFor, requestUpdateOf } from '../src/requestUpdate.ts';
+import { canAddTask, canRate, canRequalify, missingForRequalify, requalifyOf, taskOwnerOf, catalogHint, EMPTY_REQUEST, missingForNewRequest, newRequestOf, DEFAULT_REQUEST_TRANSITIONS as T, isTaskOpen, missingForRequest, newTaskOf, taskMovesFor, taskUpdateOf, requestActionsFor, requestChangesFor, requestUpdateOf } from '../src/requestUpdate.ts';
 
 const request = {
   id: 3, reference: 'REQ-2026-0003', title: 'ERP access', description: 'Read-only profile', status: 'Soumise',
@@ -162,4 +162,29 @@ test('a request for someone else names them; for oneself, the API names the user
   assert.equal(noName.requestedForDisplayName, 'b.tech');
   const mine = newRequestOf({ ...EMPTY_REQUEST, requestedItem: 'Mouse', title: 'Mouse', requestedForDisplayName: 'Stale name' }, null);
   assert.deepEqual([mine.requestedFor, mine.requestedForDisplayName], [null, null]);
+});
+
+test('a task is given to a person or a group, its title and status unchanged', () => {
+  const task = { id: 4, title: 'Prepare the laptop', status: 'En cours', ownerType: null, ownerId: null, ownerDisplayName: null };
+  assert.deepEqual(taskOwnerOf(task, { id: 'GRP-SUPPORT', displayName: 'Support', type: 'Group' }),
+    { title: 'Prepare the laptop', ownerType: 'Group', ownerId: 'GRP-SUPPORT', ownerDisplayName: 'Support', status: 'En cours' });
+  assert.deepEqual(taskOwnerOf(task, { id: ' b.tech ', displayName: '', type: 'User' }).ownerDisplayName, 'b.tech');
+});
+
+test('who requalifies a request, and when (REQ-12, as cancelling)', () => {
+  const requester = { username: 'a.user', displayName: 'Alice', role: 'User' };
+  const other = { username: 'b.user', displayName: 'Bob', role: 'User' };
+  const manager = { username: 'm.anager', displayName: 'Marc', role: 'Manager' };
+  const req = (status) => ({ id: 1, status, createdBy: 'A.User' });
+  for (const status of ['Soumise', 'Approuvée']) {
+    assert.equal(canRequalify(req(status), requester), true, status);
+    assert.equal(canRequalify(req(status), manager), true, status);
+    assert.equal(canRequalify(req(status), other), false, status);
+  }
+  for (const status of ['En cours', 'Satisfaite', 'Close', 'Annulée']) assert.equal(canRequalify(req(status), manager), false, status);
+  assert.equal(canRequalify(req('Soumise'), null), false);
+  assert.match(missingForRequalify(null, 'x'), /incident or a change/);
+  assert.match(missingForRequalify('change', '  '), /non-standard/);
+  assert.equal(missingForRequalify('incident', 'Outage, not a request'), null);
+  assert.deepEqual(requalifyOf('change', ' Needs the advisory board '), { target: 'change', reason: 'Needs the advisory board' });
 });

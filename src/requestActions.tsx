@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { api, type SessionUser } from './api';
+import { destinationOf } from './links';
 import type { PracticeRecord } from './practices';
-import { missingForRequest, requestActionsFor, requestChangesFor, type RequestAction, type RequestValues } from './requestUpdate';
+import { missingForRequalify, missingForRequest, requestActionsFor, requestChangesFor, type RequalifyTarget, type RequestAction, type RequestValues } from './requestUpdate';
+import { Chip } from './ui';
 import { colors, radius, typography } from './theme';
 
 /**
@@ -90,7 +93,68 @@ export function RequestActions({ record, me, transitions, onChanged, failure }: 
   );
 }
 
+/**
+ * Requalifies a request that reveals a non-standard need (S-Aloha rule REQ-12): the API creates an
+ * incident or a change from it, links them, and cancels the request with the reason. The new record
+ * then opens.
+ */
+export function RequalifyPanel({ record, onRequalified, failure }: {
+  record: PracticeRecord;
+  onRequalified: (request: PracticeRecord) => void;
+  failure: (e: unknown) => Promise<string | null>;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [target, setTarget] = useState<RequalifyTarget | null>(null);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function send() {
+    if (busy) return;
+    const missing = missingForRequalify(target, reason);
+    if (missing || !target) { setError(missing ?? ''); return; }
+    setBusy(true); setError('');
+    try {
+      const result = await api.requalifyRequest(record.id, target, reason);
+      onRequalified(result.request);
+      const destination = destinationOf({ type: result.target.type, id: result.target.id });
+      if (destination) router.push(destination);
+    } catch (e) {
+      const message = await failure(e);
+      if (message !== null) setError(message);
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <View style={styles.section}>
+      {!open ? (
+        <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={styles.button}><Text style={styles.buttonText}>Requalify…</Text></Pressable>
+      ) : (
+        <View style={styles.form}>
+          <Text style={styles.label}>The need is not a standard request: it becomes</Text>
+          <View style={styles.row}>
+            <Chip label="An incident" onPress={() => { setTarget('incident'); setError(''); }} selected={target === 'incident'} />
+            <Chip label="A change" onPress={() => { setTarget('change'); setError(''); }} selected={target === 'change'} />
+          </View>
+          <Text style={styles.label}>Why?</Text>
+          <TextInput accessibilityLabel="Reason for the requalification" multiline onChangeText={(text) => { setReason(text); setError(''); }} placeholder="What makes the need non-standard" placeholderTextColor={colors.tertiary} style={styles.input} value={reason} />
+          <Text style={styles.hint}>S-Aloha creates the {target === 'change' ? 'change' : target === 'incident' ? 'incident' : 'record'} from this request, links them, and cancels the request with this reason.</Text>
+          <View style={styles.row}>
+            <Pressable accessibilityRole="button" disabled={busy} onPress={() => void send()} style={({ pressed }) => [styles.button, styles.primary, (busy || pressed) && styles.dim]}>
+              {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={[styles.buttonText, styles.primaryText]}>Requalify</Text>}
+            </Pressable>
+            <Pressable accessibilityRole="button" disabled={busy} onPress={() => { setOpen(false); setError(''); }} style={styles.button}><Text style={styles.buttonText}>Cancel</Text></Pressable>
+          </View>
+        </View>
+      )}
+      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  hint: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, lineHeight: 17 },
   section: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.card, borderWidth: 1, marginTop: 14, padding: 15 },
   sectionTitle: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, fontWeight: '700', letterSpacing: 1.1, marginBottom: 8 },
   row: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

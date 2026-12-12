@@ -158,6 +158,34 @@ export function taskUpdateOf(task: RequestTask, status: string) {
   return { title: task.title, ownerType: task.ownerType ?? null, ownerId: task.ownerId ?? null, ownerDisplayName: task.ownerDisplayName ?? null, status };
 }
 
+/** Body of `PUT /api/requests/{id}/tasks/{taskId}` that gives the task to a person or a group, its title and status unchanged. */
+export function taskOwnerOf(task: RequestTask, owner: { id: string; displayName: string; type: string }) {
+  return { title: task.title, ownerType: owner.type === 'Group' ? 'Group' : 'User', ownerId: owner.id.trim(), ownerDisplayName: owner.displayName?.trim() || owner.id.trim(), status: task.status };
+}
+
+/** What a request may be requalified as (S-Aloha rule REQ-12). */
+export type RequalifyTarget = 'incident' | 'change';
+
+/**
+ * `true` when the request may be requalified: submitted or approved, by its requester or a manager
+ * (as cancelling, REQ-09). The API checks the perimeter again.
+ */
+export function canRequalify(record: PracticeRecord, me: SessionUser | null): boolean {
+  if (!me) return false;
+  const status = text(record, 'status');
+  return (status === STATUS.submitted || status === STATUS.approved) && (me.role !== 'User' || same(text(record, 'createdBy'), me.username));
+}
+
+/** What is missing before a requalification can be sent, or `null`. */
+export function missingForRequalify(target: RequalifyTarget | null, reason: string): string | null {
+  if (!target) return 'Choose what the request becomes: an incident or a change.';
+  if (!reason.trim()) return 'Say what makes the need non-standard: it is kept in the request and the new record.';
+  return null;
+}
+
+/** Body of `POST /api/requests/{id}/requalify`. */
+export const requalifyOf = (target: RequalifyTarget, reason: string) => ({ target, reason: reason.trim() });
+
 /** Body of `POST /api/requests/{id}/tasks`: a task to do, without an owner. */
 export const newTaskOf = (title: string) => ({ title: title.trim(), ownerType: null, ownerId: null, ownerDisplayName: null, status: TASK.toDo });
 
