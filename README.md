@@ -41,6 +41,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Edit an open incident: title, description, impact, urgency, service, category, channel, security mark; only the changed fields are sent over the incident as it is now.
 - Act on an incident (`PUT /api/incidents/{id}`): take it, assign it to a person or a group found in the directory (`GET /api/directory/search`), start, put on hold with a reason, resume, resolve with a resolution and its code, reopen with a reason, close. The API decides whether the account may; its refusal is shown.
 - Add a comment (`POST /api/comments`): public, or a work note when the account may write them.
+- Read service requests, problems and changes: register with search, "mine" and status filter, record and comments, read-only.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
 - Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
 - Send the `Authorization: Bearer` and `X-S-Aloha: 1` headers with API calls.
@@ -53,7 +54,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 
 Checked against the parent project's demo stack (`docker-compose.demo.yml`) running the published `v1.1.1` images, by running this app's API client (`src/api.ts`) with Node.js for the three demo accounts (`demo.admin`, `demo.manager`, `demo.user`): sign-in with `returnToken`, session restore through `GET /api/auth/me`, the incident list and the fields the app reads, sign-out, and a wrong password (HTTP 401). Both addresses were checked: the web interface (nginx), recommended outside a development network, and the API port 8080.
 
-Checked again on 2026-12-12, through the API port, for the register and the incident screen: pages and totals (`page`, `size`, `X-Total-Count`), search, the four views, the status filter, an incident and its comments, an unknown incident (HTTP 404) and a rejected token (HTTP 401), for the three accounts (the actions on an incident were checked against `main` only, reporting, editing and assigning against a `main` of 2026-12-09); every closed value of the demo data has its English label. v1.1.1 has no `GET /api/organisation`: times are then shown in the device's time zone. The screens were run in a browser against the parent project's `main` (web export with a session kept in the browser, for that check only), not on a device.
+Checked again on 2026-12-12, through the API port, for the register and the incident screen: pages and totals (`page`, `size`, `X-Total-Count`), search, the four views, the status filter, an incident and its comments, an unknown incident (HTTP 404) and a rejected token (HTTP 401), for the three accounts (the actions on an incident were checked against `main` only, reporting, editing, assigning and the other practices against a `main` of 2026-12-09); every closed value of the demo data has its English label. v1.1.1 has no `GET /api/organisation`: times are then shown in the device's time zone. The screens were run in a browser against the parent project's `main` (web export with a session kept in the browser, for that check only), not on a device.
 
 Signing out deletes the token from SecureStore, but S-Aloha does not revoke tokens on the server: a token stays valid until it expires (`Jwt:ExpiryHours`, 8 hours by default), as the parent project's security reference states.
 
@@ -99,9 +100,9 @@ The CI runs `doctor` offline (`EXPO_OFFLINE=1`): it checks the packages against 
 ## Organization
 
 ```text
-app/                 Expo Router routes: entry, login, home (incident register), incident, new and edited incident, and layout
+app/                 Expo Router routes: entry, login, home (incident register), incident, new and edited incident, other practices (register, record), and layout
 src/                 API client, secure session, times, labels, shared components, brand mark, and theme
-tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident updates)
+tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident updates, practices)
 assets/              Brand resources (SVG emblem shown in this README)
 docs/                Architecture, contribution guide, security policy, and roadmap
 .github/workflows/   CI (build, DCO, workflows, dependency review, hygiene), CodeQL, comments

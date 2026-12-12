@@ -18,6 +18,7 @@ The following features are already implemented:
 - Editing an open incident: title, description, impact, urgency, service, category, channel, security mark. Only the fields the user changed are written over the incident as it is at that moment; a service label that is not in the catalogue is kept.
 - Assigning an incident to a person or a group found through `GET /api/directory/search`; a move to another group asks for its reason.
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
+- Service requests, problems and changes, read-only (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine" and status filter, one page at a time; record with its fields, times and comments.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
 - Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
 - Unit tests of the HTTP layer, times and labels, run by the CI.
@@ -63,8 +64,8 @@ The following features are already implemented:
 - Links to the corresponding filtered views.
 
 ### Other ITIL Objects
-- Review and process service requests.
-- Review problems and changes.
+- Process service requests: approve, fulfil, confirm (reading them: done).
+- Act on problems and changes; show a problem's analyses and corrective actions (reading problems and changes: done).
 - Display relationships between incidents, problems, and changes.
 - Respect S-Aloha server workflows and business rules.
 

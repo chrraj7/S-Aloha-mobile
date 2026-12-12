@@ -31,6 +31,14 @@ const LABELS: Record<string, string> = {
   'Non reproductible': 'Not reproducible', Doublon: 'Duplicate',
   // Channels.
   Portail: 'Portal', 'Téléphone': 'Phone', Courriel: 'Email', Supervision: 'Monitoring', 'Sur place': 'On site',
+  // Service requests.
+  Soumise: 'Submitted', 'Approuvée': 'Approved', 'Rejetée': 'Rejected', 'Annulée': 'Cancelled', Satisfaite: 'Fulfilled', Close: 'Closed',
+  // Problems.
+  'En analyse': 'Under analysis', 'Erreur connue': 'Known error',
+  'Corrigé': 'Fixed', 'Erreur connue acceptée': 'Known error accepted', 'Non retenu': 'Not retained', 'Réactif': 'Reactive', Proactif: 'Proactive',
+  // Changes.
+  'Demandé': 'Requested', 'Évalué': 'Assessed', 'Autorisé': 'Authorised', 'Rejeté': 'Rejected', 'Planifié': 'Scheduled', 'Mis en œuvre': 'Implemented',
+  Standard: 'Standard', Normal: 'Normal', Urgent: 'Emergency', 'Réussi': 'Successful', 'Échoué': 'Failed',
   // Comment visibility.
   Public: 'Public', Note: 'Work note',
 };
