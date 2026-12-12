@@ -123,7 +123,7 @@ The application has a single dark theme. Its colors follow the S-Aloha palette a
 
 ## Project Status
 
-This version reads and handles incidents and service requests, and reads and links problems and changes. Push notifications, attachments, offline mode, component and end-to-end tests, and store publication remain to be implemented; see the [roadmap](docs/ROADMAP.md).
+This version reads and handles incidents and service requests, and reads and links problems and changes. Attachments, in-app notifications, offline mode, component and end-to-end tests, and store publication remain to be implemented; the app keeps to the existing S-Aloha API, so what would need a change of it (push notifications, token renewal...) is out of scope. See the [roadmap](docs/ROADMAP.md).
 
 ## Contributing and Security
 

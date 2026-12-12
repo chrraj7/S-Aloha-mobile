@@ -141,6 +141,6 @@ The CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` (types, un
 
 ## Current Limitations
 
-The application does not support attachments, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
+The application does not support attachments or offline operation yet. It keeps to the existing S-Aloha API (decision of 2026-12-12): push notifications and automatic token renewal, which would need a change of the API, are out of scope. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
 
 The web target only checks that the app bundles: Expo SecureStore has no web implementation, so sign-in is not available in a browser. Native app icons and splash screens are not configured yet.
