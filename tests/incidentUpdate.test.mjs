@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { actionsFor, changesFor, DEFAULT_TRANSITIONS, isMine, missingFor, updateOf } from '../src/incidentUpdate.ts';
+import { actionsFor, changesFor, createOf, DEFAULT_TRANSITIONS, EMPTY_INCIDENT, isMine, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
 
 const incident = {
   id: 7, reference: 'INC-2026-0007', title: 'VPN down', description: 'Since 8 am', status: 'En cours', priority: 'P2',
@@ -54,11 +54,11 @@ test('mine: assigned in person, whatever the case; a group of the same name is n
 });
 
 test('actions by status', () => {
-  assert.deepEqual(keys({ ...incident, status: 'Nouveau' }), ['take', 'resolve']);
-  assert.deepEqual(keys({ ...incident, status: 'Nouveau', ownerType: 'User', ownerId: 'demo.user' }), ['start', 'resolve']);
-  assert.deepEqual(keys(incident), ['take', 'hold', 'resolve']);
-  assert.deepEqual(keys({ ...incident, ownerType: 'User', ownerId: 'demo.user' }), ['hold', 'resolve']);
-  assert.deepEqual(keys({ ...incident, status: 'En attente', ownerType: 'User', ownerId: 'demo.user' }), ['resume']);
+  assert.deepEqual(keys({ ...incident, status: 'Nouveau' }), ['take', 'assign', 'resolve']);
+  assert.deepEqual(keys({ ...incident, status: 'Nouveau', ownerType: 'User', ownerId: 'demo.user' }), ['assign', 'start', 'resolve']);
+  assert.deepEqual(keys(incident), ['take', 'assign', 'hold', 'resolve']);
+  assert.deepEqual(keys({ ...incident, ownerType: 'User', ownerId: 'demo.user' }), ['assign', 'hold', 'resolve']);
+  assert.deepEqual(keys({ ...incident, status: 'En attente', ownerType: 'User', ownerId: 'demo.user' }), ['assign', 'resume']);
   assert.deepEqual(keys({ ...incident, status: 'Résolu' }), ['reopen']);
   assert.deepEqual(keys({ ...incident, status: 'Résolu' }, manager), ['reopen', 'close']);
   assert.deepEqual(keys({ ...incident, status: 'Clos' }, manager), []);
@@ -70,7 +70,8 @@ test('"Take it" on a new incident, "Assign to me" afterwards', () => {
 });
 
 test('the status graph of the API decides: an unknown status offers no move', () => {
-  assert.deepEqual(keys({ ...incident, status: 'Statut futur', ownerType: 'User', ownerId: 'demo.user' }), []);
+  // Assigning is not a move of the status graph: it stays offered.
+  assert.deepEqual(keys({ ...incident, status: 'Statut futur', ownerType: 'User', ownerId: 'demo.user' }), ['assign']);
   assert.deepEqual(actionsFor({ ...incident, status: 'Résolu' }, manager, { 'Résolu': ['En cours'] }).map((a) => a.key), ['reopen']);
 });
 
@@ -90,11 +91,48 @@ test('changes of the other actions', () => {
 });
 
 test('what an action asks before it is sent', () => {
-  const [hold, resolve] = actionsFor({ ...incident, ownerType: 'User', ownerId: 'demo.user' }, me, DEFAULT_TRANSITIONS);
+  const [, hold, resolve] = actionsFor({ ...incident, ownerType: 'User', ownerId: 'demo.user' }, me, DEFAULT_TRANSITIONS);
   assert.match(missingFor(hold, {}), /waiting/);
   assert.equal(missingFor(hold, { onHoldReason: 'Attente utilisateur' }), null);
   assert.match(missingFor(resolve, { resolution: '  ', resolutionCode: 'Doublon' }), /resolution/);
   assert.match(missingFor(resolve, { resolution: 'Done' }), /code/);
   assert.equal(missingFor(resolve, { resolution: 'Done', resolutionCode: 'Contournement' }), null);
   assert.equal(missingFor({ key: 'resume', label: 'Resume' }, {}), null);
+});
+
+test('assigning to someone else: a person needs no reason, another group does (INC-17)', () => {
+  const assign = { key: 'assign', label: 'Assign…', input: 'assignee' };
+  const person = { id: 'b.tech', displayName: 'Bob Tech', type: 'User' };
+  const group = { id: 'GRP-RESEAU', displayName: 'GRP-RESEAU', type: 'Group' };
+  assert.match(missingFor(assign, {}, incident), /person or a group/);
+  assert.equal(missingFor(assign, { assignee: person }, incident), null);
+  assert.match(missingFor(assign, { assignee: group }, incident), /why/i);
+  assert.equal(missingFor(assign, { assignee: group, escalationReason: 'Network fault' }, incident), null);
+  // The group that already has the incident: nothing to explain.
+  assert.equal(needsEscalationReason(incident, { id: 'grp-support', displayName: 'GRP-SUPPORT', type: 'Group' }), false);
+  assert.deepEqual(changesFor('assign', incident, me, { assignee: person }), { ownerType: 'User', ownerId: 'b.tech', ownerDisplayName: 'Bob Tech' });
+  assert.deepEqual(changesFor('assign', incident, me, { assignee: group, escalationReason: ' Network fault ' }),
+    { ownerType: 'Group', ownerId: 'GRP-RESEAU', ownerDisplayName: 'GRP-RESEAU', escalationReason: 'Network fault' });
+  // Without a new reason, the one already on the incident is carried unchanged.
+  assert.equal(updateOf(incident, changesFor('assign', incident, me, { assignee: person })).escalationReason, 'Network team');
+});
+
+test('a new incident: title required, perimeter when there is a choice', () => {
+  assert.match(missingForNew(EMPTY_INCIDENT, 1), /title/);
+  assert.match(missingForNew({ ...EMPTY_INCIDENT, title: 'x'.repeat(201) }, 1), /200/);
+  assert.equal(missingForNew({ ...EMPTY_INCIDENT, title: 'Printer down' }, 1), null);
+  assert.equal(missingForNew({ ...EMPTY_INCIDENT, title: 'Printer down' }, 0), null);
+  assert.match(missingForNew({ ...EMPTY_INCIDENT, title: 'Printer down' }, 2), /perimeter/);
+  assert.equal(missingForNew({ ...EMPTY_INCIDENT, title: 'Printer down', perimeterId: 4 }, 2), null);
+});
+
+test('the body of a new incident leaves status, owner and priority to the API', () => {
+  const body = createOf({ ...EMPTY_INCIDENT, title: ' Printer down ', description: ' No paper ', serviceId: 5, category: 'Impression', channel: 'Téléphone', isSecurity: true, perimeterId: 2 });
+  assert.deepEqual(body, {
+    title: 'Printer down', description: 'No paper', status: null, ownerType: null, ownerId: null, ownerDisplayName: null,
+    impact: 'Moyen', urgency: 'Moyenne', category: 'Impression', affectedService: null, serviceId: 5, isMajor: false,
+    resolution: null, resolutionCode: null, reopenReason: null, occurredAt: null, perimeterId: 2, onHoldReason: null,
+    isSecurity: true, channel: 'Téléphone', callerId: null, callerDisplayName: null, escalationReason: null,
+  });
+  assert.deepEqual(Object.keys(body).sort(), Object.keys(updateOf(incident)).sort());
 });

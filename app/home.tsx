@@ -113,7 +113,10 @@ export default function HomeScreen() {
         </View>
         <Pressable accessibilityRole="button" hitSlop={8} onPress={logout} style={styles.logout}><Text style={styles.logoutText}>Sign out</Text></Pressable>
       </View>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Incidents</Text>
+      <View style={styles.sectionRow}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Incidents</Text>
+        <Pressable accessibilityLabel="Report an incident" accessibilityRole="button" onPress={() => router.push('/incident/new')} style={styles.report}><Text style={styles.reportText}>+ Report</Text></Pressable>
+      </View>
       <View style={styles.searchRow}>
         <TextInput
           accessibilityLabel="Search incidents by reference or title"
@@ -206,6 +209,9 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontFamily: typography.display, fontSize: 19, fontWeight: '500', marginTop: 2 },
   logout: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
   logoutText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
+  sectionRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  report: { alignItems: 'center', backgroundColor: colors.accentBlue, borderRadius: radius.control, justifyContent: 'center', minHeight: 40, paddingHorizontal: 14 },
+  reportText: { color: '#04101f', fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   sectionTitle: { color: colors.text, fontFamily: typography.display, fontSize: 18, fontWeight: '500' },
   searchRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   search: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, flex: 1, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 9 },
