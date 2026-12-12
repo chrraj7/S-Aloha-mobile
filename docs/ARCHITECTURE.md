@@ -22,6 +22,7 @@ app/index.tsx ──────────────────────
                                ├── /api/request-catalog
                                ├── /api/problems, /api/changes (register, record; read-only)
                                ├── /api/comments (read, add), /api/audit, /api/links (read, add, remove)
+                               ├── /api/notifications (read, mark read)
                                ├── /api/perimeters, /api/categories, /api/services, /api/directory/search
                                └── /api/organisation (+ /logo), no session
                                     │
@@ -62,6 +63,10 @@ The closed values of the API (statuses, SLA states, impact, urgency, channels, r
 ## History
 
 The history of a record is the audit journal of S-Aloha (`GET /api/audit?type=...&id=...`), newest first. It is read on request, from a button at the bottom of the record (`src/historySection.tsx`): one more call that few readers want. The journal names its actions in French and its fields by their API key; `src/history.ts` gives the English wording, writes an unknown key in words, and leaves a French text of the journal as it is (it names analyses and corrective actions). Values are shown with the labels of `src/labels.ts`, times in the organisation's time zone, long texts cut. Lines about fields that the API keeps for its own rules are left out. A change made by an optional feature of S-Aloha names it ("via ...").
+
+## Notifications
+
+`app/notifications.tsx` lists the notifications S-Aloha keeps for the user (`GET /api/notifications`: one per event, the 50 newest of the last 30 days, and the unread count), opened from "Inbox" on the home screen, which shows the unread count and reads it again each time the screen comes to the front. The server names events in French: `src/notifications.ts` gives the English wording of those it knows and leaves the others (some carry a date or a title) as they are. Opening a notification marks it read (`POST /api/notifications/{id}/read`; the same event of the same record is read with it, as the API does) and opens the record when the app shows its type; "Mark all as read" calls `/read-all`. A failure to mark one read only leaves it unread on the server.
 
 ## Links
 

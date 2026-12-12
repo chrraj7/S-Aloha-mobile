@@ -2,6 +2,7 @@ import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
 import type { HistoryEntry } from './history';
 import { familyOf, type LinkedRecord } from './links';
+import { inboxOf } from './notifications';
 import type { Practice, PracticeRecord } from './practices';
 import type { SortKey } from './register';
 import { newRequestOf, newTaskOf, requestUpdateOf, taskUpdateOf, type CatalogItem, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
@@ -190,6 +191,15 @@ export const api = {
 
   /** The history of a record, newest first: the lines of the audit journal about it. */
   history: (type: string, id: number) => authorized<HistoryEntry[]>(`/audit${query({ type, id })}`),
+
+  /** The user's notifications, newest first, and how many are unread. */
+  notifications: async () => inboxOf(await authorized<unknown>('/notifications')),
+
+  /** Marks a notification as read (the same event of the same record with it). */
+  readNotification: (id: number) => authorized<void>(`/notifications/${id}/read`, { method: 'POST' }),
+
+  /** Marks every notification of the user as read. */
+  readAllNotifications: () => authorized<void>('/notifications/read-all', { method: 'POST' }),
 
   /** Records linked to a record, in either direction; those of a perimeter the user does not see are marked `hidden`. */
   links: async (type: string, id: number) => {
