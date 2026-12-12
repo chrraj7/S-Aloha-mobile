@@ -1,6 +1,7 @@
 import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
 import type { Practice, PracticeRecord } from './practices';
+import { requestUpdateOf, type RequestChanges } from './requestUpdate';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
 export { ApiError, type Page };
@@ -144,6 +145,15 @@ export const api = {
 
   /** One record of a practice; HTTP 404 when it does not exist or is outside the user's perimeters. */
   record: (practice: Practice, id: number) => authorized<PracticeRecord>(`${practice.path}/${id}`),
+
+  /** The status graph of service requests: for each status, those it can move to. */
+  requestTransitions: () => authorized<Record<string, string[]>>('/requests/transitions'),
+
+  /** Changes a service request: read again just before the write, as for an incident. Returns the request as the API saved it. */
+  updateRequest: async (id: number, changes: (current: PracticeRecord) => RequestChanges) => {
+    const current = await authorized<PracticeRecord>(`/requests/${id}`);
+    return authorized<PracticeRecord>(`/requests/${id}`, { method: 'PUT', body: JSON.stringify(requestUpdateOf(current, changes(current))) });
+  },
 
   /** Comments of a record, oldest first: the public ones, and the work notes when the user may read them. */
   comments: async (incidentId: number, type = 'incident') => {

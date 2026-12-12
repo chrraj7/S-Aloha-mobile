@@ -1,0 +1,136 @@
+/**
+ * What the app may do to a service request, and the body it sends. As for incidents, the API has no
+ * partial update: `PUT /api/requests/{id}` replaces every field, so a change is sent with all the
+ * other fields as they were just read. The API decides whether the change is allowed.
+ *
+ * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
+ */
+import type { SessionUser } from './api';
+import type { PracticeRecord } from './practices';
+
+const STATUS = { submitted: 'Soumise', approved: 'Approuvée', rejected: 'Rejetée', cancelled: 'Annulée', inProgress: 'En cours', fulfilled: 'Satisfaite', closed: 'Close' } as const;
+
+/** Body of `PUT /api/requests/{id}`. */
+export type RequestUpdate = {
+  title: string;
+  description: string | null;
+  /** `null`: the status does not change. */
+  status: string | null;
+  ownerType: string | null;
+  ownerId: string | null;
+  ownerDisplayName: string | null;
+  requestedItem: string | null;
+  requestedFor: string | null;
+  requestedForDisplayName: string | null;
+  /** Sent exactly as it was read: the API compares it to the stored time. */
+  dueDate: string | null;
+  rejectionReason: string | null;
+  perimeterId: number | null;
+  serviceId: number | null;
+  affectedService: string | null;
+  contestReason: string | null;
+};
+
+export type RequestChanges = Partial<RequestUpdate>;
+
+const text = (record: PracticeRecord, key: string): string | null => {
+  const value = record[key];
+  return typeof value === 'string' ? value : null;
+};
+const number = (record: PracticeRecord, key: string): number | null => {
+  const value = record[key];
+  return typeof value === 'number' ? value : null;
+};
+
+/** The full body for a request as it was just read, with the given changes; every other field is carried unchanged. */
+export function requestUpdateOf(record: PracticeRecord, changes: RequestChanges = {}): RequestUpdate {
+  return {
+    title: text(record, 'title') ?? '',
+    description: text(record, 'description'),
+    status: null,
+    ownerType: text(record, 'ownerType'),
+    ownerId: text(record, 'ownerId'),
+    ownerDisplayName: text(record, 'ownerDisplayName'),
+    requestedItem: text(record, 'requestedItem'),
+    requestedFor: text(record, 'requestedFor'),
+    requestedForDisplayName: text(record, 'requestedForDisplayName'),
+    dueDate: text(record, 'dueDate'),
+    rejectionReason: text(record, 'rejectionReason'),
+    perimeterId: number(record, 'perimeterId'),
+    serviceId: number(record, 'serviceId'),
+    affectedService: text(record, 'affectedService'),
+    contestReason: text(record, 'contestReason'),
+    ...changes,
+  };
+}
+
+export type RequestActionKey = 'approve' | 'reject' | 'take' | 'start' | 'fulfil' | 'contest' | 'confirm' | 'cancel';
+
+/** The reason an action asks before it is sent. */
+export type RequestInput = 'rejectionReason' | 'contestReason';
+
+export type RequestAction = { key: RequestActionKey; label: string; input?: RequestInput; primary?: boolean; confirm?: string };
+
+const same = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Actions offered for a request, from its status and the status graph of the API
+ * (`GET /api/requests/transitions`). Approving and rejecting are offered to manager and admin
+ * roles only; for everything else the API has the last word (owner, requester, perimeter), and its
+ * refusal is shown.
+ */
+export function requestActionsFor(record: PracticeRecord, me: SessionUser | null, transitions: Record<string, string[]>): RequestAction[] {
+  if (!me) return [];
+  const status = text(record, 'status') ?? '';
+  const to = (target: string) => (transitions[status] ?? []).includes(target);
+  const manager = me.role !== 'User';
+  const mine = text(record, 'ownerType') !== 'Group' && same(text(record, 'ownerId'), me.username);
+  const requester = same(text(record, 'createdBy'), me.username);
+  const beneficiary = same(text(record, 'requestedFor'), me.username);
+  const hasOwner = !!text(record, 'ownerId')?.trim();
+  const actions: RequestAction[] = [];
+  if (status === STATUS.submitted && manager && to(STATUS.approved)) actions.push({ key: 'approve', label: 'Approve', primary: true });
+  if (status === STATUS.submitted && manager && to(STATUS.rejected)) actions.push({ key: 'reject', label: 'Reject', input: 'rejectionReason' });
+  if (status === STATUS.approved && to(STATUS.inProgress)) {
+    // Work starts with someone to do it (S-Aloha rule REQ-13): the owner starts, anyone else takes the request.
+    if (mine || (hasOwner && text(record, 'ownerType') === 'Group')) actions.push({ key: 'start', label: 'Start work', primary: true });
+    if (!mine) actions.push({ key: 'take', label: 'Take it', primary: !hasOwner });
+  }
+  if (status === STATUS.inProgress && to(STATUS.fulfilled) && (mine || manager || text(record, 'ownerType') === 'Group')) actions.push({ key: 'fulfil', label: 'Mark as fulfilled', primary: true });
+  if (status === STATUS.fulfilled && to(STATUS.closed) && (requester || manager)) actions.push({ key: 'confirm', label: 'Confirm closure', primary: true });
+  if (status === STATUS.fulfilled && to(STATUS.inProgress) && (requester || beneficiary || manager)) actions.push({ key: 'contest', label: 'Contest', input: 'contestReason' });
+  if (to(STATUS.cancelled) && (requester || manager)) actions.push({ key: 'cancel', label: 'Cancel the request', confirm: 'Cancel this request? It cannot be reopened.' });
+  return actions;
+}
+
+export type RequestValues = { rejectionReason?: string; contestReason?: string };
+
+/** What is missing before the action can be sent, or `null`. The API checks again. */
+export function missingForRequest(action: RequestAction, values: RequestValues): string | null {
+  if (action.input === 'rejectionReason' && !values.rejectionReason?.trim()) return 'Say why the request is rejected: the requester is told.';
+  if (action.input === 'contestReason' && !values.contestReason?.trim()) return 'Say what does not match the request.';
+  return null;
+}
+
+/** The changes an action makes to the request as it was just read. */
+export function requestChangesFor(key: RequestActionKey, me: SessionUser, values: RequestValues = {}): RequestChanges {
+  switch (key) {
+    case 'approve': return { status: STATUS.approved };
+    case 'reject': return { status: STATUS.rejected, rejectionReason: values.rejectionReason?.trim() ?? null };
+    case 'take': return { status: STATUS.inProgress, ownerType: 'User', ownerId: me.username, ownerDisplayName: me.displayName || me.username };
+    case 'start': return { status: STATUS.inProgress };
+    case 'fulfil': return { status: STATUS.fulfilled };
+    case 'contest': return { status: STATUS.inProgress, contestReason: values.contestReason?.trim() ?? null };
+    case 'confirm': return { status: STATUS.closed };
+    case 'cancel': return { status: STATUS.cancelled };
+  }
+}
+
+/** The status graph of S-Aloha service requests, used until the API has given its own. */
+export const DEFAULT_REQUEST_TRANSITIONS: Record<string, string[]> = {
+  [STATUS.submitted]: [STATUS.approved, STATUS.rejected, STATUS.cancelled],
+  [STATUS.approved]: [STATUS.inProgress, STATUS.cancelled],
+  [STATUS.inProgress]: [STATUS.fulfilled],
+  [STATUS.fulfilled]: [STATUS.inProgress, STATUS.closed],
+  [STATUS.rejected]: [], [STATUS.cancelled]: [], [STATUS.closed]: [],
+};
