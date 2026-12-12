@@ -1,0 +1,60 @@
+/**
+ * English labels for the closed values of the S-Aloha API, which are French words (statuses, SLA
+ * states, impact...). The API value is what the app sends and compares; a value unknown here (a
+ * newer S-Aloha) is shown as it is.
+ *
+ * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
+ */
+
+/** Incident statuses, as the API names them. */
+export const STATUS = { new: 'Nouveau', inProgress: 'En cours', onHold: 'En attente', resolved: 'Résolu', closed: 'Clos' } as const;
+
+/** In the order of the incident's life. */
+export const INCIDENT_STATUSES: readonly string[] = [STATUS.new, STATUS.inProgress, STATUS.onHold, STATUS.resolved, STATUS.closed];
+
+/** SLA states, as the API names them (S-Aloha rule INC-24). */
+export const SLA = {
+  none: 'Sans SLA', breached: 'SLA dépassé', atRisk: 'SLA en risque', within: 'Dans le SLA',
+  suspended: 'SLA suspendu', met: 'SLA respecté', missed: 'SLA non respecté',
+} as const;
+
+const LABELS: Record<string, string> = {
+  [STATUS.new]: 'New', [STATUS.inProgress]: 'In progress', [STATUS.onHold]: 'On hold', [STATUS.resolved]: 'Resolved', [STATUS.closed]: 'Closed',
+  [SLA.none]: 'No SLA', [SLA.breached]: 'SLA breached', [SLA.atRisk]: 'SLA at risk', [SLA.within]: 'Within SLA',
+  [SLA.suspended]: 'SLA paused', [SLA.met]: 'SLA met', [SLA.missed]: 'SLA missed',
+  // Impact and urgency.
+  Faible: 'Low', Moyen: 'Medium', Moyenne: 'Medium', 'Élevé': 'High', 'Élevée': 'High',
+  // Reasons for waiting.
+  'Attente utilisateur': 'Waiting for the user', 'Attente fournisseur': 'Waiting for a supplier', 'Attente changement': 'Waiting for a change',
+  // Resolution codes.
+  'Correctif appliqué': 'Fix applied', Contournement: 'Workaround', 'Résolu sans action': 'Resolved without action',
+  'Non reproductible': 'Not reproducible', Doublon: 'Duplicate',
+  // Channels.
+  Portail: 'Portal', 'Téléphone': 'Phone', Courriel: 'Email', Supervision: 'Monitoring', 'Sur place': 'On site',
+  // Comment visibility.
+  Public: 'Public', Note: 'Work note',
+};
+
+/** The English label of an API value; the value itself when it is unknown, `fallback` when it is empty. */
+export function labelOf(value: string | null | undefined, fallback = '—'): string {
+  const key = value?.trim();
+  if (!key) return fallback;
+  return LABELS[key] ?? key;
+}
+
+export type Tone = 'neutral' | 'info' | 'good' | 'warning' | 'danger';
+
+/** Colour family of a priority: P1 red, P2 amber, the others blue. */
+export const priorityTone = (priority: string | null | undefined): Tone =>
+  priority === 'P1' ? 'danger' : priority === 'P2' ? 'warning' : 'info';
+
+/** Colour family of an SLA state. */
+export function slaTone(state: string | null | undefined): Tone {
+  if (state === SLA.breached || state === SLA.missed) return 'danger';
+  if (state === SLA.atRisk) return 'warning';
+  if (state === SLA.within || state === SLA.met) return 'good';
+  return 'neutral';
+}
+
+/** `true` while the incident is neither resolved nor closed. */
+export const isOpen = (status: string | null | undefined) => status !== STATUS.resolved && status !== STATUS.closed;

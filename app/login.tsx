@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { api, type Organisation } from '../src/api';
@@ -28,6 +28,8 @@ export default function LoginScreen() {
   useEffect(() => { if (logo) Image.getSize(logo, (w, h) => { if (h) setRatio(w / h); }, () => {}); }, [logo]);
 
   async function submit() {
+    // The keyboard's "go" key reaches here too: same condition as the button.
+    if (busy || !username.trim() || !password) return;
     setError(''); setBusy(true);
     try {
       const result = await api.login(username.trim(), password);
@@ -40,7 +42,9 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* Scrolls when the screen is short, the keyboard is open or the organisation adds a message and contacts. */}
+        <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {logo || orgName ? (
           // Co-branding: the organisation first, S-Aloha still named (ORG-04); dark logo, else the light one (ORG-05).
           <View style={styles.header}>
@@ -67,7 +71,7 @@ export default function LoginScreen() {
           <Text style={styles.label}>Password</Text>
           <TextInput onChangeText={setPassword} placeholder="Password" placeholderTextColor={colors.tertiary} secureTextEntry style={styles.input} value={password} onSubmitEditing={submit} returnKeyType="go" />
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-          <Pressable accessibilityRole="button" disabled={busy || !username || !password} onPress={submit} style={({ pressed }) => [styles.button, (busy || !username || !password) && styles.disabled, pressed && styles.pressed]}>
+          <Pressable accessibilityRole="button" disabled={busy || !username.trim() || !password} onPress={submit} style={({ pressed }) => [styles.button, (busy || !username.trim() || !password) && styles.disabled, pressed && styles.pressed]}>
             {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={styles.buttonText}>Sign in</Text>}
           </Pressable>
           <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.source}>Source code · AGPLv3</Text>
@@ -79,6 +83,7 @@ export default function LoginScreen() {
           </View>
         ) : null}
         <Text style={styles.footer}>Your credentials are verified by your organization’s directory.</Text>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -86,6 +91,7 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
+  flex: { flex: 1 },
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28 },
   header: { alignItems: 'center', flexDirection: 'row', gap: 12, marginBottom: 34 },
   logo: { height: 46 },
