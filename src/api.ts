@@ -3,6 +3,7 @@ import { ApiError, pageOf, query, send, type Page } from './http';
 import type { HistoryEntry } from './history';
 import { familyOf, type LinkedRecord } from './links';
 import { inboxOf } from './notifications';
+import { hitsOf, type Resolved } from './search';
 import type { Practice, PracticeRecord } from './practices';
 import type { SortKey } from './register';
 import { newRequestOf, newTaskOf, requestUpdateOf, taskUpdateOf, type CatalogItem, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
@@ -191,6 +192,12 @@ export const api = {
 
   /** The history of a record, newest first: the lines of the audit journal about it. */
   history: (type: string, id: number) => authorized<HistoryEntry[]>(`/audit${query({ type, id })}`),
+
+  /** The record with this reference, if the user sees it; HTTP 404 otherwise. */
+  resolve: (reference: string) => authorized<Resolved>(`/links/resolve${query({ reference: reference.replace(/\s+/g, '').toUpperCase() })}`),
+
+  /** What S-Aloha indexes for reuse (published articles, known errors and resolved problems, resolved incidents), best match first. */
+  search: async (text: string, limit = 20) => hitsOf(await authorized<unknown>(`/search${query({ q: text.trim(), limit })}`)),
 
   /** The user's notifications, newest first, and how many are unread. */
   notifications: async () => inboxOf(await authorized<unknown>('/notifications')),

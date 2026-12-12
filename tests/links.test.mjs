@@ -17,7 +17,8 @@ test('a record opens in the screen of its practice; other types and hidden recor
   assert.deepEqual(destinationOf({ type: 'change', id: 4 }), { pathname: '/records/[practice]/[id]', params: { practice: 'changes', id: '4' } });
   assert.deepEqual(destinationOf({ type: 'request', id: 5 }), { pathname: '/records/[practice]/[id]', params: { practice: 'requests', id: '5' } });
   assert.equal(destinationOf({ type: 'ci', id: 9 }), null);
-  assert.equal(destinationOf({ type: 'article', id: 2 }), null);
+  assert.deepEqual(destinationOf({ type: 'article', id: 2 }), { pathname: '/records/[practice]/[id]', params: { practice: 'articles', id: '2' } });
+  assert.equal(destinationOf({ type: 'service', id: 2 }), null);
   // PER-08: the API gives id 0 for a record of another perimeter.
   assert.equal(destinationOf({ type: 'problem', id: 0, hidden: true }), null);
   assert.equal(destinationOf({ type: 'problem', id: 0 }), null);

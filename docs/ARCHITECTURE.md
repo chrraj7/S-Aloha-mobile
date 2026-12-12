@@ -22,7 +22,7 @@ app/index.tsx ──────────────────────
                                ├── /api/request-catalog
                                ├── /api/problems, /api/changes (register, record; read-only)
                                ├── /api/comments (read, add), /api/audit, /api/links (read, add, remove)
-                               ├── /api/notifications (read, mark read)
+                               ├── /api/notifications (read, mark read), /api/knowledge, /api/search, /api/links/resolve
                                ├── /api/perimeters, /api/categories, /api/services, /api/directory/search
                                └── /api/organisation (+ /logo), no session
                                     │
@@ -63,6 +63,10 @@ The closed values of the API (statuses, SLA states, impact, urgency, channels, r
 ## History
 
 The history of a record is the audit journal of S-Aloha (`GET /api/audit?type=...&id=...`), newest first. It is read on request, from a button at the bottom of the record (`src/historySection.tsx`): one more call that few readers want. The journal names its actions in French and its fields by their API key; `src/history.ts` gives the English wording, writes an unknown key in words, and leaves a French text of the journal as it is (it names analyses and corrective actions). Values are shown with the labels of `src/labels.ts`, times in the organisation's time zone, long texts cut. Lines about fields that the API keeps for its own rules are left out. A change made by an optional feature of S-Aloha names it ("via ...").
+
+## Search
+
+`app/search.tsx` takes a reference or words. A reference (`looksLikeReference` in `src/search.ts`: two to four letters, a dash, digits) is resolved first (`GET /api/links/resolve`, which answers 404 alike for an unknown reference and one outside the user's perimeters): the record opens when the app shows its type, otherwise the screen says it is in the web interface; an unresolved reference is then searched as words. Words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents), best match first, with the passage that matched. Knowledge articles are a fourth practice of `src/practices.ts`, read and linked like problems and changes; their next review is a calendar date, shown as entered (`formatCalendarDate`, field kind `date`).
 
 ## Notifications
 

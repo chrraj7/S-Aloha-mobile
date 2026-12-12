@@ -47,6 +47,8 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Handle a service request (`PUT /api/requests/{id}`): approve or reject with a reason (managers), take it and start, mark as fulfilled, contest with a reason or confirm closure (requester), cancel. Its tasks: start, done, cancel, reopen, add one. Its satisfaction survey, for the requester, once it is closed. Problems and changes are read and linked, not handled.
 - Read the history of an incident, a request, a problem or a change (`GET /api/audit`): who changed what, when.
 - See what a record is linked to (`GET /api/links`): the parent and the child incidents of an outage (`GET /api/incidents/{id}/family`), and the incidents, problems, changes, requests and other records linked to it; an incident, a request, a problem or a change opens from there. Link a record by its reference (`POST /api/links`), remove a link (`DELETE /api/links/{id}`), attach an open incident to a parent or detach it (`PUT /api/incidents/{id}/parent`).
+- Read the knowledge articles (`/api/knowledge`): register and article, opened also from a link or a search.
+- Search: a reference opens its record (`GET /api/links/resolve`); words search the published articles, known errors, resolved problems and incidents (`GET /api/search`).
 - Read the notifications S-Aloha keeps for the user (`GET /api/notifications`), with the unread count on the home screen; open the related record, mark one or all as read.
 - See the account, its role, its role on each perimeter (`GET /api/perimeters`), the server and the version of the app; sign out from there.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
@@ -109,7 +111,7 @@ The CI runs `doctor` offline (`EXPO_OFFLINE=1`): it checks the packages against 
 ```text
 app/                 Expo Router routes: entry, login, home (incident register), account, incident, new and edited incident, other practices (register, record), new request, and layout
 src/                 API client, secure session, times, labels, shared components, brand mark, and theme
-tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links, register views, notifications)
+tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links, register views, notifications, session expiry, search)
 assets/              Brand resources (SVG emblem shown in this README)
 docs/                Architecture, contribution guide, security policy, and roadmap
 .github/workflows/   CI (build, DCO, workflows, dependency review, hygiene), CodeQL, comments
