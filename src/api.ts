@@ -1,6 +1,6 @@
 import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
-import { updateOf, type IncidentChanges } from './incidentUpdate';
+import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
 export { ApiError, type Page };
 
@@ -59,6 +59,8 @@ export type IncidentFilter = {
   /** SLA at risk or breached. */
   slaAtRisk?: boolean;
 };
+
+export type Perimeter = { id: number; name: string; role?: string };
 
 export type Comment = {
   id: number;
@@ -151,6 +153,24 @@ export const api = {
     const current = await authorized<Incident>(`/incidents/${id}`);
     return authorized<Incident>(`/incidents/${id}`, { method: 'PUT', body: JSON.stringify(updateOf(current, changes(current))) });
   },
+
+  /** Reports an incident; the API sets its reference, status, priority and due times. */
+  createIncident: (form: NewIncident) => authorized<Incident>('/incidents', { method: 'POST', body: JSON.stringify(createOf(form)) }),
+
+  /** The perimeters the user may create in, with their role on each. */
+  perimeters: () => authorized<Perimeter[]>('/perimeters'),
+
+  /** Names of the active incident categories; none when the organisation keeps no list. */
+  incidentCategories: async () =>
+    (await authorized<{ name: string; active: boolean }[]>(`/categories${query({ practice: 'incident' })}`)).filter((c) => c.active).map((c) => c.name),
+
+  /** Services of the catalogue that are in service. */
+  services: async () =>
+    (await authorized<{ id: number; title?: string | null; status?: string | null }[]>('/services'))
+      .filter((s) => s.status === 'En service' && s.title).map((s) => ({ id: s.id, title: s.title as string })),
+
+  /** People and groups of the directory whose name contains the text (two characters at least). */
+  directory: (text: string) => authorized<Assignee[]>(`/directory/search${query({ q: text.trim() })}`),
 
   /** Adds a comment to an incident: public, or a work note when the user may write them. */
   addComment: (incidentId: number, body: string, workNote: boolean) =>

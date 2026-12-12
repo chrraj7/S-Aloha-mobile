@@ -14,6 +14,8 @@ The following features are already implemented:
 - Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views (all, mine, major, SLA at risk), status filter; filters are applied by the API and kept while an incident is open.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
 - Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them.
+- Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several). Reference, status, priority and due times come from the API.
+- Assigning an incident to a person or a group found through `GET /api/directory/search`; a move to another group asks for its reason.
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
 - Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
@@ -30,9 +32,8 @@ The following features are already implemented:
 ## 1. Core Features
 
 ### Complete Incident Management
-- Create incidents.
-- Edit fields allowed by the user's roles.
-- Assign or reassign incidents to someone else, transfer or escalate them with a reason (taking ownership: done).
+- Edit the fields of an incident (title, description, impact, urgency, service, category).
+- Name the affected user when reporting or editing an incident.
 - Remove one's own comment (adding public comments and work notes: done).
 - Declare a major incident, link a problem (status changes and closing: done).
 - Add, view, and remove authorized attachments.
@@ -52,8 +53,6 @@ The following features are already implemented:
 
 ### Quick Actions
 - Change priority (impact and urgency).
-- Transfer to a team or person.
-- Escalate or request intervention.
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).
 
 ### Dashboard
@@ -217,7 +216,7 @@ The following features are already implemented:
 ### Mobile MVP
 - ~~Sign-in, session restoration, and sign-out.~~ Done.
 - ~~Incident list, search, and details.~~ Done.
-- ~~Status changes, assignment, and authorized comments.~~ Done (assignment: to oneself).
+- ~~Status changes, assignment, and authorized comments.~~ Done.
 - ~~Network error handling.~~ Done.
 - Critical tests on iOS and Android.
 

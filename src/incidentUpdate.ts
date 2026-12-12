@@ -42,7 +42,7 @@ export type IncidentUpdate = {
 };
 
 export type IncidentChanges = Partial<Pick<IncidentUpdate,
-  'status' | 'ownerType' | 'ownerId' | 'ownerDisplayName' | 'resolution' | 'resolutionCode' | 'reopenReason' | 'onHoldReason'>>;
+  'status' | 'ownerType' | 'ownerId' | 'ownerDisplayName' | 'escalationReason' | 'resolution' | 'resolutionCode' | 'reopenReason' | 'onHoldReason'>>;
 
 /** The full body for an incident as it was just read, with the given changes; every other field is carried unchanged. */
 export function updateOf(incident: Incident, changes: IncidentChanges = {}): IncidentUpdate {
@@ -74,10 +74,10 @@ export function updateOf(incident: Incident, changes: IncidentChanges = {}): Inc
   };
 }
 
-export type ActionKey = 'take' | 'start' | 'hold' | 'resume' | 'resolve' | 'reopen' | 'close';
+export type ActionKey = 'take' | 'assign' | 'start' | 'hold' | 'resume' | 'resolve' | 'reopen' | 'close';
 
 /** What an action asks before it is sent. */
-export type ActionInput = 'onHoldReason' | 'resolution' | 'reopenReason';
+export type ActionInput = 'assignee' | 'onHoldReason' | 'resolution' | 'reopenReason';
 
 export type IncidentAction = { key: ActionKey; label: string; input?: ActionInput; primary?: boolean };
 
@@ -99,6 +99,7 @@ export function actionsFor(incident: Incident, me: SessionUser | null, transitio
   const mine = isMine(incident, me);
   const actions: IncidentAction[] = [];
   if (open && me && !mine) actions.push({ key: 'take', label: status === STATUS.new && to(STATUS.inProgress) ? 'Take it' : 'Assign to me', primary: true });
+  if (open && me) actions.push({ key: 'assign', label: 'Assign…', input: 'assignee' });
   if (status === STATUS.new && mine && to(STATUS.inProgress)) actions.push({ key: 'start', label: 'Start work', primary: true });
   if (status === STATUS.onHold && to(STATUS.inProgress)) actions.push({ key: 'resume', label: 'Resume', primary: true });
   if (status !== STATUS.onHold && to(STATUS.onHold)) actions.push({ key: 'hold', label: 'Put on hold', input: 'onHoldReason' });
@@ -109,10 +110,19 @@ export function actionsFor(incident: Incident, me: SessionUser | null, transitio
   return actions;
 }
 
-export type ActionValues = { onHoldReason?: string; resolution?: string; resolutionCode?: string; reopenReason?: string };
+/** A person or a group of the directory (`GET /api/directory/search`). */
+export type Assignee = { id: string; displayName: string; type: string };
+
+export type ActionValues = { assignee?: Assignee; escalationReason?: string; onHoldReason?: string; resolution?: string; resolutionCode?: string; reopenReason?: string };
+
+/** `true` when the incident would go to another group: the API then asks for the reason (S-Aloha rule INC-17). */
+export const needsEscalationReason = (incident: Incident, assignee: Assignee | undefined) =>
+  assignee?.type === 'Group' && !same(incident.ownerId, assignee.id);
 
 /** What is missing before the action can be sent, or `null`. The API checks again. */
-export function missingFor(action: IncidentAction, values: ActionValues): string | null {
+export function missingFor(action: IncidentAction, values: ActionValues, incident?: Incident): string | null {
+  if (action.input === 'assignee' && !values.assignee) return 'Choose a person or a group.';
+  if (action.input === 'assignee' && incident && needsEscalationReason(incident, values.assignee) && !values.escalationReason?.trim()) return 'Say why the incident goes to this group.';
   if (action.input === 'onHoldReason' && !values.onHoldReason) return 'Choose why the incident is waiting.';
   if (action.input === 'resolution' && !values.resolution?.trim()) return 'Describe the resolution.';
   if (action.input === 'resolution' && !values.resolutionCode) return 'Choose a resolution code.';
@@ -128,6 +138,12 @@ export function changesFor(key: ActionKey, incident: Incident, me: SessionUser, 
         ownerType: 'User', ownerId: me.username, ownerDisplayName: me.displayName || me.username,
         // Taking a new incident starts the work on it (S-Aloha rule INC-06).
         ...(incident.status === STATUS.new ? { status: STATUS.inProgress } : {}),
+      };
+    case 'assign':
+      return {
+        ownerType: values.assignee?.type ?? null, ownerId: values.assignee?.id ?? null, ownerDisplayName: values.assignee?.displayName ?? null,
+        // The reason is kept in the history; without a new one, the previous reason stays as it is.
+        ...(values.escalationReason?.trim() ? { escalationReason: values.escalationReason.trim() } : {}),
       };
     case 'start':
     case 'resume':
@@ -151,6 +167,50 @@ export const DEFAULT_TRANSITIONS: Record<string, string[]> = {
   [STATUS.resolved]: [STATUS.inProgress, STATUS.closed],
   [STATUS.closed]: [],
 };
+
+export const IMPACTS: readonly string[] = ['Faible', 'Moyen', 'Élevé'];
+export const URGENCIES: readonly string[] = ['Faible', 'Moyenne', 'Élevée'];
+export const CHANNELS: readonly string[] = ['Portail', 'Téléphone', 'Courriel', 'Supervision', 'Sur place'];
+
+/** What the form of a new incident holds. */
+export type NewIncident = {
+  title: string;
+  description: string;
+  impact: string;
+  urgency: string;
+  category: string | null;
+  serviceId: number | null;
+  channel: string | null;
+  isSecurity: boolean;
+  /** `null`: the API takes the user's perimeter when they have only one. */
+  perimeterId: number | null;
+};
+
+export const EMPTY_INCIDENT: NewIncident = {
+  title: '', description: '', impact: 'Moyen', urgency: 'Moyenne', category: null, serviceId: null, channel: null, isSecurity: false, perimeterId: null,
+};
+
+/** What is missing before a new incident can be sent, or `null`. `perimeters`: how many the user may choose from. */
+export function missingForNew(form: NewIncident, perimeters: number): string | null {
+  if (!form.title.trim()) return 'Give the incident a title.';
+  if (form.title.trim().length > 200) return 'The title is at most 200 characters long.';
+  if (perimeters > 1 && form.perimeterId === null) return 'Choose the perimeter of the incident.';
+  return null;
+}
+
+/** Body of `POST /api/incidents`: status, priority and due times are set by the API. */
+export function createOf(form: NewIncident): IncidentUpdate {
+  return {
+    title: form.title.trim(), description: form.description.trim(), status: null,
+    ownerType: null, ownerId: null, ownerDisplayName: null,
+    impact: form.impact, urgency: form.urgency, category: form.category,
+    // The API copies the name of the catalogue service.
+    affectedService: null, serviceId: form.serviceId,
+    isMajor: false, resolution: null, resolutionCode: null, reopenReason: null, occurredAt: null,
+    perimeterId: form.perimeterId, onHoldReason: null, isSecurity: form.isSecurity, channel: form.channel,
+    callerId: null, callerDisplayName: null, escalationReason: null,
+  };
+}
 
 /** Longest comment the API accepts. */
 export const COMMENT_MAX = 4000;
