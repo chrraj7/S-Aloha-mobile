@@ -7,7 +7,8 @@ import { labelOf, priorityTone } from '../../../src/labels';
 import { loadOrganisation } from '../../../src/organisation';
 import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
 import { RequestActions } from '../../../src/requestActions';
-import { DEFAULT_REQUEST_TRANSITIONS } from '../../../src/requestUpdate';
+import { RequestTasks, SatisfactionForm } from '../../../src/requestTasks';
+import { canRate, DEFAULT_REQUEST_TRANSITIONS, isTaskOpen, type RequestTask } from '../../../src/requestUpdate';
 import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
 import { formatInstant, knownZone } from '../../../src/time';
@@ -26,6 +27,7 @@ export default function RecordScreen() {
   const [zone, setZone] = useState<string | null>(null);
   const [me, setMe] = useState<SessionUser | null>(null);
   const [transitions, setTransitions] = useState(DEFAULT_REQUEST_TRANSITIONS);
+  const [tasks, setTasks] = useState<RequestTask[]>([]);
   const handled = practice?.key === 'requests';
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -44,6 +46,7 @@ export default function RecordScreen() {
       if (handled) {
         // Who is asking, and the status graph of this S-Aloha; without them, the request is only read.
         api.me().then((user) => { if (mounted.current) setMe(user); }, () => {});
+        api.requestTasks(id).then((list) => { if (mounted.current && Array.isArray(list)) setTasks(list); }, () => {});
         api.requestTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setTransitions(graph); }, () => {});
       }
       try {
@@ -106,7 +109,22 @@ export default function RecordScreen() {
             <Text accessibilityRole="header" selectable style={styles.title}>{textOf(record, 'title') || `Untitled ${practice.one}`}</Text>
             <View style={styles.stateRow}><Badge label={labelOf(textOf(record, 'status'), 'Unknown status')} tone={done ? 'good' : 'info'} /></View>
 
-            {handled ? <RequestActions failure={failure} me={me} onChanged={setRecord} record={record} transitions={transitions} /> : null}
+            {handled ? (
+              <RequestActions
+                // A refusal about open tasks is out of date as soon as a task moves: the panel starts afresh.
+                key={tasks.filter(isTaskOpen).length}
+                failure={failure} me={me} record={record} transitions={transitions}
+                // An approval can create the tasks of the request's catalogue model: they are read again.
+                onChanged={(saved) => { setRecord(saved); api.requestTasks(saved.id).then((list) => { if (mounted.current && Array.isArray(list)) setTasks(list); }, () => {}); }}
+              />
+            ) : null}
+            {handled && canRate(record, me) ? <SatisfactionForm failure={failure} onRated={setRecord} requestId={record.id} /> : null}
+            {handled ? (
+              <RequestTasks
+                failure={failure} requestId={record.id} requestStatus={textOf(record, 'status')} tasks={tasks}
+                onChanged={(task) => setTasks((current) => (current.some((t) => t.id === task.id) ? current.map((t) => (t.id === task.id ? task : t)) : [...current, task]))}
+              />
+            ) : null}
 
             {practice.sections.map((section) => {
               const fields = section.fields.map((field) => ({ field, text: shown(field) })).filter((entry): entry is { field: Field; text: string } => entry.text !== null);

@@ -20,6 +20,8 @@ The following features are already implemented:
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine" and status filter, one page at a time; record with its fields, times and comments.
 - Handling a service request through `PUT /api/requests/{id}`: approve, reject with its reason, take it and start, mark as fulfilled, contest with a reason, confirm closure, cancel after a confirmation. Offered from the status graph of the API (`GET /api/requests/transitions`), the role and who the request belongs to; the API decides.
+- Tasks of a service request (`/api/requests/{id}/tasks`): open and total count, start, done, cancel, reopen while the request is not finished, add a task to an approved or running request.
+- Satisfaction survey of a closed request (`POST /api/requests/{id}/satisfaction`), for its requester or beneficiary: score from 1 to 5 and a comment.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
 - Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
 - Unit tests of the HTTP layer, times and labels, run by the CI.
@@ -65,7 +67,7 @@ The following features are already implemented:
 - Links to the corresponding filtered views.
 
 ### Other ITIL Objects
-- Submit a service request from the catalogue; show and complete its tasks; rate satisfaction; requalify it as an incident or a change (approving, fulfilling, contesting, confirming and cancelling: done).
+- Submit a service request from the catalogue; assign a task to someone; requalify a request as an incident or a change (approving, fulfilling, contesting, confirming, cancelling, tasks and satisfaction: done).
 - Act on problems and changes; show a problem's analyses and corrective actions (reading problems and changes: done).
 - Display relationships between incidents, problems, and changes.
 - Respect S-Aloha server workflows and business rules.

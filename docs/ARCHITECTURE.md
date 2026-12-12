@@ -18,7 +18,7 @@ app/index.tsx ──────────────────────
                                ├── /api/auth/logout
                                ├── /api/incidents (register, one page; create), /api/incidents/{id} (read, update)
                                ├── /api/incidents/transitions
-                               ├── /api/requests (register, record, update, transitions)
+                               ├── /api/requests (register, record, update, transitions, tasks, satisfaction)
                                ├── /api/problems, /api/changes (register, record; read-only)
                                ├── /api/comments (read, add)
                                ├── /api/perimeters, /api/categories, /api/services, /api/directory/search
@@ -59,6 +59,10 @@ The registers of S-Aloha answer alike (`q`, `status`, `owner=me`, `page`, `size`
 Problems and changes are read-only: authorising a change stays in the web interface for now.
 
 A service request can be handled. `src/requestUpdate.ts` does for requests what `src/incidentUpdate.ts` does for incidents: the full body of `PUT /api/requests/{id}` built from the request read just before the write (the due time is sent exactly as it was read, because the API compares it to the stored one), and the actions offered from the status, the status graph (`GET /api/requests/transitions`), the role and who the request belongs to: approve and reject for manager and admin roles, start or take it once approved, mark as fulfilled for its owner, contest and confirm closure for its requester, cancel. Rejecting and contesting ask for their reason; cancelling asks for a confirmation, as it cannot be undone. `src/requestActions.tsx` shows them; the API's refusal is shown under the panel.
+
+The tasks of a request (`src/requestTasks.tsx`) are listed with their state and how many are still open: the API refuses to fulfil a request while one is. A task moves between to do, in progress, done and cancelled, its title and owner sent as they are; no move is offered once the request is fulfilled, closed, rejected or cancelled, as the API then refuses any change. A task can be added to an approved or running request. An approval may create the tasks of the request's catalogue model, so they are read again after every action.
+
+Once a request is closed, its requester or beneficiary sees the satisfaction survey, a score from 1 to 5 and an optional comment, until it is answered.
 
 ## Acting on an Incident
 

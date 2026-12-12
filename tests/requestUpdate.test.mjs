@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_REQUEST_TRANSITIONS as T, missingForRequest, requestActionsFor, requestChangesFor, requestUpdateOf } from '../src/requestUpdate.ts';
+import { canAddTask, canRate, DEFAULT_REQUEST_TRANSITIONS as T, isTaskOpen, missingForRequest, newTaskOf, taskMovesFor, taskUpdateOf, requestActionsFor, requestChangesFor, requestUpdateOf } from '../src/requestUpdate.ts';
 
 const request = {
   id: 3, reference: 'REQ-2026-0003', title: 'ERP access', description: 'Read-only profile', status: 'Soumise',
@@ -83,4 +83,45 @@ test('changes of each action', () => {
   assert.deepEqual(requestChangesFor('confirm', user), { status: 'Close' });
   assert.deepEqual(requestChangesFor('cancel', user), { status: 'Annulée' });
   assert.equal(requestUpdateOf(request, requestChangesFor('approve', manager)).dueDate, request.dueDate);
+});
+
+const task = { id: 8, title: 'Create the account', status: 'À faire', ownerType: 'Group', ownerId: 'GRP-ERP', ownerDisplayName: 'GRP-ERP', fromCatalog: true };
+
+test('a task keeps its title and owner when it moves', () => {
+  assert.deepEqual(taskUpdateOf(task, 'Terminée'), { title: 'Create the account', ownerType: 'Group', ownerId: 'GRP-ERP', ownerDisplayName: 'GRP-ERP', status: 'Terminée' });
+  assert.deepEqual(taskUpdateOf({ id: 1, title: 'x', status: 'À faire' }, 'En cours'), { title: 'x', ownerType: null, ownerId: null, ownerDisplayName: null, status: 'En cours' });
+  assert.deepEqual(newTaskOf('  Order the laptop '), { title: 'Order the laptop', ownerType: null, ownerId: null, ownerDisplayName: null, status: 'À faire' });
+});
+
+test('moves of a task, by its status', () => {
+  const moves = (status, request = 'En cours') => taskMovesFor({ ...task, status }, request).map((m) => m.status);
+  assert.deepEqual(moves('À faire'), ['En cours', 'Terminée', 'Annulée']);
+  assert.deepEqual(moves('En cours'), ['Terminée', 'Annulée']);
+  assert.deepEqual(moves('Terminée'), ['À faire']);
+  assert.deepEqual(moves('Annulée'), ['À faire']);
+  assert.deepEqual(moves('Statut futur'), []);
+  // The API refuses any change once the request is finished.
+  for (const done of ['Satisfaite', 'Close', 'Rejetée', 'Annulée']) assert.deepEqual(moves('À faire', done), []);
+  assert.deepEqual(moves('À faire', 'Approuvée'), ['En cours', 'Terminée', 'Annulée']);
+});
+
+test('open tasks, and when a task can be added', () => {
+  assert.equal(isTaskOpen(task), true);
+  assert.equal(isTaskOpen({ ...task, status: 'En cours' }), true);
+  assert.equal(isTaskOpen({ ...task, status: 'Terminée' }), false);
+  assert.equal(isTaskOpen({ ...task, status: 'Annulée' }), false);
+  assert.equal(canAddTask('Approuvée'), true);
+  assert.equal(canAddTask('En cours'), true);
+  assert.equal(canAddTask('Soumise'), false);
+  assert.equal(canAddTask('Satisfaite'), false);
+});
+
+test('rating: a closed request, by its requester or beneficiary, once', () => {
+  const closed = { ...request, status: 'Close' };
+  assert.equal(canRate(closed, user), true);
+  assert.equal(canRate(closed, { username: 'A.User', displayName: 'Alice User', role: 'User' }), true);
+  assert.equal(canRate(closed, manager), false);
+  assert.equal(canRate(closed, null), false);
+  assert.equal(canRate({ ...closed, satisfactionAt: '2026-12-12T08:00:00Z' }, user), false);
+  assert.equal(canRate({ ...request, status: 'Satisfaite' }, user), false);
 });

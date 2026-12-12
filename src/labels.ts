@@ -33,6 +33,8 @@ const LABELS: Record<string, string> = {
   Portail: 'Portal', 'Téléphone': 'Phone', Courriel: 'Email', Supervision: 'Monitoring', 'Sur place': 'On site',
   // Service requests.
   Soumise: 'Submitted', 'Approuvée': 'Approved', 'Rejetée': 'Rejected', 'Annulée': 'Cancelled', Satisfaite: 'Fulfilled', Close: 'Closed',
+  // Tasks of a service request.
+  'À faire': 'To do', 'Terminée': 'Done',
   // Problems.
   'En analyse': 'Under analysis', 'Erreur connue': 'Known error',
   'Corrigé': 'Fixed', 'Erreur connue acceptée': 'Known error accepted', 'Non retenu': 'Not retained', 'Réactif': 'Reactive', Proactif: 'Proactive',
