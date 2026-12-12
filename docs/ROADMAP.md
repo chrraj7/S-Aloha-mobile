@@ -18,7 +18,7 @@ The following features are already implemented:
 - Editing an open or resolved incident, and a closed one for manager and admin roles (S-Aloha rule SOC-15): title, description, impact, urgency, service, category, channel, security mark. Only the fields the user changed are written over the incident as it is at that moment; a service label that is not in the catalogue is kept.
 - Assigning an incident to a person or a group found through `GET /api/directory/search`; a move to another group asks for its reason.
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close; declare it major or take the mark back (manager and admin roles), after a confirmation. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
-- Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine" and status filter, one page at a time; record with its fields, times and comments.
+- Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine", status filter and order (newest first; requests by due date, problems by priority; all by status), one page at a time; record with its fields, times and comments.
 - Handling a service request through `PUT /api/requests/{id}`: approve, reject with its reason, take it and start, mark as fulfilled, contest with a reason, confirm closure, cancel after a confirmation. Offered from the status graph of the API (`GET /api/requests/transitions`), the role and who the request belongs to; the API decides.
 - History of an incident, a request, a problem or a change (`GET /api/audit`), read on request: field, old and new value, reason, time, author, and what made the change when it was not a person.
 - Links of an incident, a request, a problem or a change (`GET /api/links`), in both directions, grouped by type; for an incident, its parent and its children first (`GET /api/incidents/{id}/family`). An incident, a request, a problem or a change opens from there; a record of a perimeter the user does not see shows as such.
@@ -50,7 +50,7 @@ The following features are already implemented:
 ### Search and Filtering
 - Search by requester or description (reference and title: done; the others need the API to search them).
 - Filter by priority, category, team, or period (status, mine, major, SLA at risk: done).
-- Sort by due time, and the other registers by their keys (requests by due date, problems by priority); combining the views, and sorting incidents by priority or status: done; newest first is the default order.
+- Sort incidents by due time, once the API sorts them so (combining the views, sorting incidents by priority or status, requests by due date, problems by priority: done; newest first is the default order).
 
 ### Incident Details
 - Open configuration items, services and articles from a link (listed, not opened yet; parent and children, links, linking and attaching: done).

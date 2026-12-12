@@ -6,11 +6,12 @@ import { api } from '../../../src/api';
 import { presetOf } from '../../../src/dashboard';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { practiceOf, rawOf, textOf, type Practice, type PracticeRecord } from '../../../src/practices';
+import { inOrder, type SortKey } from '../../../src/register';
 import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
 import { Badge, Chip } from '../../../src/ui';
 
-/** The register of a practice (service requests, problems, changes): search, "mine" and status filter applied by the API. */
+/** The register of a practice (service requests, problems, changes): search, "mine", status filter and order, applied by the API. */
 export default function RecordsScreen() {
   const router = useRouter();
   const failure = useApiFailure();
@@ -22,6 +23,7 @@ export default function RecordsScreen() {
   const [search, setSearch] = useState('');
   const [mine, setMine] = useState(preset.mine);
   const [status, setStatus] = useState(preset.status);
+  const [sort, setSort] = useState<SortKey>('');
   const [records, setRecords] = useState<PracticeRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -30,7 +32,7 @@ export default function RecordsScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   const [moreError, setMoreError] = useState('');
-  const filter = useMemo(() => ({ q: search, status: status || undefined, mine }), [search, status, mine]);
+  const filter = useMemo(() => ({ q: search, status: status || undefined, mine, sort }), [search, status, mine, sort]);
   // Only the answer to the latest request is shown.
   const latest = useRef(0);
 
@@ -76,6 +78,8 @@ export default function RecordsScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const filtered = !!search || mine || !!status;
+  /** The API did not sort the list as asked (an S-Aloha without `sort`): it is newest first, and said so. */
+  const unsorted = !!practice && !loading && !error && !inOrder(records, sort, practice.statuses);
 
   if (!practice) {
     return (
@@ -114,6 +118,10 @@ export default function RecordsScreen() {
         <Chip label="Any status" onPress={() => setStatus('')} selected={!status} />
         {practice.statuses.map((s) => <Chip key={s} label={labelOf(s)} onPress={() => setStatus(s)} selected={status === s} />)}
       </ScrollView>
+      <ScrollView accessibilityLabel="Order of the list" contentContainerStyle={styles.chips} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
+        <Text style={styles.chipsLabel}>Order</Text>
+        {practice.sorts.map((s) => <Chip key={s.key || 'newest'} label={s.label} onPress={() => setSort(s.key)} selected={sort === s.key} />)}
+      </ScrollView>
       {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error ? (
         <View style={styles.state}>
           <Text accessibilityRole="alert" style={styles.message}>{error}</Text>
@@ -124,7 +132,12 @@ export default function RecordsScreen() {
           <Text style={styles.message}>{filtered ? `No ${practice.one} matches these filters.` : `No ${practice.title.toLowerCase()} in your perimeters.`}</Text>
           {filtered ? <Pressable accessibilityRole="button" onPress={() => { setText(''); setSearch(''); setMine(false); setStatus(''); }} style={styles.action}><Text style={styles.actionText}>Clear filters</Text></Pressable> : null}
         </View>
-      ) : <Text style={styles.count}>{records.length} of {total}{search ? ` for “${search}”` : ''}</Text>}
+      ) : (
+        <>
+          <Text style={styles.count}>{records.length} of {total}{search ? ` for “${search}”` : ''}</Text>
+          {unsorted ? <Text accessibilityRole="alert" style={styles.unsorted}>This S-Aloha does not sort its register: {practice.title.toLowerCase()} are shown newest first.</Text> : null}
+        </>
+      )}
     </View>
   );
 
@@ -136,7 +149,7 @@ export default function RecordsScreen() {
         </Pressable>
       ) : null}
       {moreError ? <Text accessibilityRole="alert" style={styles.message}>{moreError}</Text> : null}
-      {practice.key === 'requests' ? null : <Text style={styles.note}>Read-only on mobile: {practice.title.toLowerCase()} are handled in the web interface.</Text>}
+      {practice.key === 'requests' ? null : <Text style={styles.note}>On mobile, {practice.title.toLowerCase()} are read and linked; they are handled in the web interface.</Text>}
     </View>
   );
 
@@ -189,7 +202,9 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   search: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, flex: 1, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 9 },
   searchButton: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
-  chips: { gap: 8, paddingTop: 12 },
+  chips: { alignItems: 'center', gap: 8, paddingTop: 12 },
+  chipsLabel: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
+  unsorted: { color: colors.accentAmber, fontFamily: typography.body, fontSize: 12, lineHeight: 17, marginTop: 6 },
   loader: { marginTop: 28 },
   state: { alignItems: 'flex-start', marginTop: 8 },
   message: { color: colors.secondary, fontFamily: typography.body, fontSize: 14, lineHeight: 21, marginTop: 16 },

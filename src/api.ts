@@ -3,6 +3,7 @@ import { ApiError, pageOf, query, send, type Page } from './http';
 import type { HistoryEntry } from './history';
 import { familyOf, type LinkedRecord } from './links';
 import type { Practice, PracticeRecord } from './practices';
+import type { SortKey } from './register';
 import { newRequestOf, newTaskOf, requestUpdateOf, taskUpdateOf, type CatalogItem, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
@@ -63,7 +64,7 @@ export type IncidentFilter = {
   /** SLA at risk or breached. */
   slaAtRisk?: boolean;
   /** Order of the register; none: newest first. An S-Aloha without `sort` (v1.1.1) keeps newest first. */
-  sort?: 'priority' | 'status';
+  sort?: SortKey;
 };
 
 export type Perimeter = { id: number; name: string; role?: string };
@@ -146,9 +147,9 @@ export const api = {
   /** One incident; HTTP 404 when it does not exist or is outside the user's perimeters. */
   incident: (id: number) => authorized<Incident>(`/incidents/${id}`),
 
-  /** One page of the register of a practice, most recent first; same filters as the incident register. */
-  records: async (practice: Practice, filter: Pick<IncidentFilter, 'q' | 'status' | 'mine'> = {}, page = 1, size = PAGE_SIZE): Promise<Page<PracticeRecord>> => {
-    const path = `${practice.path}${query({ q: filter.q?.trim(), status: filter.status, owner: filter.mine ? 'me' : undefined, page, size })}`;
+  /** One page of the register of a practice, most recent first unless sorted; same filters as the incident register. */
+  records: async (practice: Practice, filter: Pick<IncidentFilter, 'q' | 'status' | 'mine'> & { sort?: SortKey } = {}, page = 1, size = PAGE_SIZE): Promise<Page<PracticeRecord>> => {
+    const path = `${practice.path}${query({ q: filter.q?.trim(), status: filter.status, owner: filter.mine ? 'me' : undefined, sort: filter.sort || undefined, page, size })}`;
     return pageOf(await send<PracticeRecord[]>({ baseUrl: API_URL }, path, await sessionToken()), page, size);
   },
 
