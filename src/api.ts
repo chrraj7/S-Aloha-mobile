@@ -1,5 +1,6 @@
 import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
+import type { HistoryEntry } from './history';
 import type { Practice, PracticeRecord } from './practices';
 import { newRequestOf, newTaskOf, requestUpdateOf, taskUpdateOf, type CatalogItem, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
@@ -179,6 +180,9 @@ export const api = {
   /** Rates a closed request, from 1 to 5, with an optional comment; for its requester or beneficiary. */
   rateRequest: (id: number, score: number, comment: string) =>
     authorized<PracticeRecord>(`/requests/${id}/satisfaction`, { method: 'POST', body: JSON.stringify({ score, comment: comment.trim() || null }) }),
+
+  /** The history of a record, newest first: the lines of the audit journal about it. */
+  history: (type: string, id: number) => authorized<HistoryEntry[]>(`/audit${query({ type, id })}`),
 
   /** Comments of a record, oldest first: the public ones, and the work notes when the user may read them. */
   comments: async (incidentId: number, type = 'incident') => {

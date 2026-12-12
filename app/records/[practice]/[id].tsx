@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError, type Comment, type SessionUser } from '../../../src/api';
+import { HistorySection } from '../../../src/historySection';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { loadOrganisation } from '../../../src/organisation';
 import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
@@ -163,6 +164,7 @@ export default function RecordScreen() {
                   </View>
                 ))}
             </View>
+            <HistorySection failure={failure} id={record.id} type={practice.commentType} zone={zone} />
             {handled ? null : <Text style={styles.note}>Read-only on mobile: {practice.title.toLowerCase()} are handled in the web interface.</Text>}
           </View>
         )}

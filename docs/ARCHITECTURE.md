@@ -21,7 +21,7 @@ app/index.tsx ──────────────────────
                                ├── /api/requests (register, record, create, update, transitions, tasks, satisfaction)
                                ├── /api/request-catalog
                                ├── /api/problems, /api/changes (register, record; read-only)
-                               ├── /api/comments (read, add)
+                               ├── /api/comments (read, add), /api/audit
                                ├── /api/perimeters, /api/categories, /api/services, /api/directory/search
                                └── /api/organisation (+ /logo), no session
                                     │
@@ -34,12 +34,13 @@ app/index.tsx ──────────────────────
 - `app/_layout.tsx` configures the global Stack navigator, the dark screen background, and the light status bar.
 - `app/index.tsx` starts loading the organisation, reads the stored token and redirects to `/home` or `/login`.
 - `app/login.tsx` collects credentials, calls `api.login`, stores the token, then replaces the route with `/home`. When the organisation has set its identity, the screen is co-branded: its logo and name, "with S-Aloha", its sign-in message and its support contact (mail, phone and link actions).
-- `app/home.tsx` is the incident register, with the counters above it, and allows logout. Search (reference or title), one view (all, mine, major, SLA at risk) and a status filter are sent to the API, which applies them; the list loads 20 incidents, then 20 more on request, and shows how many of the total are loaded. The filters stay while an incident is open; coming back refreshes the list in place. Only the answer to the latest request is shown.
+- `app/home.tsx` is the incident register, with the counters above it. Search (reference or title), one view (all, mine, major, SLA at risk) and a status filter are sent to the API, which applies them; the list loads 20 incidents, then 20 more on request, and shows how many of the total are loaded. The filters stay while an incident is open; coming back refreshes the list in place. Only the answer to the latest request is shown.
 - `app/incident/[id].tsx` shows one incident: status and SLA state, actions, description, assignment, classification, times, resolution and comments, with a form to add one. An incident that does not exist or is outside the user's perimeters is the same HTTP 404. Comments that fail to load leave the incident readable.
 - `app/incident/new.tsx` reports an incident. Services in service, active categories and the account's perimeters are read from the API; a list that is empty or cannot be read leaves its field out, and the perimeter is asked only when the account has several. The created incident replaces the form in the stack.
 - `app/incident/edit/[id].tsx` edits an open incident with the same form (`src/incidentForm.tsx`), without the perimeter. Coming back, the incident screen loads again in place.
 - `app/request/new.tsx` submits a service request, reached from the register of requests: the models of the catalogue, each with its description and what it promises, or "Something else". A catalogue that is empty or cannot be read leaves the free request. The created request replaces the form in the stack.
 - `app/records/[practice]/index.tsx` and `app/records/[practice]/[id].tsx` show the other practices: service requests, which can be handled, and problems and changes, read-only, reached from the top of the home screen. One register screen and one record screen serve the three; an unknown practice name in the address shows "Unknown page".
+- `app/account.tsx`, opened from the top of the home screen, shows who is signed in (name, account, role), the server (organisation, address, time zone) and the app (version, licence, source), and signs out: the token is deleted from the device, the API is told, and the user returns to login.
 - `src/sessionGuard.ts` gives every signed-in screen the same answer to a failed call: a missing or rejected token (HTTP 401) clears the local session and returns the user to login; any other failure is a message with a retry action.
 
 The screens are React Native components and use `SafeAreaView` to account for system areas. Expo Router provides declarative navigation.
@@ -57,6 +58,10 @@ The closed values of the API (statuses, SLA states, impact, urgency, channels, r
 ## Counters
 
 `src/dashboard.ts` lists the counters of the home screen. A counter is the total of a register filtered by the API: one row is asked (`page=1&size=1`) and `X-Total-Count` is read, so nothing is computed in the app. Its target carries the same filters, so the number and the list it opens always agree: a counter of incidents sets the view and the status of the register below it; a counter of requests opens their register with its filters preset by route parameters (an unknown status in the address is ignored). "Requests to approve" is shown to manager and admin roles. The counters are read again each time the home screen comes to the front and on pull to refresh; one that fails shows a dash.
+
+## History
+
+The history of a record is the audit journal of S-Aloha (`GET /api/audit?type=...&id=...`), newest first. It is read on request, from a button at the bottom of the record (`src/historySection.tsx`): one more call that few readers want. The journal names its actions in French and its fields by their API key; `src/history.ts` gives the English wording, writes an unknown key in words, and leaves a French text of the journal as it is (it names analyses and corrective actions). Values are shown with the labels of `src/labels.ts`, times in the organisation's time zone, long texts cut. Lines about fields that the API keeps for its own rules are left out. A change made by an optional feature of S-Aloha names it ("via ...").
 
 ## Other Practices
 

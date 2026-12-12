@@ -3,6 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshCo
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError, type Comment, type Incident, type SessionUser } from '../../src/api';
+import { HistorySection } from '../../src/historySection';
 import { CommentForm, IncidentActions } from '../../src/incidentActions';
 import { DEFAULT_TRANSITIONS } from '../../src/incidentUpdate';
 import { isOpen, labelOf, priorityTone, slaTone, STATUS } from '../../src/labels';
@@ -154,6 +155,8 @@ export default function IncidentScreen() {
                 ))}
               {commentsError ? null : <CommentForm canWriteNotes={canWriteNotes} failure={failure} incidentId={incident.id} onAdded={(comment) => setComments((current) => [...current, comment])} />}
             </Section>
+
+            <HistorySection failure={failure} id={incident.id} type="incident" zone={zone} />
           </View>
         )}
       </ScrollView>

@@ -8,7 +8,6 @@ import { BrandMark } from '../src/brandMark';
 import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone } from '../src/labels';
 import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
 import { PRACTICES } from '../src/practices';
-import { clearToken } from '../src/session';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge, Chip } from '../src/ui';
@@ -99,10 +98,6 @@ export default function HomeScreen() {
     } finally { setLoadingMore(false); }
   }
 
-  async function logout() {
-    try { await api.logout(); } catch { /* Expired sessions can still be cleared locally. */ }
-    await clearToken(); router.replace('/login');
-  }
 
   const filtered = !!search || view !== 'all' || !!status;
   function reset() { setText(''); setSearch(''); setView('all'); setStatus(''); }
@@ -135,7 +130,7 @@ export default function HomeScreen() {
             <Text numberOfLines={1} style={styles.title}>Hello{displayName ? `, ${displayName}` : ''}</Text>
           </View>
         </View>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={logout} style={styles.logout}><Text style={styles.logoutText}>Sign out</Text></Pressable>
+        <Pressable accessibilityLabel="Account and sign-out" accessibilityRole="button" hitSlop={8} onPress={() => router.push('/account')} style={styles.logout}><Text style={styles.logoutText}>Account</Text></Pressable>
       </View>
       <View accessibilityLabel="Counters" style={styles.tiles}>
         {tiles.map((tile) => {
