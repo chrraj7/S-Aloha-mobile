@@ -1,7 +1,7 @@
 import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
 import type { Practice, PracticeRecord } from './practices';
-import { newTaskOf, requestUpdateOf, taskUpdateOf, type RequestChanges, type RequestTask } from './requestUpdate';
+import { newRequestOf, newTaskOf, requestUpdateOf, taskUpdateOf, type CatalogItem, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
 export { ApiError, type Page };
@@ -154,6 +154,13 @@ export const api = {
     const current = await authorized<PracticeRecord>(`/requests/${id}`);
     return authorized<PracticeRecord>(`/requests/${id}`, { method: 'PUT', body: JSON.stringify(requestUpdateOf(current, changes(current))) });
   },
+
+  /** The models of the request catalogue that are offered. */
+  requestCatalog: async () => (await authorized<(CatalogItem & { active?: boolean })[]>('/request-catalog')).filter((item) => item.active !== false && item.name),
+
+  /** Submits a service request, from a model of the catalogue or not. */
+  createRequest: (form: NewRequest, item: CatalogItem | null) =>
+    authorized<PracticeRecord>('/requests', { method: 'POST', body: JSON.stringify(newRequestOf(form, item)) }),
 
   /** Tasks of a service request, in their order. */
   requestTasks: (id: number) => authorized<RequestTask[]>(`/requests/${id}/tasks`),

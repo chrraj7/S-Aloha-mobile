@@ -18,7 +18,8 @@ app/index.tsx ──────────────────────
                                ├── /api/auth/logout
                                ├── /api/incidents (register, one page; create), /api/incidents/{id} (read, update)
                                ├── /api/incidents/transitions
-                               ├── /api/requests (register, record, update, transitions, tasks, satisfaction)
+                               ├── /api/requests (register, record, create, update, transitions, tasks, satisfaction)
+                               ├── /api/request-catalog
                                ├── /api/problems, /api/changes (register, record; read-only)
                                ├── /api/comments (read, add)
                                ├── /api/perimeters, /api/categories, /api/services, /api/directory/search
@@ -37,6 +38,7 @@ app/index.tsx ──────────────────────
 - `app/incident/[id].tsx` shows one incident: status and SLA state, actions, description, assignment, classification, times, resolution and comments, with a form to add one. An incident that does not exist or is outside the user's perimeters is the same HTTP 404. Comments that fail to load leave the incident readable.
 - `app/incident/new.tsx` reports an incident. Services in service, active categories and the account's perimeters are read from the API; a list that is empty or cannot be read leaves its field out, and the perimeter is asked only when the account has several. The created incident replaces the form in the stack.
 - `app/incident/edit/[id].tsx` edits an open incident with the same form (`src/incidentForm.tsx`), without the perimeter. Coming back, the incident screen loads again in place.
+- `app/request/new.tsx` submits a service request, reached from the register of requests: the models of the catalogue, each with its description and what it promises, or "Something else". A catalogue that is empty or cannot be read leaves the free request. The created request replaces the form in the stack.
 - `app/records/[practice]/index.tsx` and `app/records/[practice]/[id].tsx` show the other practices: service requests, which can be handled, and problems and changes, read-only, reached from the top of the home screen. One register screen and one record screen serve the three; an unknown practice name in the address shows "Unknown page".
 - `src/sessionGuard.ts` gives every signed-in screen the same answer to a failed call: a missing or rejected token (HTTP 401) clears the local session and returns the user to login; any other failure is a message with a retry action.
 
@@ -62,6 +64,8 @@ A service request can be handled. `src/requestUpdate.ts` does for requests what 
 
 The tasks of a request (`src/requestTasks.tsx`) are listed with their state and how many are still open: the API refuses to fulfil a request while one is. A task moves between to do, in progress, done and cancelled, its title and owner sent as they are; no move is offered once the request is fulfilled, closed, rejected or cancelled, as the API then refuses any change. A task can be added to an approved or running request. An approval may create the tasks of the request's catalogue model, so they are read again after every action.
 
+A new request (`newRequestOf`) names its model, or what is asked and a title. With a model, an empty title takes the model's name, and the API takes from the model the requested item, the service, the due time, the owner group and, at approval, the tasks; a model without approval gives a request approved at once. The request is for the user who submits it.
+
 Once a request is closed, its requester or beneficiary sees the satisfaction survey, a score from 1 to 5 and an optional comment, until it is answered.
 
 ## Acting on an Incident
@@ -73,6 +77,8 @@ The same module says which actions an incident offers, from its status, its assi
 Assigning to someone else searches the directory of the organisation (`GET /api/directory/search`, two characters at least; the API answers HTTP 503 with its message when the directory is unreachable). A move to another group asks for its reason, which the API requires and keeps in the history (S-Aloha rule INC-17); without a new reason, the one already on the incident is sent unchanged.
 
 An edit sends only the fields the user changed since the form was opened (`editChanges`), over the incident as it is read just before the write: a field changed meanwhile by someone else is not put back, and a form saved without a change sends nothing. Choosing a catalogue service lets the API copy its name; a service label that is not in the catalogue stays until a service is chosen. "Edit" is offered on open incidents: S-Aloha reserves a resolved or closed one to managers.
+
+The affected user of an incident (S-Aloha rule INC-05) is a person found in the directory (`src/directorySearch.tsx`, shared with the assignment, here without the groups); the API tells them when the incident is resolved. When editing, the affected user is written only when the user changed it.
 
 A new incident is the same body as an update (`createOf`), with status, owner and resolution left empty: the API sets the reference, the status, the priority and the due times.
 
@@ -118,6 +124,6 @@ The CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` (types, un
 
 ## Current Limitations
 
-The application does not support declaring a major incident or naming the affected user, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
+The application does not support declaring a major incident, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
 
 The web target only checks that the app bundles: Expo SecureStore has no web implementation, so sign-in is not available in a browser. Native app icons and splash screens are not configured yet.

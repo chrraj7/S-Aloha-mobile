@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canAddTask, canRate, DEFAULT_REQUEST_TRANSITIONS as T, isTaskOpen, missingForRequest, newTaskOf, taskMovesFor, taskUpdateOf, requestActionsFor, requestChangesFor, requestUpdateOf } from '../src/requestUpdate.ts';
+import { canAddTask, canRate, catalogHint, EMPTY_REQUEST, missingForNewRequest, newRequestOf, DEFAULT_REQUEST_TRANSITIONS as T, isTaskOpen, missingForRequest, newTaskOf, taskMovesFor, taskUpdateOf, requestActionsFor, requestChangesFor, requestUpdateOf } from '../src/requestUpdate.ts';
 
 const request = {
   id: 3, reference: 'REQ-2026-0003', title: 'ERP access', description: 'Read-only profile', status: 'Soumise',
@@ -124,4 +124,33 @@ test('rating: a closed request, by its requester or beneficiary, once', () => {
   assert.equal(canRate(closed, null), false);
   assert.equal(canRate({ ...closed, satisfactionAt: '2026-12-12T08:00:00Z' }, user), false);
   assert.equal(canRate({ ...request, status: 'Satisfaite' }, user), false);
+});
+
+const model = { id: 4, name: 'Laptop', description: 'Standard laptop', requiresApproval: true, targetHours: 16 };
+
+test('a new request needs a model, or what is asked and a title', () => {
+  assert.match(missingForNewRequest(EMPTY_REQUEST, 1), /what you need/);
+  assert.match(missingForNewRequest({ ...EMPTY_REQUEST, requestedItem: 'Mouse' }, 1), /title/);
+  assert.equal(missingForNewRequest({ ...EMPTY_REQUEST, requestedItem: 'Mouse', title: 'Wireless mouse' }, 1), null);
+  assert.equal(missingForNewRequest({ ...EMPTY_REQUEST, catalogItemId: 4 }, 1), null);
+  assert.match(missingForNewRequest({ ...EMPTY_REQUEST, catalogItemId: 4, title: 'x'.repeat(201) }, 1), /200/);
+  assert.match(missingForNewRequest({ ...EMPTY_REQUEST, catalogItemId: 4 }, 2), /perimeter/);
+  assert.equal(missingForNewRequest({ ...EMPTY_REQUEST, catalogItemId: 4, perimeterId: 3 }, 2), null);
+});
+
+test('the body of a new request: the model gives the title when there is none, the API the rest', () => {
+  assert.deepEqual(newRequestOf({ ...EMPTY_REQUEST, catalogItemId: 4, description: ' For the new hire ' }, model), {
+    title: 'Laptop', description: 'For the new hire', status: null, ownerType: null, ownerId: null, ownerDisplayName: null,
+    requestedItem: null, requestedFor: null, requestedForDisplayName: null, dueDate: null, rejectionReason: null,
+    perimeterId: null, serviceId: null, affectedService: null, contestReason: null, catalogItemId: 4,
+  });
+  const free = newRequestOf({ ...EMPTY_REQUEST, title: ' Wireless mouse ', requestedItem: ' Mouse ', perimeterId: 2 }, null);
+  assert.deepEqual([free.title, free.requestedItem, free.catalogItemId, free.perimeterId], ['Wireless mouse', 'Mouse', null, 2]);
+  assert.equal(newRequestOf({ ...EMPTY_REQUEST, catalogItemId: 4, title: 'Laptop for Alice' }, model).title, 'Laptop for Alice');
+});
+
+test('what a model promises', () => {
+  assert.equal(catalogHint(model), "Needs a manager's approval · due within 16 service hours once approved");
+  assert.equal(catalogHint({ id: 1, name: 'Badge', requiresApproval: false, targetHours: 1 }), 'Approved at once · due within 1 service hour');
+  assert.equal(catalogHint({ id: 1, name: 'Badge' }), "Needs a manager's approval");
 });
