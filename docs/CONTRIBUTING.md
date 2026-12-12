@@ -11,11 +11,13 @@ Thank you for contributing to S-Aloha Mobile. For major changes, open an issue f
 
 ## Before Submitting
 
-Run the same checks as the CI (type-check, Expo dependency check, web export):
+Run the same checks as the CI (type-check, unit tests, Expo dependency check, web export):
 
 ```bash
 npm run check
 ```
+
+The unit tests (`npm run test`, `tests/*.test.mjs`) use the Node.js test runner, without any added package: Node.js 22.18+ runs the TypeScript modules they import as they are. A module they import has no React Native or Expo import, and only type syntax that can be erased (no `enum`, no parameter property). Add a test with any change to `src/http.ts`, `src/time.ts` or `src/labels.ts`.
 
 Add or upgrade Expo-managed packages with `npx expo install <package>` rather than `npm install`, so versions stay aligned with the SDK, and commit the updated `package-lock.json`.
 

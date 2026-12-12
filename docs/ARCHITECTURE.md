@@ -8,19 +8,20 @@ S-Aloha Mobile is an Expo/React Native application written in TypeScript. Expo R
                     stored token
 app/index.tsx ────────────────────────────────────┐
       │ no token                                  ▼
-      └────────> app/login.tsx ──signs in──> app/home.tsx
-                       │                          │
-                       └────────────┬─────────────┘
+      └────────> app/login.tsx ──signs in──> app/home.tsx ──opens──> app/incident/[id].tsx
+                       │                          │                          │
+                       └────────────┬─────────────┴──────────────────────────┘
                                     ▼
                                src/api.ts ──token──> src/session.ts
                                ├── /api/auth/login   (Expo SecureStore)
                                ├── /api/auth/me
                                ├── /api/auth/logout
-                               ├── /api/incidents
+                               ├── /api/incidents (register, one page), /api/incidents/{id}
+                               ├── /api/comments
                                └── /api/organisation (+ /logo), no session
                                     │
                                     ▼
-                               S-Aloha API (parent server)
+                               src/http.ts ──────> S-Aloha API (parent server)
 ```
 
 ## Navigation and Screens
@@ -28,7 +29,9 @@ app/index.tsx ──────────────────────
 - `app/_layout.tsx` configures the global Stack navigator, the dark screen background, and the light status bar.
 - `app/index.tsx` starts loading the organisation, reads the stored token and redirects to `/home` or `/login`.
 - `app/login.tsx` collects credentials, calls `api.login`, stores the token, then replaces the route with `/home`. When the organisation has set its identity, the screen is co-branded: its logo and name, "with S-Aloha", its sign-in message and its support contact (mail, phone and link actions).
-- `app/home.tsx` loads the profile and incidents, and allows logout. A missing or rejected token (HTTP 401) clears the local session and returns the user to login.
+- `app/home.tsx` is the incident register, and allows logout. Search (reference or title), one view (all, mine, major, SLA at risk) and a status filter are sent to the API, which applies them; the list loads 20 incidents, then 20 more on request, and shows how many of the total are loaded. The filters stay while an incident is open; coming back refreshes the list in place. Only the answer to the latest request is shown.
+- `app/incident/[id].tsx` shows one incident, read-only: status and SLA state, description, assignment, classification, times, resolution and comments. An incident that does not exist or is outside the user's perimeters is the same HTTP 404. Comments that fail to load leave the incident readable.
+- `src/sessionGuard.ts` gives every signed-in screen the same answer to a failed call: a missing or rejected token (HTTP 401) clears the local session and returns the user to login; any other failure is a message with a retry action.
 
 The screens are React Native components and use `SafeAreaView` to account for system areas. Expo Router provides declarative navigation.
 
@@ -36,13 +39,17 @@ The screens are React Native components and use `SafeAreaView` to account for sy
 
 `src/api.ts` reads `EXPO_PUBLIC_API_URL` and uses `http://localhost:8080`, the API port of the parent Docker Compose stack, as the default. The client adds the `/api` prefix, the `X-S-Aloha: 1` header, and the `Authorization: Bearer` header when a token is available. Login sends `returnToken: true`, so the API returns the session token in the response body in addition to its cookie.
 
-The `api.me`, `api.incidents`, and `api.logout` functions retrieve the token from session storage before making requests. Failures raise an `ApiError` carrying the HTTP status (`0` when the server cannot be reached); screens branch on that status, never on the message text. Incidents are displayed in read-only mode in this version.
+The signed-in functions of `api` retrieve the token from session storage before making requests. `src/http.ts` makes every call and turns every failure into an `ApiError` carrying the HTTP status; screens branch on that status, never on the message text. Status `0` means no usable answer: unreachable server, no answer within 20 seconds, or an answer that is not JSON (a wrong address that returns a web page). An HTTP error shows the message of the API when it gives one (in French, the language of the server), a readable English one otherwise (the API answers 403 and 404 without a message).
+
+The register is read one page at a time (`page`, `size`), its total from the `X-Total-Count` header. An S-Aloha version without pagination ignores `page` and returns the whole register: the page is then cut in the app.
+
+The closed values of the API (statuses, SLA states, impact, urgency, channels, resolution codes) are French words. The app sends and compares them as they are; `src/labels.ts` gives their English labels, and a value it does not know is shown unchanged. Incidents are displayed in read-only mode in this version.
 
 ## Organisation
 
 `src/organisation.ts` loads `GET /api/organisation` once per launch, before sign-in (the route needs no session), and keeps the result for the screens: name, short name, sign-in message, support contact, logo hashes and time zone. The logo is read from `GET /api/organisation/logo` with its hash in the query, so the cached image is kept until the logo changes; the dark-background version comes first, as the app has a single dark theme. Without any setting, or on an S-Aloha version without the route (HTTP 404), the screens are exactly the S-Aloha ones; an unreachable server is retried at the next screen.
 
-Times: every time the app shows must use the organisation's time zone (`timeZone`), with the offset when the device is elsewhere, and calendar dates (due dates) are never converted (S-Aloha rules ORG-11 and ORG-13). The app shows no time yet.
+Times: every time the app shows goes through `src/time.ts`, in the organisation's time zone (`timeZone`), followed by the offset when the device is elsewhere at that instant ("7 Dec 2026, 09:12 UTC+1"); calendar dates (a day without a time) are never converted (S-Aloha rules ORG-11 and ORG-13). A zone that the device does not know, or an S-Aloha version without the route, leaves the device's time, without offset. The incident screen names the zone under its times.
 
 ## Session and Security
 
@@ -53,6 +60,7 @@ Use HTTPS for shared and production environments. `localhost` is only suitable f
 ## Theme and Identity
 
 - `src/theme.ts` contains the colors, radii, and typography references used by the screens.
+- `src/ui.tsx` holds the components shared by the screens: badge (priority, SLA state) and filter chip.
 - `src/brandMark.tsx` draws the vector emblem with `react-native-svg`.
 - `assets/s-aloha-mark.svg` is the brand icon displayed in the README. It is not currently configured as a native Expo icon.
 
@@ -69,10 +77,14 @@ npm run check
 npm run start
 ```
 
-The CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` on every push to `main` and every pull request, with `doctor` offline (`EXPO_OFFLINE=1`, checked against the installed SDK; `.github/workflows/expo-updates.yml` checks online for newer patch versions every Monday), with the DCO, workflow (actionlint, zizmor), dependency review and hygiene (`scripts/check-hygiene.py`) checks; `.github/workflows/codeql.yml` runs CodeQL, and `.github/workflows/comments.yml` removes automatic footers from published texts (`scripts/remove-footer.py`). These are the checks that `main` requires, as in the parent repository.
+## Tests
+
+`npm run test` runs `tests/*.test.mjs` with the Node.js test runner, without any added package: Node.js 22.18+ runs TypeScript files whose types can simply be erased. The tested modules (`src/http.ts`, `src/time.ts`, `src/labels.ts`) therefore have no React Native or Expo import and stay free of `enum` and parameter properties. The HTTP layer is tested with a replaced `fetch`. Screens are not tested yet.
+
+The CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` (types, unit tests, dependencies, web export) on every push to `main` and every pull request, with `doctor` offline (`EXPO_OFFLINE=1`, checked against the installed SDK; `.github/workflows/expo-updates.yml` checks online for newer patch versions every Monday), with the DCO, workflow (actionlint, zizmor), dependency review and hygiene (`scripts/check-hygiene.py`) checks; `.github/workflows/codeql.yml` runs CodeQL, and `.github/workflows/comments.yml` removes automatic footers from published texts (`scripts/remove-footer.py`). These are the checks that `main` requires, as in the parent repository.
 
 ## Current Limitations
 
-The application does not support incident editing, push notifications, offline operation, or automatic token renewal. A full automated test suite and store publication process are not yet included.
+The application does not support incident editing, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
 
 The web target only checks that the app bundles: Expo SecureStore has no web implementation, so sign-in is not available in a browser. Native app icons and splash screens are not configured yet.

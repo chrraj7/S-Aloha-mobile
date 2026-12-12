@@ -1,84 +1,231 @@
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, ApiError, type Incident, type Organisation } from '../src/api';
+import { api, type Incident, type IncidentFilter, type Organisation } from '../src/api';
 import { BrandMark } from '../src/brandMark';
-import { colors, radius, typography } from '../src/theme';
-import { clearToken } from '../src/session';
+import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone } from '../src/labels';
 import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
+import { clearToken } from '../src/session';
+import { useApiFailure } from '../src/sessionGuard';
+import { colors, radius, typography } from '../src/theme';
+import { Badge, Chip } from '../src/ui';
 
+type RegisterView = 'all' | 'mine' | 'major' | 'sla';
+const VIEWS: { key: RegisterView; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'mine', label: 'Mine' },
+  { key: 'major', label: 'Major' },
+  { key: 'sla', label: 'SLA at risk' },
+];
+
+/** The incident register: search, views and status filter applied by the API, one page at a time. */
 export default function HomeScreen() {
   const router = useRouter();
-  const [incidents, setIncidents] = useState<Incident[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [displayName, setDisplayName] = useState('');
+  const failure = useApiFailure();
   const [org, setOrg] = useState<Organisation | null>(null);
+  const [displayName, setDisplayName] = useState('');
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  // Filters: they stay as they are while an incident is open, the screen remaining in the stack.
+  const [text, setText] = useState('');
+  const [search, setSearch] = useState('');
+  const [view, setView] = useState<RegisterView>('all');
+  const [status, setStatus] = useState('');
+
+  const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState('');
+  const [moreError, setMoreError] = useState('');
+  const filter = useMemo<IncidentFilter>(
+    () => ({ q: search, status: status || undefined, mine: view === 'mine', major: view === 'major', slaAtRisk: view === 'sla' }),
+    [search, status, view],
+  );
+  // Only the answer to the latest request is shown: a slow one never replaces a newer one.
+  const latest = useRef(0);
+
+  const load = useCallback(async (mode: 'first' | 'refresh' | 'quiet') => {
+    const ticket = ++latest.current;
+    if (mode === 'first') setLoading(true);
+    if (mode === 'refresh') setRefreshing(true);
     try {
-      const [me, records] = await Promise.all([api.me(), api.incidents()]);
-      setDisplayName(me.displayName || me.username);
-      setIncidents(records.slice(0, 20)); setError('');
+      const result = await api.incidents(filter, 1);
+      if (ticket !== latest.current) return;
+      setIncidents(result.items); setTotal(result.total); setPage(1); setError(''); setMoreError('');
     } catch (e) {
-      // A missing or rejected token ends the local session: back to sign-in.
-      if (e instanceof ApiError && e.status === 401) { await clearToken(); router.replace('/login'); return; }
-      setError(e instanceof Error ? e.message : 'Unable to load data.');
-    } finally { setLoading(false); }
-  }, [router]);
+      const message = await failure(e);
+      if (ticket !== latest.current || message === null) return;
+      setError(message);
+    } finally {
+      if (ticket === latest.current) { setLoading(false); setRefreshing(false); }
+    }
+  }, [failure, filter]);
 
-  useFocusEffect(useCallback(() => { void load(); void loadOrganisation().then(setOrg); }, [load]));
+  // A filter change shows the loader; coming back to the screen refreshes the list in place.
+  const shown = useRef('');
+  useFocusEffect(useCallback(() => {
+    const key = JSON.stringify(filter);
+    void load(shown.current === key ? 'quiet' : 'first');
+    shown.current = key;
+  }, [load, filter]));
+
+  useEffect(() => {
+    void loadOrganisation().then(setOrg);
+    api.me().then((me) => setDisplayName(me.displayName || me.username), () => { /* the list reports the failure */ });
+  }, []);
+
+  async function more() {
+    if (loadingMore || incidents.length >= total) return;
+    const ticket = latest.current;
+    setLoadingMore(true); setMoreError('');
+    try {
+      const result = await api.incidents(filter, page + 1);
+      if (ticket !== latest.current) return;
+      // An incident created meanwhile shifts the pages: one already shown is not added twice.
+      setIncidents((current) => { const known = new Set(current.map((i) => i.id)); return [...current, ...result.items.filter((i) => !known.has(i.id))]; });
+      setTotal(result.items.length === 0 ? incidents.length : result.total); setPage(page + 1);
+    } catch (e) {
+      const message = await failure(e);
+      if (message !== null && ticket === latest.current) setMoreError(message);
+    } finally { setLoadingMore(false); }
+  }
 
   async function logout() {
     try { await api.logout(); } catch { /* Expired sessions can still be cleared locally. */ }
     await clearToken(); router.replace('/login');
   }
 
+  const filtered = !!search || view !== 'all' || !!status;
+  function reset() { setText(''); setSearch(''); setView('all'); setStatus(''); }
+
+  const header = (
+    <View>
+      <View style={styles.header}>
+        <View style={styles.identity}>
+          <BrandMark size={34} />
+          <View style={styles.identityText}>
+            <Text numberOfLines={1} style={styles.eyebrow}>{shortNameOf(org).toUpperCase()} · MOBILE</Text>
+            <Text numberOfLines={1} style={styles.title}>Hello{displayName ? `, ${displayName}` : ''}</Text>
+          </View>
+        </View>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={logout} style={styles.logout}><Text style={styles.logoutText}>Sign out</Text></Pressable>
+      </View>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Incidents</Text>
+      <View style={styles.searchRow}>
+        <TextInput
+          accessibilityLabel="Search incidents by reference or title"
+          autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing"
+          onChangeText={(value) => { setText(value); if (!value) setSearch(''); }}
+          onSubmitEditing={() => setSearch(text.trim())}
+          placeholder="Reference or title" placeholderTextColor={colors.tertiary}
+          returnKeyType="search" style={styles.search} value={text}
+        />
+        <Pressable accessibilityRole="button" onPress={() => setSearch(text.trim())} style={styles.searchButton}><Text style={styles.searchButtonText}>Search</Text></Pressable>
+      </View>
+      <ScrollView contentContainerStyle={styles.chips} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
+        {VIEWS.map((v) => <Chip key={v.key} label={v.label} onPress={() => setView(v.key)} selected={view === v.key} />)}
+      </ScrollView>
+      <ScrollView contentContainerStyle={styles.chips} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
+        <Chip label="Any status" onPress={() => setStatus('')} selected={!status} />
+        {INCIDENT_STATUSES.map((s) => <Chip key={s} label={labelOf(s)} onPress={() => setStatus(s)} selected={status === s} />)}
+      </ScrollView>
+      {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error ? (
+        <View style={styles.state}>
+          <Text accessibilityRole="alert" style={styles.message}>{error}</Text>
+          <Pressable accessibilityRole="button" onPress={() => void load('first')} style={styles.action}><Text style={styles.actionText}>Try again</Text></Pressable>
+        </View>
+      ) : incidents.length === 0 ? (
+        <View style={styles.state}>
+          <Text style={styles.message}>{filtered ? 'No incident matches these filters.' : 'No incidents in your perimeters.'}</Text>
+          {filtered ? <Pressable accessibilityRole="button" onPress={reset} style={styles.action}><Text style={styles.actionText}>Clear filters</Text></Pressable> : null}
+        </View>
+      ) : <Text style={styles.count}>{incidents.length} of {total}{search ? ` for “${search}”` : ''}</Text>}
+    </View>
+  );
+
+  const footer = (
+    <View>
+      {!loading && !error && incidents.length < total ? (
+        <Pressable accessibilityRole="button" disabled={loadingMore} onPress={() => void more()} style={styles.more}>
+          {loadingMore ? <ActivityIndicator color={colors.accentBlue} /> : <Text style={styles.actionText}>Show more</Text>}
+        </Pressable>
+      ) : null}
+      {moreError ? <Text accessibilityRole="alert" style={styles.message}>{moreError}</Text> : null}
+      <Text style={styles.note}>Read-only mobile preview · <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.noteStrong}>AGPLv3 source code</Text></Text>
+    </View>
+  );
+
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <View style={styles.identity}><BrandMark size={34} /><View><Text style={styles.eyebrow}>{shortNameOf(org).toUpperCase()} · MOBILE</Text><Text style={styles.title}>Hello{displayName ? `, ${displayName}` : ''}</Text></View></View>
-          <Pressable accessibilityRole="button" onPress={logout} style={styles.logout}><Text style={styles.logoutText}>Sign out</Text></Pressable>
-        </View>
-        <View style={styles.hero}>
-          <Text style={styles.heroLabel}>YOUR NEXT ACTION</Text>
-          <Text style={styles.heroTitle}>Keep service moving.</Text>
-          <Text style={styles.heroCopy}>Find your incidents and your service priorities.</Text>
-          <View style={styles.heroRule} />
-          <Text style={styles.heroFoot}>Service comes before everything else.</Text>
-        </View>
-        <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Recent incidents</Text><Pressable accessibilityRole="button" onPress={() => void load()}><Text style={styles.refresh}>Refresh</Text></Pressable></View>
-        {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error ? <Text accessibilityRole="alert" style={styles.message}>{error}</Text> : incidents.length === 0 ? <Text style={styles.message}>No incidents found.</Text> : incidents.map((incident) => (
-          <View key={incident.id} style={styles.card}>
-            <View style={styles.cardTop}><Text style={styles.reference}>{incident.reference || `#${incident.id}`}</Text><Text style={[styles.priority, incident.priority === 'P1' && styles.urgent, incident.priority === 'P2' && styles.warning]}>{incident.priority || 'Priority'}</Text></View>
-            <Text style={styles.cardTitle}>{incident.title || 'Untitled incident'}</Text>
-            <Text style={styles.cardMeta}>{incident.status || 'Unknown status'} · {incident.affectedService || 'Service not specified'}</Text>
-          </View>
-        ))}
-        <Text style={styles.note}>Read-only mobile preview · <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.noteStrong}>AGPLv3 source code</Text></Text>
-      </ScrollView>
+      <FlatList
+        contentContainerStyle={styles.content}
+        data={loading || error ? [] : incidents}
+        keyboardShouldPersistTaps="handled"
+        keyExtractor={(incident) => String(incident.id)}
+        ListFooterComponent={footer}
+        ListHeaderComponent={header}
+        refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => void load('refresh')} refreshing={refreshing} tintColor={colors.accentBlue} />}
+        renderItem={({ item }) => <IncidentCard incident={item} onPress={() => router.push({ pathname: '/incident/[id]', params: { id: String(item.id) } })} />}
+      />
     </SafeAreaView>
   );
 }
 
+function IncidentCard({ incident, onPress }: { incident: Incident; onPress: () => void }) {
+  const reference = incident.reference || `#${incident.id}`;
+  // The SLA state is worth a badge only when it asks for attention.
+  const sla = isOpen(incident.status) && (incident.slaState === SLA.atRisk || incident.slaState === SLA.breached) ? incident.slaState : null;
+  return (
+    <Pressable accessibilityHint="Opens the incident" accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      <View style={styles.cardTop}>
+        <Text style={styles.reference}>{reference}</Text>
+        <View style={styles.badges}>
+          {incident.isMajor ? <Badge label="Major" tone="danger" /> : null}
+          {sla ? <Badge label={labelOf(sla)} tone={slaTone(sla)} /> : null}
+          {incident.priority ? <Badge label={incident.priority} tone={priorityTone(incident.priority)} /> : null}
+        </View>
+      </View>
+      <Text numberOfLines={2} style={styles.cardTitle}>{incident.title || 'Untitled incident'}</Text>
+      <Text numberOfLines={1} style={styles.cardMeta}>
+        {labelOf(incident.status, 'Unknown status')} · {incident.ownerDisplayName || incident.ownerId || 'Unassigned'}{incident.affectedService ? ` · ${incident.affectedService}` : ''}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.app }, content: { padding: 20, paddingBottom: 40 },
-  header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 22 }, identity: { alignItems: 'center', flexDirection: 'row', gap: 10 },
-  eyebrow: { color: colors.tertiary, fontFamily: typography.body, fontSize: 10, fontWeight: '600', letterSpacing: 1.1 }, title: { color: colors.text, fontFamily: typography.display, fontSize: 19, fontWeight: '500', marginTop: 2 },
-  logout: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 }, logoutText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
-  hero: { backgroundColor: colors.nav, borderColor: '#223658', borderRadius: radius.panel, borderWidth: 1, overflow: 'hidden', padding: 20 },
-  heroLabel: { color: colors.accentTeal, fontFamily: typography.body, fontSize: 10, fontWeight: '700', letterSpacing: 1.3 }, heroTitle: { color: colors.text, fontFamily: typography.display, fontSize: 22, fontWeight: '500', lineHeight: 29, marginTop: 6 },
-  heroCopy: { color: colors.secondary, fontFamily: typography.body, fontSize: 14, lineHeight: 21, marginTop: 8 }, heroRule: { backgroundColor: colors.accentBlue, height: 2, marginTop: 20, width: 48 },
-  heroFoot: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, marginTop: 12 },
-  sectionHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8, marginTop: 28 }, sectionTitle: { color: colors.text, fontFamily: typography.display, fontSize: 18, fontWeight: '500' }, refresh: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 12, fontWeight: '700' },
-  loader: { marginTop: 22 },
+  safe: { flex: 1, backgroundColor: colors.app },
+  content: { padding: 20, paddingBottom: 40 },
+  header: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between', marginBottom: 22 },
+  identity: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 10 },
+  identityText: { flexShrink: 1 },
+  eyebrow: { color: colors.tertiary, fontFamily: typography.body, fontSize: 10, fontWeight: '600', letterSpacing: 1.1 },
+  title: { color: colors.text, fontFamily: typography.display, fontSize: 19, fontWeight: '500', marginTop: 2 },
+  logout: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
+  logoutText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
+  sectionTitle: { color: colors.text, fontFamily: typography.display, fontSize: 18, fontWeight: '500' },
+  searchRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  search: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, flex: 1, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 9 },
+  searchButton: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
+  searchButtonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
+  chips: { gap: 8, paddingTop: 12 },
+  loader: { marginTop: 28 },
+  state: { alignItems: 'flex-start', marginTop: 8 },
   message: { color: colors.secondary, fontFamily: typography.body, fontSize: 14, lineHeight: 21, marginTop: 16 },
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.card, borderWidth: 1, marginTop: 10, padding: 15 }, cardTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  reference: { color: colors.secondary, fontFamily: typography.mono, fontSize: 12, fontWeight: '500' }, priority: { backgroundColor: colors.accentBlueSoft, borderColor: '#274b77', borderRadius: radius.badge, borderWidth: 1, color: colors.accentBlue, fontFamily: typography.mono, fontSize: 11, fontWeight: '700', paddingHorizontal: 7, paddingVertical: 3 },
-  urgent: { backgroundColor: colors.accentRedSoft, borderColor: '#71302f', color: colors.accentRed }, warning: { backgroundColor: colors.accentAmberSoft, borderColor: '#65411b', color: colors.accentAmber },
-  cardTitle: { color: colors.text, fontFamily: typography.body, fontSize: 15, fontWeight: '600', marginTop: 10 }, cardMeta: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, marginTop: 5 },
-  note: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, lineHeight: 17, marginTop: 22 }, noteStrong: { color: colors.accentTeal },
+  action: { borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', marginTop: 12, minHeight: 44, paddingHorizontal: 14 },
+  actionText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
+  count: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, marginTop: 16 },
+  more: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', marginTop: 14, minHeight: 44 },
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.card, borderWidth: 1, marginTop: 10, padding: 15 },
+  pressed: { backgroundColor: colors.surfaceRaised },
+  cardTop: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  badges: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' },
+  reference: { color: colors.secondary, fontFamily: typography.mono, fontSize: 12, fontWeight: '500' },
+  cardTitle: { color: colors.text, fontFamily: typography.body, fontSize: 15, fontWeight: '600', lineHeight: 21, marginTop: 10 },
+  cardMeta: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, marginTop: 5 },
+  note: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, lineHeight: 17, marginTop: 22 },
+  noteStrong: { color: colors.accentTeal },
 });

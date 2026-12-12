@@ -1,13 +1,68 @@
 import { getToken } from './session';
+import { ApiError, pageOf, query, send, type Page } from './http';
+
+export { ApiError, type Page };
 
 export type SessionUser = { username: string; displayName: string; role: string };
+
+/** An incident, as `GET /api/incidents` and `GET /api/incidents/{id}` return it (fields the app reads). */
 export type Incident = {
   id: number;
   reference?: string | null;
   title?: string | null;
-  priority?: string | null;
+  description?: string | null;
   status?: string | null;
+  priority?: string | null;
+  impact?: string | null;
+  urgency?: string | null;
+  category?: string | null;
   affectedService?: string | null;
+  channel?: string | null;
+  isMajor?: boolean;
+  isSecurity?: boolean;
+  slaState?: string | null;
+  ownerType?: string | null;
+  ownerId?: string | null;
+  ownerDisplayName?: string | null;
+  callerId?: string | null;
+  callerDisplayName?: string | null;
+  createdBy?: string | null;
+  createdByDisplayName?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  occurredAt?: string | null;
+  responseDueAt?: string | null;
+  resolutionDueAt?: string | null;
+  firstResponseAt?: string | null;
+  resolvedAt?: string | null;
+  closedAt?: string | null;
+  onHoldReason?: string | null;
+  resolution?: string | null;
+  resolutionCode?: string | null;
+  reopenCount?: number;
+};
+
+/** Filters of the incident register; every one is applied by the API. */
+export type IncidentFilter = {
+  /** Text found in the reference or the title. */
+  q?: string;
+  /** Status, as the API names it. */
+  status?: string;
+  /** Assigned to the user or to one of their groups. */
+  mine?: boolean;
+  major?: boolean;
+  /** SLA at risk or breached. */
+  slaAtRisk?: boolean;
+};
+
+export type Comment = {
+  id: number;
+  /** `Public`, or `Note` for a work note. */
+  visibility: string;
+  body: string;
+  author: string;
+  authorDisplayName?: string | null;
+  createdAt: string;
 };
 
 /**
@@ -23,49 +78,26 @@ export type Organisation = {
   logos: { clair: string | null; sombre: string | null };
 };
 
-/** Error returned by the S-Aloha API; `status` is 0 when the server could not be reached. */
-export class ApiError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message);
-    this.name = 'ApiError';
-  }
-}
-
 const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
-export const API_URL = (configuredUrl || 'http://localhost:8080').replace(/\/$/, '');
+export const API_URL = (configuredUrl || 'http://localhost:8080').replace(/\/+$/, '');
 
 async function request<T>(path: string, token?: string | null, init?: RequestInit): Promise<T> {
-  let response: Response;
-
-  try {
-    response = await fetch(`${API_URL}/api${path}`, {
-      ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-S-Aloha': '1',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...init?.headers,
-      },
-    });
-  } catch {
-    throw new ApiError(`Unable to reach the API (${API_URL}). Check the address and network.`, 0);
-  }
-
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({})) as { message?: string };
-    throw new ApiError(body.message || `API error (${response.status}).`, response.status);
-  }
-
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  return (await send<T>({ baseUrl: API_URL }, path, token, init)).data;
 }
 
-/** Calls the API with the stored session token; no token is treated as an expired session. */
-async function authorized<T>(path: string, init?: RequestInit): Promise<T> {
+/** The stored session token; none is treated as an expired session. */
+async function sessionToken(): Promise<string> {
   const token = await getToken();
-  if (!token) throw new ApiError('Session expired.', 401);
-  return request<T>(path, token, init);
+  if (!token) throw new ApiError('Session expired. Sign in again.', 401);
+  return token;
 }
+
+async function authorized<T>(path: string, init?: RequestInit): Promise<T> {
+  return request<T>(path, await sessionToken(), init);
+}
+
+/** Incidents shown per page of the register. */
+export const PAGE_SIZE = 20;
 
 export const api = {
   login: async (username: string, password: string) => {
@@ -79,7 +111,28 @@ export const api = {
 
   me: () => authorized<SessionUser>('/auth/me'),
 
-  incidents: () => authorized<Incident[]>('/incidents'),
+  /** One page of the incident register, most recent first, and the total of the filtered register. */
+  incidents: async (filter: IncidentFilter = {}, page = 1, size = PAGE_SIZE): Promise<Page<Incident>> => {
+    const path = `/incidents${query({
+      q: filter.q?.trim(),
+      status: filter.status,
+      owner: filter.mine ? 'me' : undefined,
+      major: filter.major ? 1 : undefined,
+      sla: filter.slaAtRisk ? 'risque' : undefined,
+      page,
+      size,
+    })}`;
+    return pageOf(await send<Incident[]>({ baseUrl: API_URL }, path, await sessionToken()), page, size);
+  },
+
+  /** One incident; HTTP 404 when it does not exist or is outside the user's perimeters. */
+  incident: (id: number) => authorized<Incident>(`/incidents/${id}`),
+
+  /** Comments of an incident, oldest first: the public ones, and the work notes when the user may read them. */
+  comments: async (incidentId: number) => {
+    const result = await authorized<{ comments?: Comment[]; canWriteNotes?: boolean }>(`/comments${query({ type: 'incident', id: incidentId })}`);
+    return { comments: result.comments ?? [], canWriteNotes: result.canWriteNotes === true };
+  },
 
   /** The organisation's identity, before sign-in; `null` on an S-Aloha version without it (HTTP 404). */
   organisation: async () => {

@@ -1,7 +1,7 @@
 # Roadmap — S-Aloha Mobile
 
 > iOS and Android mobile application for [S-Aloha](https://github.com/chrraj7/S-Aloha), built with Expo, React Native, and TypeScript.  
-> Current state: mobile foundation with Active Directory authentication, secure session storage, and read-only incident review.
+> Current state: Active Directory authentication, secure session storage, and read-only incidents: register with search and filters, incident details and comments.
 
 ## Current Status
 
@@ -11,7 +11,12 @@ The following features are already implemented:
 - Session token storage with Expo SecureStore.
 - Session restoration at launch, validated through `GET /api/auth/me`.
 - Sign-out through `POST /api/auth/logout`.
-- Read-only review of recent incidents through `GET /api/incidents`.
+- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views (all, mine, major, SLA at risk), status filter; filters are applied by the API and kept while an incident is open.
+- Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
+- Comments of an incident through `GET /api/comments`, read-only; work notes when the account may read them.
+- Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
+- Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
+- Unit tests of the HTTP layer, times and labels, run by the CI.
 - Organisation identity from `GET /api/organisation`, read before sign-in: logo, name, sign-in
   message and support contact on the login screen, short name in the header; nothing changes
   when the organisation sets none or on an S-Aloha version without the route.
@@ -35,17 +40,15 @@ The following features are already implemented:
 - Review the change history.
 
 ### Search and Filtering
-- Search by reference, title, requester, or description.
-- Filter by status, priority, category, assignee, team, or period.
+- Search by requester or description (reference and title: done; the others need the API to search them).
+- Filter by priority, category, team, or period (status, mine, major, SLA at risk: done).
+- Combine the views (mine and major, for instance).
 - Sort by urgency, date, or due time.
 - View recently opened incidents.
-- Preserve active filters during navigation.
 
 ### Incident Details
-- Display the complete description and metadata.
-- Display history, comments, and work performed.
-- Display people, teams, and assignments.
-- Display deadlines, SLAs, and due times.
+- Display the change history (description, comments, people, assignment, SLA and due times: done).
+- Display the parent and child incidents.
 - Display related requests, problems, or changes.
 
 ### Quick Actions
@@ -72,8 +75,7 @@ The following features are already implemented:
 
 - Password recovery, subject to Active Directory capabilities.
 - Password change.
-- Explicit handling of token expiration.
-- Automatic sign-out when a session is no longer valid.
+- Warn before the token expires (an expired session already returns to sign-in from every screen).
 - Refresh or secure reauthentication if added to the backend.
 - Biometric authentication using Face ID, Touch ID, or Android fingerprint.
 - Reconfiguration and switching between S-Aloha servers.
@@ -117,14 +119,9 @@ The following features are already implemented:
 
 ## 6. Mobile Quality
 
-- Centralized network error handling.
-- Handling for invalid or unauthorized API responses.
-- Consistent loading states.
-- Empty-list states with useful actions.
-- Recoverable error states with retry actions.
+- Consistent loading, empty and error states on every new screen (done on the register and the incident: retry, clear filters, pull to refresh).
 - Client-side form validation.
 - Clear messages for insufficient permissions.
-- Pagination or incremental loading.
 - Synchronization indicators and last-update timestamps.
 - VoiceOver, TalkBack, and screen-reader support.
 - Sufficient touch targets and accessible contrast.
@@ -147,8 +144,7 @@ The following features are already implemented:
 
 ## 8. Testing and Reliability
 
-- Unit tests for the API client.
-- Unit tests for session utilities.
+- Unit tests for session utilities and the screens' logic (HTTP layer, times and labels: done).
 - Unit tests for stores or services added to the application.
 - React Native component tests.
 - End-to-end tests on iOS.
@@ -159,7 +155,7 @@ The following features are already implemented:
 - Error and crash monitoring.
 - Local logging with configurable detail levels.
 - Diagnostic UI without sensitive data.
-- Add the test suites to the CI pipeline.
+- Add the component and end-to-end suites to the CI pipeline (unit tests: done).
 - Expo EAS development and staging builds.
 
 ## 9. Administration and Operations
@@ -169,9 +165,8 @@ The following features are already implemented:
 - Connection tests and API diagnostics.
 - Explicit support for local self-signed servers.
 - Language settings.
-- Times shown in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the
-  offset when the device is elsewhere; calendar dates (due dates) never converted, as soon as a
-  screen shows a time ([#8](https://github.com/chrraj7/S-Aloha-mobile/issues/8)).
+- Calendar dates (a due date without a time) shown as entered, never converted, as soon as a
+  screen shows one (`formatCalendarDate` in `src/time.ts` is ready; instants: done).
 - Compatibility: test the app against each S-Aloha release, then name it in the README (v1.1.1
   checked on 2026-12-11).
 - Privacy settings.
@@ -222,10 +217,10 @@ The following features are already implemented:
 ## Proposed Milestones
 
 ### Mobile MVP
-- Sign-in, session restoration, and sign-out.
-- Incident list, search, and details.
+- ~~Sign-in, session restoration, and sign-out.~~ Done.
+- ~~Incident list, search, and details.~~ Done.
 - Status changes, assignment, and authorized comments.
-- Network error handling.
+- ~~Network error handling.~~ Done.
 - Critical tests on iOS and Android.
 
 ### Collaborative Release
