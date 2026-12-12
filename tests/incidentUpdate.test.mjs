@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { actionsFor, changesFor, createOf, DEFAULT_TRANSITIONS, EMPTY_INCIDENT, isMine, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
+import { actionsFor, changesFor, createOf, DEFAULT_TRANSITIONS, editChanges, EMPTY_INCIDENT, formOf, isEdited, isMine, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
 
 const incident = {
   id: 7, reference: 'INC-2026-0007', title: 'VPN down', description: 'Since 8 am', status: 'En cours', priority: 'P2',
@@ -135,4 +135,39 @@ test('the body of a new incident leaves status, owner and priority to the API', 
     isSecurity: true, channel: 'Téléphone', callerId: null, callerDisplayName: null, escalationReason: null,
   });
   assert.deepEqual(Object.keys(body).sort(), Object.keys(updateOf(incident)).sort());
+});
+
+test('the edit form of an incident', () => {
+  assert.deepEqual(formOf(incident), {
+    title: 'VPN down', description: 'Since 8 am', impact: 'Élevé', urgency: 'Moyenne', category: 'Réseau',
+    serviceId: 3, channel: 'Téléphone', isSecurity: true, perimeterId: 2,
+  });
+  assert.equal(formOf({ id: 1, category: '  ' }).category, null);
+});
+
+test('an edit sends only what the user changed', () => {
+  const opened = formOf(incident);
+  assert.deepEqual(editChanges(opened, opened, incident), {});
+  assert.equal(isEdited(opened, opened), false);
+  const form = { ...opened, title: ' VPN down at HQ ', urgency: 'Élevée', isSecurity: false };
+  assert.deepEqual(editChanges(form, opened, incident), { title: 'VPN down at HQ', urgency: 'Élevée', isSecurity: false });
+  assert.equal(isEdited(form, opened), true);
+});
+
+test('a field changed meanwhile by someone else is not put back', () => {
+  const opened = formOf(incident);
+  const now = { ...incident, description: 'Since 8 am, HQ only', category: 'Application' };
+  const body = updateOf(now, editChanges({ ...opened, title: 'VPN down at HQ' }, opened, now));
+  assert.equal(body.title, 'VPN down at HQ');
+  assert.equal(body.description, 'Since 8 am, HQ only');
+  assert.equal(body.category, 'Application');
+});
+
+test('service: the API copies the name of a catalogue service; a free label is kept', () => {
+  const opened = formOf(incident);
+  assert.deepEqual(editChanges({ ...opened, serviceId: 9 }, opened, incident), { serviceId: 9, affectedService: null });
+  assert.deepEqual(editChanges({ ...opened, serviceId: null }, opened, incident), { serviceId: null, affectedService: '' });
+  const free = { ...incident, serviceId: null, affectedService: 'Old intranet' };
+  assert.deepEqual(editChanges({ ...formOf(free), title: 'x' }, formOf(free), free), { title: 'x', affectedService: 'Old intranet' });
+  assert.equal(isEdited(formOf(free), formOf(free)), false);
 });

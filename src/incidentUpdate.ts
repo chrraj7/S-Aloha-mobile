@@ -41,8 +41,7 @@ export type IncidentUpdate = {
   escalationReason: string | null;
 };
 
-export type IncidentChanges = Partial<Pick<IncidentUpdate,
-  'status' | 'ownerType' | 'ownerId' | 'ownerDisplayName' | 'escalationReason' | 'resolution' | 'resolutionCode' | 'reopenReason' | 'onHoldReason'>>;
+export type IncidentChanges = Partial<IncidentUpdate>;
 
 /** The full body for an incident as it was just read, with the given changes; every other field is carried unchanged. */
 export function updateOf(incident: Incident, changes: IncidentChanges = {}): IncidentUpdate {
@@ -211,6 +210,45 @@ export function createOf(form: NewIncident): IncidentUpdate {
     callerId: null, callerDisplayName: null, escalationReason: null,
   };
 }
+
+/** The form filled with an incident, to edit it. */
+export function formOf(incident: Incident): NewIncident {
+  return {
+    title: incident.title ?? '', description: incident.description ?? '',
+    impact: incident.impact ?? EMPTY_INCIDENT.impact, urgency: incident.urgency ?? EMPTY_INCIDENT.urgency,
+    category: incident.category?.trim() ? incident.category : null, serviceId: incident.serviceId ?? null,
+    channel: incident.channel ?? null, isSecurity: incident.isSecurity === true, perimeterId: incident.perimeterId ?? null,
+  };
+}
+
+/**
+ * The changes an edited form makes to the incident as it was just read: only the fields that the
+ * user changed since the form was opened (`opened`), so that a field changed meanwhile by someone
+ * else is not put back. The perimeter is never changed here.
+ */
+export function editChanges(form: NewIncident, opened: NewIncident, current: Incident): IncidentChanges {
+  const changes: IncidentChanges = {};
+  if (form.title.trim() !== opened.title.trim()) changes.title = form.title.trim();
+  if (form.description.trim() !== opened.description.trim()) changes.description = form.description.trim();
+  if (form.impact !== opened.impact) changes.impact = form.impact;
+  if (form.urgency !== opened.urgency) changes.urgency = form.urgency;
+  if (form.category !== opened.category) changes.category = form.category;
+  if (form.channel !== opened.channel) changes.channel = form.channel;
+  if (form.isSecurity !== opened.isSecurity) changes.isSecurity = form.isSecurity;
+  if (form.serviceId !== opened.serviceId) {
+    changes.serviceId = form.serviceId;
+    // A catalogue service: the API copies its name. No service: the name goes with it.
+    changes.affectedService = form.serviceId === null ? '' : null;
+  } else if (current.serviceId == null) {
+    // No catalogue service before or after: the free label of the incident is kept.
+    changes.affectedService = current.affectedService ?? null;
+  }
+  return changes;
+}
+
+/** `true` when the edited form differs from the one that was opened. */
+export const isEdited = (form: NewIncident, opened: NewIncident) =>
+  Object.keys(editChanges(form, opened, { id: 0, serviceId: 1 })).length > 0;
 
 /** Longest comment the API accepts. */
 export const COMMENT_MAX = 4000;
