@@ -32,6 +32,7 @@ The following features are already implemented:
 - Similar cases of an incident, a problem or an article (`GET /api/search/similar`: resolved incidents, known errors and resolved problems, published articles), those not linked yet, each opened or linked in one tap.
 - Knowledge articles (`/api/knowledge`), read and linked: register with search, "mine", status and order; the article with its content, keywords, version, publication and next review (a calendar date, shown as entered).
 - Configuration items (`/api/configuration-items`) and services (`/api/services`), read and linked: register with search, "mine", status and order; the record with its type, environment, criticality, owners, technical details, RTO and RPO, GDPR and NIS 2 marks, purchase, warranty and support dates (calendar dates, shown as entered), service hours; opened also from a link.
+- Pinned and recent records: "☆ Pin" at the top of any record; the "Pinned and recent" screen lists the pinned records, then the ten last viewed, each opening its screen; kept in the secure store, per server, with titles cut to stay small.
 - Search screen: a reference opens its record (`GET /api/links/resolve`); words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents).
 - Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
 - Server chosen on the sign-in screen: the one built in (`EXPO_PUBLIC_API_URL`), one used before, or a typed address (`https` assumed, `/api` added by the app); an S-Aloha API must answer there or nothing changes; an address in clear text to another machine is flagged; the choice and the last five servers are kept in the secure store and used at the next launch. Changing the server happens signed out: a session belongs to its server.
@@ -109,8 +110,6 @@ The following features are already implemented:
 ## 5. Search and Navigation
 
 - Find people and teams in the directory from the search screen (going to a record by its reference, searching the knowledge: done).
-- Screen for recently viewed items.
-- Favorites or pinned incidents.
 - Navigation tailored to frequently used screens.
 - Navigate to users or teams from relevant screens.
 

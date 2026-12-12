@@ -8,6 +8,9 @@ import { HistorySection } from '../../src/historySection';
 import { CommentForm, IncidentActions } from '../../src/incidentActions';
 import { canEdit, canRemoveComment, DEFAULT_TRANSITIONS } from '../../src/incidentUpdate';
 import { LinksSection } from '../../src/linksSection';
+import { PinButton } from '../../src/pinButton';
+import { refOf } from '../../src/recent';
+import { noteViewed } from '../../src/recentStore';
 import { isOpen, labelOf, priorityTone, slaTone, STATUS } from '../../src/labels';
 import { loadOrganisation } from '../../src/organisation';
 import { useApiFailure } from '../../src/sessionGuard';
@@ -45,6 +48,7 @@ export default function IncidentScreen() {
       const [org, record, user] = await Promise.all([loadOrganisation(), api.incident(id), api.me()]);
       if (!mounted.current) return;
       setZone(org?.timeZone ?? null); setIncident(record); setMe(user); setError(''); setLoads((n) => n + 1);
+      noteViewed(refOf('incident', record));
       // The status graph of this S-Aloha; the one known to the app stays when it cannot be read.
       api.incidentTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setTransitions(graph); }, () => {});
       try {
@@ -82,7 +86,7 @@ export default function IncidentScreen() {
       >
         <View style={styles.bar}>
           <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ Incidents</Text></Pressable>
-          {incident && !error && canEdit(incident, me) ? <Pressable accessibilityLabel="Edit the incident" accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/incident/edit/[id]', params: { id: String(incident.id) } })} style={styles.back}><Text style={styles.backText}>Edit</Text></Pressable> : null}
+          {incident && !error ? <View style={styles.barRight}><PinButton item={refOf('incident', incident)} />{canEdit(incident, me) ? <Pressable accessibilityLabel="Edit the incident" accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/incident/edit/[id]', params: { id: String(incident.id) } })} style={styles.back}><Text style={styles.backText}>Edit</Text></Pressable> : null}</View> : null}
         </View>
         {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error || !incident ? (
           <View>
@@ -194,6 +198,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 20, paddingBottom: 40, ...readable() },
   bar: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+  barRight: { alignItems: 'center', flexDirection: 'row', gap: 18 },
   back: { justifyContent: 'center', minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   loader: { marginTop: 28 },
