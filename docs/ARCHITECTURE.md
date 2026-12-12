@@ -58,7 +58,9 @@ The closed values of the API (statuses, SLA states, impact, urgency, channels, r
 
 ## Counters
 
-`src/dashboard.ts` lists the counters of the home screen. A counter is the total of a register filtered by the API: one row is asked (`page=1&size=1`) and `X-Total-Count` is read, so nothing is computed in the app. Its target carries the same filters, so the number and the list it opens always agree: a counter of incidents sets the view and the status of the register below it; a counter of requests opens their register with its filters preset by route parameters (an unknown status in the address is ignored). "Requests to approve" is shown to manager and admin roles. The counters are read again each time the home screen comes to the front and on pull to refresh; one that fails shows a dash.
+`src/dashboard.ts` lists the counters of the home screen. A counter is the total of a register filtered by the API: one row is asked (`page=1&size=1`) and `X-Total-Count` is read, so nothing is computed in the app. Its target carries the same filters, so the number and the list it opens always agree: a counter of incidents sets the view and the status of the register below it; a counter of requests opens their register with its filters preset by route parameters (an unknown status in the address is ignored). "Requests to approve", "Problems to qualify" and "Changes to authorise" are shown to manager and admin roles; a counter of another practice opens its register with its filters preset.
+
+`app/indicators.tsx` shows the overview of the reporting of S-Aloha (`GET /api/reports/dashboard/overview`, the last 30 days in the user's perimeters): health score and the factors that lower it, key figures, the last 14 days of volume as bars drawn with views, open work by priority. `src/indicators.ts` reads the answer defensively and words its French labels in English. The counters are read again each time the home screen comes to the front and on pull to refresh; one that fails shows a dash.
 
 ## History
 

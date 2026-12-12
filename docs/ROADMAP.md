@@ -34,7 +34,8 @@ The following features are already implemented:
 - Search screen: a reference opens its record (`GET /api/links/resolve`); words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents).
 - Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
 - Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
-- Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
+- Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve, problems to qualify and changes to authorise (manager and admin roles), my requests to fulfil, my scheduled changes.
+- Indicators (`GET /api/reports/dashboard/overview`, the last 30 days): health score and what lowers it, open major incidents, rate resolved within SLA, changes this week, projects at risk, daily volume of incidents, requests and changes (bars, no chart package), open incidents and problems by priority. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list; for the user, or for a person found in the directory, who is told when it is approved, rejected or fulfilled. The API takes the requested item, the due time, the owner group and the tasks from the model.
 - The affected user of an incident, when reporting or editing it: a person found in the directory.
 - Tasks of a service request (`/api/requests/{id}/tasks`): open and total count, start, done, cancel, reopen while the request is not finished, add a task to an approved or running request, give an open task to a person or a group of the directory.
@@ -68,8 +69,7 @@ The following features are already implemented:
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).
 
 ### Dashboard
-- Volume trends and key indicators (the reporting of S-Aloha, `GET /api/reports/dashboard`).
-- Counters for problems and changes; what the user's role is asked to do, as the web console lists it (`GET /api/console`; counters of incidents and requests, with their filtered views: done).
+- The other lists of the web console (`GET /api/console`: corrective actions overdue, follow-ups, configuration items to verify...) and the other tabs of the reporting (indicators, counters of incidents, requests, problems and changes: done).
 
 ### Other ITIL Objects
 - (Service requests: submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and their owners, requalifying, satisfaction: done.)

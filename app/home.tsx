@@ -144,7 +144,7 @@ export default function HomeScreen() {
   function open(tile: Tile) {
     const target = tile.target;
     if (target.register === 'incidents') { setText(''); setSearch(''); setViews(viewsOf(target.view)); setAssignee(null); setChoosingAssignee(false); setStatus(target.status); return; }
-    router.push({ pathname: '/records/[practice]', params: { practice: 'requests', status: target.status, mine: target.mine ? '1' : '0' } });
+    router.push({ pathname: '/records/[practice]', params: { practice: target.register, status: target.status, mine: target.mine ? '1' : '0' } });
   }
 
   const header = (
@@ -189,6 +189,9 @@ export default function HomeScreen() {
             <Text style={styles.practiceText}>{p.title} ›</Text>
           </Pressable>
         ))}
+        <Pressable accessibilityRole="link" onPress={() => router.push('/indicators')} style={styles.practice}>
+          <Text style={styles.practiceText}>Indicators ›</Text>
+        </Pressable>
         <Pressable accessibilityLabel="Search: a reference, or the knowledge" accessibilityRole="link" onPress={() => router.push('/search')} style={styles.practice}>
           <Text style={styles.practiceText}>Search ›</Text>
         </Pressable>

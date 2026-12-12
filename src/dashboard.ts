@@ -7,10 +7,10 @@
  */
 import type { SessionUser } from './api';
 
-/** Where a counter leads: the incident register of the home screen, or the register of service requests, with these filters. */
+/** Where a counter leads: the incident register of the home screen, or the register of another practice, with these filters. */
 export type TileTarget =
   | { register: 'incidents'; view: 'all' | 'mine' | 'sla'; status: string }
-  | { register: 'requests'; mine: boolean; status: string };
+  | { register: 'requests' | 'problems' | 'changes'; mine: boolean; status: string };
 
 export type Tile = {
   key: string;
@@ -35,6 +35,12 @@ export function tilesFor(me: SessionUser | null): Tile[] {
     tiles.push({ key: 'approve', label: 'Requests to approve', path: '/requests', params: { status: 'Soumise' }, target: { register: 'requests', mine: false, status: 'Soumise' }, tone: 'warning' });
   }
   tiles.push({ key: 'requests', label: 'My requests to fulfil', path: '/requests', params: { owner: 'me', status: 'En cours' }, target: { register: 'requests', mine: true, status: 'En cours' }, tone: 'info' });
+  if (me && me.role !== 'User') {
+    // As the web console lists them for managers: problems to qualify, changes to authorise.
+    tiles.push({ key: 'qualify', label: 'Problems to qualify', path: '/problems', params: { status: 'Nouveau' }, target: { register: 'problems', mine: false, status: 'Nouveau' }, tone: 'warning' });
+    tiles.push({ key: 'authorise', label: 'Changes to authorise', path: '/changes', params: { status: 'Évalué' }, target: { register: 'changes', mine: false, status: 'Évalué' }, tone: 'warning' });
+  }
+  tiles.push({ key: 'implement', label: 'My changes scheduled', path: '/changes', params: { owner: 'me', status: 'Planifié' }, target: { register: 'changes', mine: true, status: 'Planifié' }, tone: 'info' });
   return tiles;
 }
 

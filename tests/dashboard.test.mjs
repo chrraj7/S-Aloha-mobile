@@ -8,10 +8,10 @@ const user = { username: 'demo.user', displayName: 'Dora User', role: 'User' };
 const manager = { username: 'demo.manager', displayName: 'Marc Manager', role: 'Manager' };
 
 test('counters by role: only managers see the requests to approve', () => {
-  assert.deepEqual(tilesFor(user).map((t) => t.key), ['new', 'mine', 'sla', 'requests']);
-  assert.deepEqual(tilesFor(manager).map((t) => t.key), ['new', 'mine', 'sla', 'approve', 'requests']);
-  assert.deepEqual(tilesFor({ ...manager, role: 'Admin' }).map((t) => t.key), ['new', 'mine', 'sla', 'approve', 'requests']);
-  assert.deepEqual(tilesFor(null).map((t) => t.key), ['new', 'mine', 'sla', 'requests']);
+  assert.deepEqual(tilesFor(user).map((t) => t.key), ['new', 'mine', 'sla', 'requests', 'implement']);
+  assert.deepEqual(tilesFor(manager).map((t) => t.key), ['new', 'mine', 'sla', 'approve', 'requests', 'qualify', 'authorise', 'implement']);
+  assert.deepEqual(tilesFor({ ...manager, role: 'Admin' }).map((t) => t.key), ['new', 'mine', 'sla', 'approve', 'requests', 'qualify', 'authorise', 'implement']);
+  assert.deepEqual(tilesFor(null).map((t) => t.key), ['new', 'mine', 'sla', 'requests', 'implement']);
 });
 
 test('a counter and the list it opens use the same filters', () => {
@@ -22,7 +22,7 @@ test('a counter and the list it opens use the same filters', () => {
       : { status: t.status || undefined, owner: t.mine ? 'me' : undefined };
     assert.equal(query(tile.params), query(Object.fromEntries(Object.entries(tile.params).map(([k]) => [k, list[k]]))), tile.key);
     assert.equal(Object.values(list).filter((v) => v !== undefined).length, Object.keys(tile.params).length, tile.key);
-    assert.equal(tile.path, t.register === 'incidents' ? '/incidents' : PRACTICES.requests.path, tile.key);
+    assert.equal(tile.path, t.register === 'incidents' ? '/incidents' : PRACTICES[t.register].path, tile.key);
   }
 });
 
@@ -30,7 +30,8 @@ test('the statuses counted are statuses of their register', () => {
   const incidentStatuses = ['Nouveau', 'En cours', 'En attente', 'Résolu', 'Clos'];
   for (const tile of tilesFor(manager)) {
     if (!tile.params.status) continue;
-    assert.ok((tile.path === '/requests' ? PRACTICES.requests.statuses : incidentStatuses).includes(tile.params.status), tile.key);
+    const practice = Object.values(PRACTICES).find((p) => p.path === tile.path);
+    assert.ok((practice ? practice.statuses : incidentStatuses).includes(tile.params.status), tile.key);
   }
 });
 

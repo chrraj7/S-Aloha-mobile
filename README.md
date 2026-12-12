@@ -35,7 +35,8 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Sign in with an Active Directory account through `POST /api/auth/login`.
 - Store the session token with Expo SecureStore.
 - Restore the session at launch (`GET /api/auth/me`) and sign out (`POST /api/auth/logout`); warn on the home screen in the last 30 minutes of the session, read from its token, with "Sign in again".
-- See at a glance, on the home screen, how many incidents are new, yours in progress or at risk of an SLA breach, and how many requests wait for you; each counter opens its filtered list.
+- See at a glance, on the home screen, how many incidents are new, yours in progress or at risk of an SLA breach, how many requests wait for you, the problems to qualify and changes to authorise (managers) and your scheduled changes; each counter opens its filtered list.
+- Read the indicators of S-Aloha for the last 30 days (`GET /api/reports/dashboard/overview`): health score and what lowers it, key figures, daily volume, open work by priority.
 - Browse the incident register through `GET /api/incidents`, one page at a time: search by reference or title, views that combine (mine, major, SLA at risk), a person or a team it is assigned to, status filter and order (newest first, priority, status), all applied by the API. Sorting needs an S-Aloha newer than v1.1.1, which keeps newest first; the app then says so.
 - Read an incident (`GET /api/incidents/{id}`): state, SLA, assignment, classification, times, resolution, and its comments (`GET /api/comments`), work notes included when the account may read them.
 - Report an incident (`POST /api/incidents`): title, description, impact, urgency, the affected user when it is someone else, and the service, category, channel and perimeter that the organisation offers; a manager may declare it major at once.
@@ -112,7 +113,7 @@ The CI runs `doctor` offline (`EXPO_OFFLINE=1`): it checks the packages against 
 ```text
 app/                 Expo Router routes: entry, login, home (incident register), account, incident, new and edited incident, other practices (register, record), new request, and layout
 src/                 API client, secure session, times, labels, shared components, brand mark, and theme
-tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links, register views, notifications, session expiry, search, problem and change updates)
+tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links, register views, notifications, session expiry, search, problem and change updates, indicators)
 assets/              Brand resources (SVG emblem shown in this README)
 docs/                Architecture, contribution guide, security policy, and roadmap
 .github/workflows/   CI (build, DCO, workflows, dependency review, hygiene), CodeQL, comments
