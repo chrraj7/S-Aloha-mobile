@@ -48,6 +48,12 @@ const LABELS: Record<string, string> = {
   Public: 'Public', Note: 'Work note',
 };
 
+/** Roles of S-Aloha, global or on a perimeter (S-Aloha rule PER-03). */
+const ROLES: Record<string, string> = { Admin: 'Administrator', Manager: 'Manager', User: 'User' };
+
+/** The English name of a role; an unknown one as it is. */
+export const roleLabel = (role: string | null | undefined): string => (role ? ROLES[role.trim()] ?? role.trim() : '');
+
 /** The English label of an API value; the value itself when it is unknown, `fallback` when it is empty. */
 export function labelOf(value: string | null | undefined, fallback = '—'): string {
   const key = value?.trim();

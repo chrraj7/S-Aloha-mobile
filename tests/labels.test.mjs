@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone, STATUS } from '../src/labels.ts';
+import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, roleLabel, SLA, slaTone, STATUS } from '../src/labels.ts';
 
 test('every incident status and SLA state has an English label', () => {
   for (const value of [...INCIDENT_STATUSES, ...Object.values(SLA)]) assert.notEqual(labelOf(value), value, value);
@@ -34,4 +34,12 @@ test('statuses of the other records a link can show: configuration items, servic
   for (const value of ['Planifié', 'En service', 'Hors service', 'Retiré', 'En conception', 'Brouillon', 'Publié', 'Archivé']) assert.notEqual(labelOf(value), value, value);
   assert.equal(labelOf('En service'), 'In service');
   assert.equal(labelOf('Publié'), 'Published');
+});
+
+test('roles in English, an unknown one as it is', () => {
+  assert.equal(roleLabel('Admin'), 'Administrator');
+  assert.equal(roleLabel('Manager'), 'Manager');
+  assert.equal(roleLabel(' User '), 'User');
+  assert.equal(roleLabel('Auditor'), 'Auditor');
+  assert.equal(roleLabel(null), '');
 });

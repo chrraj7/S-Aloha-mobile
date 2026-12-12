@@ -3,14 +3,13 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, Vi
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, API_URL, type Organisation, type SessionUser } from '../src/api';
+import { api, API_URL, type Organisation, type Perimeter, type SessionUser } from '../src/api';
+import { roleLabel } from '../src/labels';
 import { loadOrganisation, SOURCE_URL } from '../src/organisation';
 import { clearToken } from '../src/session';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { knownZone } from '../src/time';
-
-const ROLES: Record<string, string> = { Admin: 'Administrator', Manager: 'Manager', User: 'User' };
 
 /** Who is signed in, on which server, with which version of the app; and the way out. */
 export default function AccountScreen() {
@@ -18,12 +17,15 @@ export default function AccountScreen() {
   const failure = useApiFailure();
   const [me, setMe] = useState<SessionUser | null>(null);
   const [org, setOrg] = useState<Organisation | null>(null);
+  /** `null` while unknown; a list that cannot be read leaves the section out. */
+  const [perimeters, setPerimeters] = useState<Perimeter[] | null>(null);
   const [error, setError] = useState('');
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     let alive = true;
     void loadOrganisation().then((found) => { if (alive) setOrg(found); });
+    api.perimeters().then((list) => { if (alive) setPerimeters(Array.isArray(list) ? list : []); }, () => { if (alive) setPerimeters([]); });
     api.me().then((user) => { if (alive) setMe(user); }, async (e) => {
       const message = await failure(e);
       if (alive && message !== null) setError(message);
@@ -54,11 +56,19 @@ export default function AccountScreen() {
             <>
               <Field label="Name" value={me.displayName || me.username} />
               <Field label="Account" value={me.username} />
-              <Field label="Role" value={ROLES[me.role] ?? me.role} />
-              <Text style={styles.hint}>The role is the one of your Active Directory groups; in S-Aloha it also depends on the perimeter of each record.</Text>
+              <Field label="Role" value={roleLabel(me.role)} />
+              <Text style={styles.hint}>The role of your Active Directory groups. On each record, S-Aloha applies your role on its perimeter.</Text>
             </>
           ) : error ? <Text accessibilityRole="alert" style={styles.message}>{error}</Text> : <ActivityIndicator color={colors.accentBlue} style={styles.loader} />}
         </View>
+
+        {perimeters?.length ? (
+          <View style={styles.section}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>{`PERIMETERS (${perimeters.length})`}</Text>
+            {perimeters.map((perimeter) => <Field key={perimeter.id} label={perimeter.name} value={roleLabel(perimeter.role) || '—'} />)}
+            <Text style={styles.hint}>Your role on each perimeter you see: there, a manager approves requests, closes incidents and declares major ones.</Text>
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>SERVER</Text>
