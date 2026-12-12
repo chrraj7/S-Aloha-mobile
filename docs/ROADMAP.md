@@ -13,6 +13,7 @@ The following features are already implemented:
 
 - Active Directory sign-in through `POST /api/auth/login`.
 - Session token storage with Expo SecureStore.
+- A cover over every screen as soon as the app leaves the front (inactive or in the background): the picture the system keeps for the app switcher shows no data.
 - Session restoration at launch, validated through `GET /api/auth/me`.
 - Warning on the home screen in the last 30 minutes of the session, from the expiry its token carries (the `exp` claim of the JWT), with "Sign in again"; the end of the session on the account screen.
 - Sign-out through `POST /api/auth/logout`.
@@ -80,7 +81,7 @@ The following features are already implemented:
 
 - Biometric unlock of the stored session using Face ID, Touch ID, or Android fingerprint.
 - Reconfiguration and switching between S-Aloha servers.
-- Hide sensitive information while the app is in the background or in screenshots.
+- Block screenshots of sensitive screens (a native module; hiding the content in the background: done).
 - (Password recovery and change, token refresh, session management across devices: [out of scope](#out-of-scope).)
 
 ## 3. Notifications

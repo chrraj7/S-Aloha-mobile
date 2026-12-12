@@ -122,6 +122,8 @@ Times: every time the app shows goes through `src/time.ts`, in the organisation'
 
 ## Session and Security
 
+The system keeps a picture of the screen for the app switcher as an app leaves the front (on iOS as soon as it becomes inactive). `app/_layout.tsx` listens to `AppState` and covers every screen with the brand mark whenever the app is not active (`coversScreen` in `src/privacy.ts`), so no incident, request or comment shows there; the cover is hidden from screen readers and lets no touch through.
+
 The session token of S-Aloha is a JWT that carries its expiry (`exp`, 8 hours after sign-in by default). `src/sessionExpiry.ts` reads it from the stored token, without asking the API: in the last 30 minutes, the home screen says when the session ends and offers "Sign in again" (sign-out, then a new session of full length); the account screen shows the end of the session. A token that is not a JWT shows nothing, and an expired session still returns to sign-in from every screen.
 
 `src/session.ts` wraps Expo SecureStore with read, write, and delete operations for a token. The application does not store the JWT in AsyncStorage. The parent server remains responsible for validating session status and permissions.
