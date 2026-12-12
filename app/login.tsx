@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { api, type Organisation } from '../src/api';
 import { BrandMark } from '../src/brandMark';
+import { ConnectionTest } from '../src/connectionTest';
 import { colors, radius, typography } from '../src/theme';
 import { saveToken } from '../src/session';
 import { loadOrganisation, logoOf, SOURCE_URL, supportActionsOf } from '../src/organisation';
@@ -13,6 +14,8 @@ export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  /** The connection test, opened from below the form. */
+  const [testing, setTesting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [org, setOrg] = useState<Organisation | null>(null);
 
@@ -82,6 +85,9 @@ export default function LoginScreen() {
             {support.map((a) => <Text accessibilityRole="link" key={a.url} onPress={() => void Linking.openURL(a.url)} style={styles.supportLink}>{a.label}</Text>)}
           </View>
         ) : null}
+        <View style={styles.diagnostics}>
+          {testing ? <ConnectionTest /> : <Text accessibilityRole="button" onPress={() => setTesting(true)} style={styles.supportLink}>Cannot sign in? Test the connection</Text>}
+        </View>
         <Text style={styles.footer}>Your credentials are verified by your organization’s directory.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -90,6 +96,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  diagnostics: { marginTop: 18 },
   safe: { flex: 1, backgroundColor: colors.app },
   flex: { flex: 1 },
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28 },

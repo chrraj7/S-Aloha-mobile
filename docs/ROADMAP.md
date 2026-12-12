@@ -34,6 +34,7 @@ The following features are already implemented:
 - Configuration items (`/api/configuration-items`) and services (`/api/services`), read and linked: register with search, "mine", status and order; the record with its type, environment, criticality, owners, technical details, RTO and RPO, GDPR and NIS 2 marks, purchase, warranty and support dates (calendar dates, shown as entered), service hours; opened also from a link.
 - Search screen: a reference opens its record (`GET /api/links/resolve`); words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents).
 - Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
+- Connection test, on the sign-in screen ("Cannot sign in? Test the connection") and the account screen: the server address, whether an S-Aloha API answers (`GET /api/organisation`, without a session) and in how many milliseconds, whether the stored session is valid (`GET /api/auth/me`); no token or password shown.
 - Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve, problems to qualify and changes to authorise (manager and admin roles), my requests to fulfil, my scheduled changes.
 - Indicators (`GET /api/reports/dashboard/overview`, the last 30 days): health score and what lowers it, open major incidents, rate resolved within SLA, changes this week, projects at risk, daily volume of incidents, requests and changes (bars, no chart package), open incidents and problems by priority. Each is the total of a register filtered by the API and opens that same filtered register.
@@ -146,7 +147,7 @@ The following features are already implemented:
 - Authorization rule tests.
 - Error and crash monitoring.
 - Local logging with configurable detail levels.
-- Diagnostic UI without sensitive data.
+- More diagnostics without sensitive data (the connection test: done).
 - Add the component and end-to-end suites to the CI pipeline (unit tests: done).
 - Expo EAS development and staging builds.
 
@@ -154,7 +155,6 @@ The following features are already implemented:
 
 - Support for multiple S-Aloha instances.
 - Secure storage of multiple server configurations.
-- Connection tests and API diagnostics.
 - Explicit support for local self-signed servers.
 - Language settings.
 - Compatibility: test the app against each S-Aloha release, then name it in the README (v1.1.1
