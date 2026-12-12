@@ -55,6 +55,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Change the S-Aloha server on the sign-in screen (typed, or one used before); the new address is tried first, and kept on the device in the secure store.
 - Test the connection from the sign-in and account screens: whether the server answers as an S-Aloha API and how fast, and whether the session is valid; nothing sensitive is shown.
 - See the account, its role, its role on each perimeter (`GET /api/perimeters`), the server and the version of the app; sign out from there.
+- Fit tablets and landscape: every screen keeps a readable width, centred; more counters on a row; the app follows the orientation of the device.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
 - Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
 - Send the `Authorization: Bearer` and `X-S-Aloha: 1` headers with API calls.

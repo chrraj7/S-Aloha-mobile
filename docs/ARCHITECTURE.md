@@ -32,6 +32,9 @@ app/index.tsx ──────────────────────
 
 ## Navigation and Screens
 
+On a wide screen (a tablet, a phone in landscape), the content of every screen keeps a readable width, centred (`readable` in `src/layout.ts`: 760 points, 480 for the sign-in form), and the home screen puts three to five counters on a row (`tilesPerRow`). The app follows the orientation of the device (`orientation: default` in `app.json`); `supportsTablet` was already set for iOS.
+
+
 - `app/_layout.tsx` configures the global Stack navigator, the dark screen background, and the light status bar.
 - `app/index.tsx` starts loading the organisation, reads the stored token and redirects to `/home` or `/login`.
 - `app/login.tsx` collects credentials, calls `api.login`, stores the token, then replaces the route with `/home`. When the organisation has set its identity, the screen is co-branded: its logo and name, "with S-Aloha", its sign-in message and its support contact (mail, phone and link actions).

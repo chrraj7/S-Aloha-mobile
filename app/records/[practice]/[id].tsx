@@ -21,6 +21,7 @@ import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
 import { formatCalendarDate, formatInstant, knownZone } from '../../../src/time';
 import { Badge } from '../../../src/ui';
+import { readable } from '../../../src/layout';
 
 /** One service request, problem or change, with its comments. A request can be handled; problems and changes are read-only. */
 export default function RecordScreen() {
@@ -195,7 +196,7 @@ export default function RecordScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 40, ...readable() },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   loader: { marginTop: 28 },

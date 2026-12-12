@@ -9,6 +9,7 @@ import { ServerChooser } from '../src/serverChooser';
 import { colors, radius, typography } from '../src/theme';
 import { saveToken } from '../src/session';
 import { loadOrganisation, logoOf, SOURCE_URL, supportActionsOf } from '../src/organisation';
+import { FORM_MAX_WIDTH, readable } from '../src/layout';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
   diagnostics: { gap: 14, marginTop: 18 },
   safe: { flex: 1, backgroundColor: colors.app },
   flex: { flex: 1 },
-  page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28 },
+  page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28, ...readable(FORM_MAX_WIDTH) },
   header: { alignItems: 'center', flexDirection: 'row', gap: 12, marginBottom: 34 },
   logo: { height: 46 },
   headerText: { flexShrink: 1 },

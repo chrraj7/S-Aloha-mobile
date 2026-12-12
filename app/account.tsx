@@ -13,6 +13,7 @@ import { formatInstant } from '../src/time';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { knownZone } from '../src/time';
+import { readable } from '../src/layout';
 
 /** Who is signed in, on which server, with which version of the app; and the way out. */
 export default function AccountScreen() {
@@ -117,7 +118,7 @@ function Field({ label, value }: { label: string; value?: string | null }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 40, ...readable() },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   title: { color: colors.text, fontFamily: typography.display, fontSize: 21, fontWeight: '500', lineHeight: 28 },
