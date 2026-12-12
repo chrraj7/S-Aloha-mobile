@@ -134,3 +134,47 @@ export const DEFAULT_REQUEST_TRANSITIONS: Record<string, string[]> = {
   [STATUS.fulfilled]: [STATUS.inProgress, STATUS.closed],
   [STATUS.rejected]: [], [STATUS.cancelled]: [], [STATUS.closed]: [],
 };
+
+/** A task of a service request (`GET /api/requests/{id}/tasks`). */
+export type RequestTask = {
+  id: number;
+  title: string;
+  status: string;
+  ownerType?: string | null;
+  ownerId?: string | null;
+  ownerDisplayName?: string | null;
+  /** `true` for a task that came with the catalogue model of the request. */
+  fromCatalog?: boolean;
+  completedAt?: string | null;
+};
+
+const TASK = { toDo: 'À faire', inProgress: 'En cours', done: 'Terminée', cancelled: 'Annulée' } as const;
+
+/** `true` while the task is neither done nor cancelled: the API refuses to fulfil a request with such a task. */
+export const isTaskOpen = (task: RequestTask) => task.status !== TASK.done && task.status !== TASK.cancelled;
+
+/** Body of `PUT /api/requests/{id}/tasks/{taskId}`: the task as it is, with its new status. */
+export function taskUpdateOf(task: RequestTask, status: string) {
+  return { title: task.title, ownerType: task.ownerType ?? null, ownerId: task.ownerId ?? null, ownerDisplayName: task.ownerDisplayName ?? null, status };
+}
+
+/** Body of `POST /api/requests/{id}/tasks`: a task to do, without an owner. */
+export const newTaskOf = (title: string) => ({ title: title.trim(), ownerType: null, ownerId: null, ownerDisplayName: null, status: TASK.toDo });
+
+/** The moves offered on a task; none once the request itself is finished, as the API then refuses any change. */
+export function taskMovesFor(task: RequestTask, requestStatus: string): { label: string; status: string; primary?: boolean }[] {
+  if ([STATUS.rejected, STATUS.cancelled, STATUS.fulfilled, STATUS.closed].includes(requestStatus as never)) return [];
+  if (task.status === TASK.toDo) return [{ label: 'Start', status: TASK.inProgress }, { label: 'Done', status: TASK.done, primary: true }, { label: 'Cancel', status: TASK.cancelled }];
+  if (task.status === TASK.inProgress) return [{ label: 'Done', status: TASK.done, primary: true }, { label: 'Cancel', status: TASK.cancelled }];
+  if (task.status === TASK.done || task.status === TASK.cancelled) return [{ label: 'Reopen', status: TASK.toDo }];
+  return [];
+}
+
+/** `true` when a task can be added: the API takes them on an approved or running request. */
+export const canAddTask = (requestStatus: string) => requestStatus === STATUS.approved || requestStatus === STATUS.inProgress;
+
+/** `true` when this user may rate the request: closed, theirs (requester or beneficiary), and not rated yet. */
+export function canRate(record: PracticeRecord, me: SessionUser | null): boolean {
+  if (!me || text(record, 'status') !== STATUS.closed || record.satisfactionAt) return false;
+  return same(text(record, 'createdBy'), me.username) || same(text(record, 'requestedFor'), me.username);
+}

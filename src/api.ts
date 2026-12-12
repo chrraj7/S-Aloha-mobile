@@ -1,7 +1,7 @@
 import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
 import type { Practice, PracticeRecord } from './practices';
-import { requestUpdateOf, type RequestChanges } from './requestUpdate';
+import { newTaskOf, requestUpdateOf, taskUpdateOf, type RequestChanges, type RequestTask } from './requestUpdate';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
 export { ApiError, type Page };
@@ -154,6 +154,20 @@ export const api = {
     const current = await authorized<PracticeRecord>(`/requests/${id}`);
     return authorized<PracticeRecord>(`/requests/${id}`, { method: 'PUT', body: JSON.stringify(requestUpdateOf(current, changes(current))) });
   },
+
+  /** Tasks of a service request, in their order. */
+  requestTasks: (id: number) => authorized<RequestTask[]>(`/requests/${id}/tasks`),
+
+  /** Moves a task to a status; its title and owner are sent as they are. */
+  moveRequestTask: (id: number, task: RequestTask, status: string) =>
+    authorized<RequestTask>(`/requests/${id}/tasks/${task.id}`, { method: 'PUT', body: JSON.stringify(taskUpdateOf(task, status)) }),
+
+  /** Adds a task to do to an approved or running request. */
+  addRequestTask: (id: number, title: string) => authorized<RequestTask>(`/requests/${id}/tasks`, { method: 'POST', body: JSON.stringify(newTaskOf(title)) }),
+
+  /** Rates a closed request, from 1 to 5, with an optional comment; for its requester or beneficiary. */
+  rateRequest: (id: number, score: number, comment: string) =>
+    authorized<PracticeRecord>(`/requests/${id}/satisfaction`, { method: 'POST', body: JSON.stringify({ score, comment: comment.trim() || null }) }),
 
   /** Comments of a record, oldest first: the public ones, and the work notes when the user may read them. */
   comments: async (incidentId: number, type = 'incident') => {
