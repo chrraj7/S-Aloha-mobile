@@ -39,6 +39,7 @@ The following features are already implemented:
 - Connection test, on the sign-in screen ("Cannot sign in? Test the connection") and the account screen: the server address, whether an S-Aloha API answers (`GET /api/organisation`, without a session) and in how many milliseconds, whether the stored session is valid (`GET /api/auth/me`); no token or password shown.
 - Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve, problems to qualify and changes to authorise (manager and admin roles), my requests to fulfil, my scheduled changes.
+- "My work" (`GET /api/console?limit=5`): the lists of the web console, what is assigned or due to the user (assignments, incidents at SLA risk, corrective actions, follow-ups, configuration items to verify, restoration tests, durability checks, articles, projects, problems reported) and, for managers, the steering lists (major incidents, decisions to take, problems to qualify, overdue actions and requests, agreements expiring...); five rows and the total of each, every record the app shows opening.
 - Indicators (`GET /api/reports/dashboard/overview`, the last 30 days): health score and what lowers it, open major incidents, rate resolved within SLA, changes this week, projects at risk, daily volume of incidents, requests and changes (bars, no chart package), open incidents and problems by priority. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list; for the user, or for a person found in the directory, who is told when it is approved, rejected or fulfilled. The API takes the requested item, the due time, the owner group and the tasks from the model.
 - The affected user of an incident, when reporting or editing it: a person found in the directory.
@@ -76,7 +77,7 @@ The following features are already implemented:
 - Other actions from the register, without opening the incident (taking it from the register; ownership, status, reopening and closing from the incident screen: done).
 
 ### Dashboard
-- The other lists of the web console (`GET /api/console`: corrective actions overdue, follow-ups, configuration items to verify...) and the other tabs of the reporting (indicators, counters of incidents, requests, problems and changes: done).
+- The other tabs of the reporting (indicators, the lists of the console, counters of incidents, requests, problems and changes: done).
 
 ### Other ITIL Objects
 - (Service requests: submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and their owners, requalifying, satisfaction: done.)

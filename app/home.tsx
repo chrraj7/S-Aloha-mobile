@@ -203,6 +203,9 @@ export default function HomeScreen() {
             <Text style={styles.practiceText}>{p.title} ›</Text>
           </Pressable>
         ))}
+        <Pressable accessibilityRole="link" onPress={() => router.push('/work')} style={styles.practice}>
+          <Text style={styles.practiceText}>My work ›</Text>
+        </Pressable>
         <Pressable accessibilityRole="link" onPress={() => router.push('/recent')} style={styles.practice}>
           <Text style={styles.practiceText}>Pinned and recent ›</Text>
         </Pressable>

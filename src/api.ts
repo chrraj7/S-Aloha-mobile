@@ -4,6 +4,7 @@ import type { HistoryEntry } from './history';
 import { familyOf, type LinkedRecord } from './links';
 import { inboxOf } from './notifications';
 import { overviewOf } from './indicators';
+import { workOf } from './work';
 import { hitsOf, type Resolved } from './search';
 import type { Practice, PracticeRecord } from './practices';
 import type { SortKey } from './register';
@@ -239,6 +240,9 @@ export const api = {
 
   /** Records like this one that S-Aloha indexes for reuse (resolved incidents, known errors and resolved problems, published articles), best match first. */
   similar: async (type: string, id: number, limit = 5) => hitsOf(await authorized<unknown>(`/search/similar${query({ type, id, limit })}`)),
+
+  /** The lists of the web console, their first five rows and their totals (`GET /api/console?limit=5`). */
+  work: async () => workOf(await authorized<unknown>(`/console${query({ limit: 5 })}`)),
 
   /** The indicators of S-Aloha for the last 30 days, in the user's perimeters. */
   overview: async () => overviewOf(await authorized<unknown>('/reports/dashboard/overview')),
