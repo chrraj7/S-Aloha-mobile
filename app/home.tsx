@@ -11,7 +11,7 @@ import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
 import { PRACTICES } from '../src/practices';
 import { inOrder, isAll, NO_VIEWS, ownerOf, SORTS, toggled, viewsOf, VIEWS, type SortKey, type Views } from '../src/register';
 import { DirectorySearch } from '../src/directorySearch';
-import type { Assignee } from '../src/incidentUpdate';
+import { changesFor, quickActionFor, type Assignee } from '../src/incidentUpdate';
 import { getToken, clearToken } from '../src/session';
 import { expiryOf, minutesLeft, shouldWarn } from '../src/sessionExpiry';
 import { formatInstant } from '../src/time';
@@ -283,18 +283,47 @@ export default function HomeScreen() {
         ListFooterComponent={footer}
         ListHeaderComponent={header}
         refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => { void load('refresh'); countAll(); }} refreshing={refreshing} tintColor={colors.accentBlue} />}
-        renderItem={({ item }) => <IncidentCard incident={item} onPress={() => router.push({ pathname: '/incident/[id]', params: { id: String(item.id) } })} />}
+        renderItem={({ item }) => (
+          <IncidentCard
+            failure={failure} incident={item} me={me}
+            onPress={() => router.push({ pathname: '/incident/[id]', params: { id: String(item.id) } })}
+            // The incident as the API saved it takes its place in the list; the counters are read again.
+            onTaken={(saved) => { setIncidents((current) => current.map((i) => (i.id === saved.id ? saved : i))); countAll(); }}
+          />
+        )}
       />
     </SafeAreaView>
   );
 }
 
-function IncidentCard({ incident, onPress }: { incident: Incident; onPress: () => void }) {
+function IncidentCard({ incident, me, onPress, onTaken, failure }: {
+  incident: Incident;
+  me: SessionUser | null;
+  onPress: () => void;
+  onTaken: (saved: Incident) => void;
+  failure: (e: unknown) => Promise<string | null>;
+}) {
   const reference = incident.reference || `#${incident.id}`;
+  const quick = quickActionFor(incident, me);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function take() {
+    if (busy || !me || !quick) return;
+    setBusy(true); setError('');
+    try {
+      onTaken(await api.updateIncident(incident.id, (current) => changesFor(quick.key, current, me)));
+    } catch (e) {
+      const message = await failure(e);
+      if (message !== null) setError(message);
+    } finally { setBusy(false); }
+  }
+
   // The SLA state is worth a badge only when it asks for attention.
   const sla = isOpen(incident.status) && (incident.slaState === SLA.atRisk || incident.slaState === SLA.breached) ? incident.slaState : null;
   return (
-    <Pressable accessibilityHint="Opens the incident" accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+    <View style={styles.card}>
+    <Pressable accessibilityHint="Opens the incident" accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.cardBody, pressed && styles.pressed]}>
       <View style={styles.cardTop}>
         <Text style={styles.reference}>{reference}</Text>
         <View style={styles.badges}>
@@ -308,6 +337,15 @@ function IncidentCard({ incident, onPress }: { incident: Incident; onPress: () =
         {labelOf(incident.status, 'Unknown status')} · {incident.ownerDisplayName || incident.ownerId || 'Unassigned'}{incident.affectedService ? ` · ${incident.affectedService}` : ''}
       </Text>
     </Pressable>
+    {quick ? (
+      <View style={styles.quickRow}>
+        <Pressable accessibilityLabel={`${quick.label}: ${reference}`} accessibilityRole="button" disabled={busy} hitSlop={4} onPress={() => void take()} style={({ pressed }) => [styles.quick, (busy || pressed) && styles.quickDim]}>
+          {busy ? <ActivityIndicator color={colors.accentBlue} /> : <Text style={styles.quickText}>{quick.label}</Text>}
+        </Pressable>
+        {error ? <Text accessibilityRole="alert" numberOfLines={3} style={styles.quickError}>{error}</Text> : null}
+      </View>
+    ) : null}
+    </View>
   );
 }
 
@@ -359,7 +397,13 @@ const styles = StyleSheet.create({
   actionText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   count: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, marginTop: 16 },
   more: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', marginTop: 14, minHeight: 44 },
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.card, borderWidth: 1, marginTop: 10, padding: 15 },
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.card, borderWidth: 1, marginTop: 10, overflow: 'hidden' },
+  cardBody: { padding: 15 },
+  quickRow: { alignItems: 'center', borderTopColor: colors.borderSubtle, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 10, paddingHorizontal: 15, paddingVertical: 8 },
+  quick: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 40, minWidth: 96, paddingHorizontal: 12 },
+  quickDim: { opacity: 0.6 },
+  quickText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
+  quickError: { color: colors.accentRed, flexShrink: 1, fontFamily: typography.body, fontSize: 12, lineHeight: 17 },
   pressed: { backgroundColor: colors.surfaceRaised },
   cardTop: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
   badges: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' },
