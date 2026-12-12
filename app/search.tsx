@@ -5,6 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError } from '../src/api';
 import { labelOf } from '../src/labels';
 import { destinationOf, typeLabel } from '../src/links';
+import { DirectorySearch } from '../src/directorySearch';
+import { ownerParams } from '../src/ownerLink';
 import { looksLikeReference, snippetOf, type SearchHit } from '../src/search';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
@@ -66,6 +68,10 @@ export default function SearchScreen() {
         </Pressable>
       </View>
       <Text style={styles.hint}>A reference opens its record. Words search the published articles, the known errors and resolved problems, and the resolved incidents.</Text>
+      <View style={styles.people}>
+        <DirectorySearch failure={failure} label="People and teams" onChoose={(who) => router.dismissTo({ pathname: '/home', params: ownerParams(who) })} selected={null} />
+        <Text style={styles.hint}>Choosing someone opens the incidents assigned to them.</Text>
+      </View>
       {message ? <Text accessibilityRole="alert" style={styles.message}>{message}</Text> : null}
       {hits && !message ? <Text style={styles.count}>{hits.length ? `${hits.length} result${hits.length > 1 ? 's' : ''} for “${searched}”` : `Nothing found for “${searched}”.`}</Text> : null}
     </View>
@@ -114,6 +120,7 @@ const styles = StyleSheet.create({
   button: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
   buttonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   dim: { opacity: 0.6 },
+  people: { gap: 6, marginTop: 18 },
   hint: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, lineHeight: 17, marginTop: 8 },
   message: { color: colors.secondary, fontFamily: typography.body, fontSize: 14, lineHeight: 21, marginTop: 16 },
   count: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, marginTop: 16 },

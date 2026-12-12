@@ -11,6 +11,7 @@ import { LinksSection } from '../../src/linksSection';
 import { PinButton } from '../../src/pinButton';
 import { refOf } from '../../src/recent';
 import { noteViewed } from '../../src/recentStore';
+import { ownerParams } from '../../src/ownerLink';
 import { useForeground } from '../../src/useForeground';
 import { isOpen, labelOf, priorityTone, slaTone, STATUS } from '../../src/labels';
 import { loadOrganisation } from '../../src/organisation';
@@ -120,6 +121,15 @@ export default function IncidentScreen() {
 
             <Section title="Assignment">
               <Field label="Assigned to" value={incident.ownerDisplayName || incident.ownerId || 'Unassigned'} hint={incident.ownerType === 'Group' ? 'Group' : undefined} />
+              {incident.ownerId ? (
+                <Pressable
+                  accessibilityLabel={`Incidents assigned to ${incident.ownerDisplayName || incident.ownerId}`} accessibilityRole="link" hitSlop={8}
+                  onPress={() => router.dismissTo({ pathname: '/home', params: ownerParams({ id: incident.ownerId!, displayName: incident.ownerDisplayName, type: incident.ownerType }) })}
+                  style={styles.ownerLink}
+                >
+                  <Text style={styles.backText}>Their incidents ›</Text>
+                </Pressable>
+              ) : null}
               <Field label="Affected user" value={incident.callerDisplayName || incident.callerId} />
               <Field label="Reported by" value={incident.createdByDisplayName || incident.createdBy} />
               <Field label="Channel" value={incident.channel ? labelOf(incident.channel) : null} />
@@ -201,6 +211,7 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 40, ...readable() },
   bar: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   barRight: { alignItems: 'center', flexDirection: 'row', gap: 18 },
+  ownerLink: { alignSelf: 'flex-end', justifyContent: 'center', minHeight: 32 },
   back: { justifyContent: 'center', minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   loader: { marginTop: 28 },
