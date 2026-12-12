@@ -200,9 +200,12 @@ export type NewRequest = {
   requestedItem: string;
   /** `null`: the API takes the user's perimeter when they have only one. */
   perimeterId: number | null;
+  /** The person the request is for, found in the directory; `null`: the user who submits it. */
+  requestedFor: string | null;
+  requestedForDisplayName: string | null;
 };
 
-export const EMPTY_REQUEST: NewRequest = { catalogItemId: null, title: '', description: '', requestedItem: '', perimeterId: null };
+export const EMPTY_REQUEST: NewRequest = { catalogItemId: null, title: '', description: '', requestedItem: '', perimeterId: null, requestedFor: null, requestedForDisplayName: null };
 
 /** What is missing before a new request can be sent, or `null`. `perimeters`: how many the user may choose from. */
 export function missingForNewRequest(form: NewRequest, perimeters: number): string | null {
@@ -216,7 +219,8 @@ export function missingForNewRequest(form: NewRequest, perimeters: number): stri
 /**
  * Body of `POST /api/requests`. With a model, an empty title takes the model's name, and the API
  * takes the requested item, the service, the due time and the tasks from the model. The request is
- * for the user who submits it; status, approval and owner are set by the API.
+ * for the person chosen, or for the user who submits it (the API then names them); status, approval
+ * and owner are set by the API.
  */
 export function newRequestOf(form: NewRequest, item: CatalogItem | null): RequestUpdate & { catalogItemId: number | null } {
   return {
@@ -225,6 +229,8 @@ export function newRequestOf(form: NewRequest, item: CatalogItem | null): Reques
     description: form.description.trim(),
     requestedItem: form.requestedItem.trim() || null,
     perimeterId: form.perimeterId,
+    requestedFor: form.requestedFor?.trim() || null,
+    requestedForDisplayName: form.requestedFor?.trim() ? form.requestedForDisplayName?.trim() || form.requestedFor.trim() : null,
     catalogItemId: form.catalogItemId,
   };
 }
