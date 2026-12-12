@@ -36,6 +36,7 @@ The following features are already implemented:
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list; for the user, or for a person found in the directory, who is told when it is approved, rejected or fulfilled. The API takes the requested item, the due time, the owner group and the tasks from the model.
 - The affected user of an incident, when reporting or editing it: a person found in the directory.
 - Tasks of a service request (`/api/requests/{id}/tasks`): open and total count, start, done, cancel, reopen while the request is not finished, add a task to an approved or running request, give an open task to a person or a group of the directory.
+- Acting on a problem, for manager and admin roles (`PUT /api/problems/{id}`, offered from the status graph `GET /api/problems/transitions`): take it, start the analysis, record the known error with its workaround, resolve with the validated root cause, close with a code allowed from its status, reopen with a reason; the API checks the conditions (a reactive problem linked to an incident, corrective actions finished...) and its refusal is shown.
 - Requalifying a submitted or approved request as an incident or a change, by its requester or a manager, with the reason (`POST /api/requests/{id}/requalify`, S-Aloha rule REQ-12): the API creates the record, links it and cancels the request; the new record opens.
 - Satisfaction survey of a closed request (`POST /api/requests/{id}/satisfaction`), for its requester or beneficiary: score from 1 to 5 and a comment.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
@@ -71,7 +72,7 @@ The following features are already implemented:
 
 ### Other ITIL Objects
 - (Service requests: submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and their owners, requalifying, satisfaction: done.)
-- Act on problems and changes; show a problem's analyses and corrective actions (reading problems and changes: done).
+- Act on changes; show a problem's analyses and corrective actions (reading problems and changes, moving a problem through its statuses: done).
 - Respect S-Aloha server workflows and business rules.
 
 ## 2. Authentication and Account
