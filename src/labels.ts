@@ -44,6 +44,11 @@ const LABELS: Record<string, string> = {
   // Configuration items, services and knowledge articles, as linked records show them.
   'En service': 'In service', 'Hors service': 'Out of service', 'Retiré': 'Retired', 'En conception': 'In design',
   Brouillon: 'Draft', 'Publié': 'Published', 'Archivé': 'Archived',
+  // Configuration items: types, environments, criticalities, lifecycles.
+  Serveur: 'Server', 'Base de données': 'Database', 'Réseau': 'Network', Stockage: 'Storage', 'Poste de travail': 'Workstation',
+  Logiciel: 'Software', Autre: 'Other', 'Données': 'Data', Recette: 'Testing', 'Développement': 'Development',
+  Vitale: 'Vital', Majeure: 'Major', Mineure: 'Minor',
+  'Étude': 'Study', Homologation: 'Acceptance', 'En production': 'In production', 'Dépréciée': 'Deprecated', 'Retirée': 'Retired',
   // Comment visibility.
   Public: 'Public', Note: 'Work note',
 };

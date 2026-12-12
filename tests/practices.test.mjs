@@ -56,3 +56,13 @@ test('each practice describes its record without repeating a field in a section'
     }
   }
 });
+
+test('configuration items and services: read-only practices of their registers', () => {
+  assert.equal(practiceOf('cis')?.path, '/configuration-items');
+  assert.equal(practiceOf('services')?.path, '/services');
+  assert.deepEqual(PRACTICES.cis.statuses, ['Planifié', 'En service', 'Hors service', 'Retiré']);
+  assert.deepEqual(PRACTICES.services.statuses, ['En conception', 'En service', 'Retiré']);
+  // Dates without a time are shown as entered.
+  const dates = PRACTICES.cis.sections.flatMap((s) => s.fields).filter((f) => f.kind === 'date').map((f) => f.keys[0]);
+  assert.deepEqual(dates, ['purchaseDate', 'warrantyExpiry', 'endOfSupport']);
+});
