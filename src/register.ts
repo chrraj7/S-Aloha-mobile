@@ -28,6 +28,16 @@ export const isAll = (views: Views): boolean => !views.mine && !views.major && !
 /** Views of a single view name, as a counter of the home screen opens the register. */
 export const viewsOf = (view: 'all' | ViewKey): Views => (view === 'all' ? NO_VIEWS : { ...NO_VIEWS, [view]: true });
 
+/**
+ * The `owner` filter of the incident register: the user's own ("Mine", their groups included), or a
+ * person or a group of the directory (a team). The API takes one owner, so "Mine" and an assignee
+ * exclude each other; "Mine" wins.
+ */
+export function ownerOf(views: Views, assignee: { id: string } | null): string | undefined {
+  if (views.mine) return 'me';
+  return assignee?.id.trim() || undefined;
+}
+
 /** `''`: newest first, the API's default order. */
 export type SortKey = '' | 'priority' | 'status' | 'dueDate';
 

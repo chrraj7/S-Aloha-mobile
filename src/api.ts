@@ -60,6 +60,8 @@ export type IncidentFilter = {
   status?: string;
   /** Assigned to the user or to one of their groups. */
   mine?: boolean;
+  /** Assigned to this person or group (account or group name); `mine` wins over it. */
+  owner?: string;
   major?: boolean;
   /** SLA at risk or breached. */
   slaAtRisk?: boolean;
@@ -130,7 +132,7 @@ export const api = {
     const path = `/incidents${query({
       q: filter.q?.trim(),
       status: filter.status,
-      owner: filter.mine ? 'me' : undefined,
+      owner: filter.mine ? 'me' : filter.owner?.trim() || undefined,
       major: filter.major ? 1 : undefined,
       sla: filter.slaAtRisk ? 'risque' : undefined,
       sort: filter.sort,
