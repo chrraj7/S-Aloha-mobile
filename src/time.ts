@@ -112,3 +112,11 @@ export function instantFromLocal(text: string, zone: string | null | undefined):
   instant = wall - offsetMinutes(new Date(instant), zone.trim()) * 60000;
   return new Date(instant);
 }
+
+/** "12 Dec": the day of an instant in the organisation's zone (the device's without a known zone). */
+export function formatDay(value: string | Date | null | undefined, zone: string | null | undefined): string {
+  const date = instantOf(value);
+  if (!date) return '—';
+  const options = { day: 'numeric', month: 'short', ...(knownZone(zone) ? { timeZone: zone.trim() } : {}) } as const;
+  return new Intl.DateTimeFormat(LOCALE, options).format(date);
+}

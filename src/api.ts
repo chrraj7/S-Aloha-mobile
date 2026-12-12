@@ -3,6 +3,7 @@ import { ApiError, pageOf, query, send, type Page } from './http';
 import type { HistoryEntry } from './history';
 import { familyOf, type LinkedRecord } from './links';
 import { inboxOf } from './notifications';
+import { overviewOf } from './indicators';
 import { hitsOf, type Resolved } from './search';
 import type { Practice, PracticeRecord } from './practices';
 import type { SortKey } from './register';
@@ -229,6 +230,9 @@ export const api = {
 
   /** Records like this one that S-Aloha indexes for reuse (resolved incidents, known errors and resolved problems, published articles), best match first. */
   similar: async (type: string, id: number, limit = 5) => hitsOf(await authorized<unknown>(`/search/similar${query({ type, id, limit })}`)),
+
+  /** The indicators of S-Aloha for the last 30 days, in the user's perimeters. */
+  overview: async () => overviewOf(await authorized<unknown>('/reports/dashboard/overview')),
 
   /** The user's notifications, newest first, and how many are unread. */
   notifications: async () => inboxOf(await authorized<unknown>('/notifications')),
