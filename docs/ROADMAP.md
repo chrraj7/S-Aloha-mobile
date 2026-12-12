@@ -17,11 +17,12 @@ The following features are already implemented:
 - Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several). Reference, status, priority and due times come from the API.
 - Editing an open incident: title, description, impact, urgency, service, category, channel, security mark. Only the fields the user changed are written over the incident as it is at that moment; a service label that is not in the catalogue is kept.
 - Assigning an incident to a person or a group found through `GET /api/directory/search`; a move to another group asks for its reason.
-- Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
+- Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close; declare it major or take the mark back (manager and admin roles), after a confirmation. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine" and status filter, one page at a time; record with its fields, times and comments.
 - Handling a service request through `PUT /api/requests/{id}`: approve, reject with its reason, take it and start, mark as fulfilled, contest with a reason, confirm closure, cancel after a confirmation. Offered from the status graph of the API (`GET /api/requests/transitions`), the role and who the request belongs to; the API decides.
 - History of an incident, a request, a problem or a change (`GET /api/audit`), read on request: field, old and new value, reason, time, author, and what made the change when it was not a person.
 - Links of an incident, a request, a problem or a change (`GET /api/links`), in both directions, grouped by type; for an incident, its parent and its children first (`GET /api/incidents/{id}/family`). An incident, a request, a problem or a change opens from there; a record of a perimeter the user does not see shows as such.
+- Linking a record by its reference (`POST /api/links`) and removing a link after a confirmation (`DELETE /api/links/{id}`); attaching an open incident to a parent, detaching it after a confirmation (`PUT /api/incidents/{id}/parent`). A major incident without a linked problem says it cannot be resolved so.
 - Account screen: name, account, role, organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list. The API takes the requested item, the due time, the owner group and the tasks from the model.
@@ -45,7 +46,7 @@ The following features are already implemented:
 ### Complete Incident Management
 - Edit a resolved or closed incident (a manager's right in S-Aloha).
 - Remove one's own comment (adding public comments and work notes: done).
-- Declare a major incident, link a problem (status changes and closing: done).
+- Declare a major incident when reporting it (declaring it on an open incident, linking a problem, status changes and closing: done).
 - Add, view, and remove authorized attachments.
 
 ### Search and Filtering
@@ -56,9 +57,8 @@ The following features are already implemented:
 - View recently opened incidents.
 
 ### Incident Details
-- Attach an incident to a parent, detach it (displaying the parent and child incidents: done).
-- Link and unlink a record by its reference (displaying the linked requests, problems, changes and other records: done).
-- Open configuration items, services and articles from a link (listed, not opened yet).
+- Open configuration items, services and articles from a link (listed, not opened yet; parent and children, links, linking and attaching: done).
+- Link from a list of suggestions rather than a typed reference.
 
 ### Quick Actions
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).

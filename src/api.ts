@@ -191,6 +191,17 @@ export const api = {
     return Array.isArray(list) ? list : [];
   },
 
+  /** Links a record to the one with this reference; returns the record linked, as `links` lists it. */
+  link: (fromType: string, fromId: number, toReference: string) =>
+    authorized<LinkedRecord>('/links', { method: 'POST', body: JSON.stringify({ fromType, fromId, toReference }) }),
+
+  /** Removes a link; both records stay. */
+  unlink: (linkId: number) => authorized<void>(`/links/${linkId}`, { method: 'DELETE' }),
+
+  /** Attaches an incident to the parent with this reference, or detaches it (`null`); returns the incident as saved. */
+  setParent: (id: number, parentReference: string | null) =>
+    authorized<Incident>(`/incidents/${id}/parent`, { method: 'PUT', body: JSON.stringify({ parentReference }) }),
+
   /** The parent and the children of an incident (one outage), those the user sees. */
   incidentFamily: async (id: number) => familyOf(await authorized<unknown>(`/incidents/${id}/family`)),
 

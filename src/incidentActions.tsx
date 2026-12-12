@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { api, type Comment, type Incident, type SessionUser } from './api';
 import {
-  actionsFor, changesFor, COMMENT_MAX, missingFor, needsEscalationReason, ON_HOLD_REASONS, RESOLUTION_CODES,
+  actionsFor, changesFor, COMMENT_MAX, majorNotice, missingFor, needsEscalationReason, ON_HOLD_REASONS, RESOLUTION_CODES,
   type ActionValues, type IncidentAction,
 } from './incidentUpdate';
 import { labelOf } from './labels';
@@ -99,6 +99,8 @@ export function IncidentActions({ incident, me, transitions, onChanged, failure 
               <View style={styles.row}>{RESOLUTION_CODES.map((code) => <Chip key={code} label={labelOf(code)} onPress={() => enter({ resolutionCode: code })} selected={values.resolutionCode === code} />)}</View>
             </>
           ) : null}
+          {active.input === 'confirm' && (active.key === 'major' || active.key === 'notMajor')
+            ? majorNotice(active.key, incident).map((line) => <Text key={line} style={styles.notice}>{line}</Text>) : null}
           {active.input === 'reopenReason' ? (
             <>
               <Text style={styles.label}>Why is it reopened?</Text>
@@ -175,6 +177,7 @@ const styles = StyleSheet.create({
   label: { color: colors.secondary, fontFamily: typography.body, fontSize: 13, fontWeight: '600' },
   input: { backgroundColor: colors.app, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, fontFamily: typography.body, fontSize: 15, minHeight: 72, paddingHorizontal: 12, paddingVertical: 10, textAlignVertical: 'top' },
   hint: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, lineHeight: 16 },
+  notice: { color: colors.secondary, fontFamily: typography.body, fontSize: 13, lineHeight: 19 },
   send: { alignSelf: 'flex-start' },
   error: { backgroundColor: colors.accentRedSoft, borderColor: colors.accentRed, borderLeftWidth: 3, borderRadius: radius.control, color: colors.text, fontFamily: typography.body, fontSize: 13, lineHeight: 19, marginTop: 10, padding: 10 },
 });

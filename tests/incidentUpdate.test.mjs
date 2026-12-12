@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { actionsFor, changesFor, createOf, DEFAULT_TRANSITIONS, editChanges, EMPTY_INCIDENT, formOf, isEdited, isMine, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
+import { actionsFor, changesFor, createOf, DEFAULT_TRANSITIONS, editChanges, EMPTY_INCIDENT, formOf, isEdited, isMine, majorNotice, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
 
 const incident = {
   id: 7, reference: 'INC-2026-0007', title: 'VPN down', description: 'Since 8 am', status: 'En cours', priority: 'P2',
@@ -185,4 +185,31 @@ test('affected user: sent when reporting, changed or removed when editing, untou
   // Someone else changed the affected user meanwhile: an edit of the title does not put the old one back.
   const now = { ...incident, callerId: 'c.new', callerDisplayName: 'Chloe New' };
   assert.equal(updateOf(now, editChanges({ ...opened, title: 'VPN down at HQ' }, opened, now)).callerId, 'c.new');
+});
+
+test('a manager declares a major incident or takes the mark back, after a confirmation; a user does not', () => {
+  assert.deepEqual(keys(incident, manager), ['take', 'assign', 'hold', 'resolve', 'major']);
+  assert.deepEqual(keys({ ...incident, isMajor: true }, manager), ['take', 'assign', 'hold', 'resolve', 'notMajor']);
+  assert.equal(keys(incident).includes('major'), false);
+  // Resolved or closed: the mark no longer changes from the app.
+  assert.equal(keys({ ...incident, status: 'Résolu' }, manager).includes('major'), false);
+  const declare = actionsFor(incident, manager, DEFAULT_TRANSITIONS).find((a) => a.key === 'major');
+  assert.deepEqual(declare, { key: 'major', label: 'Declare major', input: 'confirm' });
+  assert.equal(missingFor(declare, {}, incident), null);
+  // Only the mark is sent: the API sets the priority (P1) and keeps the status.
+  assert.deepEqual(changesFor('major', incident, manager), { isMajor: true });
+  assert.deepEqual(changesFor('notMajor', { ...incident, isMajor: true }, manager), { isMajor: false });
+  assert.equal(updateOf(incident, changesFor('major', incident, manager)).isMajor, true);
+  assert.equal(updateOf(incident, changesFor('major', incident, manager)).status, null);
+});
+
+test('what declaring a major incident does is said first, with the group owner the API refuses', () => {
+  const owned = majorNotice('major', { ...incident, ownerType: 'User', ownerId: 'demo.manager' });
+  assert.equal(owned.length, 2);
+  assert.match(owned[0], /P1/);
+  assert.match(owned[1], /problem/);
+  const grouped = majorNotice('major', incident);
+  assert.equal(grouped.length, 3);
+  assert.match(grouped[2], /group/);
+  assert.deepEqual(majorNotice('notMajor', { ...incident, isMajor: true }), ['Its priority goes back to the one its impact and urgency give.']);
 });

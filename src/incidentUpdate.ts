@@ -73,10 +73,10 @@ export function updateOf(incident: Incident, changes: IncidentChanges = {}): Inc
   };
 }
 
-export type ActionKey = 'take' | 'assign' | 'start' | 'hold' | 'resume' | 'resolve' | 'reopen' | 'close';
+export type ActionKey = 'take' | 'assign' | 'start' | 'hold' | 'resume' | 'resolve' | 'reopen' | 'close' | 'major' | 'notMajor';
 
 /** What an action asks before it is sent. */
-export type ActionInput = 'assignee' | 'onHoldReason' | 'resolution' | 'reopenReason';
+export type ActionInput = 'assignee' | 'onHoldReason' | 'resolution' | 'reopenReason' | 'confirm';
 
 export type IncidentAction = { key: ActionKey; label: string; input?: ActionInput; primary?: boolean };
 
@@ -106,6 +106,8 @@ export function actionsFor(incident: Incident, me: SessionUser | null, transitio
   if (status === STATUS.resolved && to(STATUS.inProgress)) actions.push({ key: 'reopen', label: 'Reopen', input: 'reopenReason' });
   // Closing is a manager's decision (S-Aloha rule INC-10); the role is per perimeter, so the API has the last word.
   if (status === STATUS.resolved && to(STATUS.closed) && me && me.role !== 'User') actions.push({ key: 'close', label: 'Close', primary: true });
+  // Declaring a major incident, or taking the mark back, is a manager's decision too (S-Aloha rule INC-13); it is confirmed first.
+  if (open && me && me.role !== 'User') actions.push(incident.isMajor ? { key: 'notMajor', label: 'No longer major', input: 'confirm' } : { key: 'major', label: 'Declare major', input: 'confirm' });
   return actions;
 }
 
@@ -155,7 +157,25 @@ export function changesFor(key: ActionKey, incident: Incident, me: SessionUser, 
       return { status: STATUS.inProgress, reopenReason: values.reopenReason?.trim() ?? null };
     case 'close':
       return { status: STATUS.closed };
+    case 'major':
+      return { isMajor: true };
+    case 'notMajor':
+      return { isMajor: false };
   }
+}
+
+/**
+ * What a change of the major mark does, said before it is confirmed (S-Aloha rules INC-13 and
+ * INC-15). The API applies these rules; the app only warns.
+ */
+export function majorNotice(key: 'major' | 'notMajor', incident: Incident): string[] {
+  if (key === 'notMajor') return ['Its priority goes back to the one its impact and urgency give.'];
+  const notice = [
+    'A major incident is P1. Its owner is a person, a manager of its perimeter, who designates it.',
+    'It is resolved only once linked to a problem, where its review takes place.',
+  ];
+  if (incident.ownerType === 'Group') notice.push('It is assigned to a group: assign it to a manager first, or the API refuses.');
+  return notice;
 }
 
 /** The status graph of S-Aloha incidents, used until the API has given its own. */

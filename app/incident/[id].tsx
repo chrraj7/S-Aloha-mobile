@@ -144,7 +144,7 @@ export default function IncidentScreen() {
             ) : null}
 
             {/* A status change can move the children (resolving a parent resolves them): their state is read again. */}
-            <LinksSection failure={failure} id={incident.id} refreshKey={`${loads}:${incident.status}`} type="incident" />
+            <LinksSection failure={failure} id={incident.id} isMajor={incident.isMajor === true} open={open} refreshKey={`${loads}:${incident.status}`} type="incident" />
 
             <Section title={`Comments${comments.length ? ` (${comments.length})` : ''}`}>
               {commentsError ? <Text accessibilityRole="alert" style={styles.muted}>{commentsError}</Text>
