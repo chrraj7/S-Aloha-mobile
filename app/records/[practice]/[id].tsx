@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError, type Comment, type SessionUser } from '../../../src/api';
+import { CommentItem } from '../../../src/commentItem';
 import { HistorySection } from '../../../src/historySection';
 import { LinksSection } from '../../../src/linksSection';
 import { labelOf, priorityTone } from '../../../src/labels';
@@ -11,6 +12,7 @@ import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../.
 import { RequestActions } from '../../../src/requestActions';
 import { RequestTasks, SatisfactionForm } from '../../../src/requestTasks';
 import { canRate, DEFAULT_REQUEST_TRANSITIONS, isTaskOpen, type RequestTask } from '../../../src/requestUpdate';
+import { canRemoveComment } from '../../../src/incidentUpdate';
 import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
 import { formatInstant, knownZone } from '../../../src/time';
@@ -47,9 +49,10 @@ export default function RecordScreen() {
       const [org, found] = await Promise.all([loadOrganisation(), api.record(practice, id)]);
       if (!mounted.current) return;
       setZone(org?.timeZone ?? null); setRecord(found); setError(''); setLoads((n) => n + 1);
+      // Who is asking: whose comments can be removed, and for a request what it offers; without it, the record is only read.
+      api.me().then((user) => { if (mounted.current) setMe(user); }, () => {});
       if (handled) {
-        // Who is asking, and the status graph of this S-Aloha; without them, the request is only read.
-        api.me().then((user) => { if (mounted.current) setMe(user); }, () => {});
+        // The tasks and the status graph of this S-Aloha.
         api.requestTasks(id).then((list) => { if (mounted.current && Array.isArray(list)) setTasks(list); }, () => {});
         api.requestTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setTransitions(graph); }, () => {});
       }
@@ -159,14 +162,10 @@ export default function RecordScreen() {
               {commentsError ? <Text accessibilityRole="alert" style={styles.muted}>{commentsError}</Text>
                 : comments.length === 0 ? <Text style={styles.muted}>No comments.</Text>
                 : comments.map((comment) => (
-                  <View key={comment.id} style={styles.comment}>
-                    <View style={styles.commentTop}>
-                      <Text style={styles.author}>{comment.authorDisplayName || comment.author}</Text>
-                      {comment.visibility === 'Note' ? <Badge label="Work note" tone="warning" /> : null}
-                    </View>
-                    <Text style={styles.commentTime}>{formatInstant(comment.createdAt, zone)}</Text>
-                    <Text selectable style={styles.body}>{comment.body}</Text>
-                  </View>
+                  <CommentItem
+                    comment={comment} failure={failure} key={comment.id} removable={canRemoveComment(comment, me)} zone={zone}
+                    onRemoved={(removed) => setComments((current) => current.filter((c) => c.id !== removed))}
+                  />
                 ))}
             </View>
             <HistorySection failure={failure} id={record.id} type={practice.commentType} zone={zone} />
@@ -202,9 +201,5 @@ const styles = StyleSheet.create({
   fieldLabel: { color: colors.tertiary, fontFamily: typography.body, fontSize: 13 },
   fieldValue: { color: colors.text, flexShrink: 1, fontFamily: typography.body, fontSize: 13, textAlign: 'right' },
   zone: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, marginTop: 10 },
-  comment: { borderTopColor: colors.borderSubtle, borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
-  commentTop: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
-  author: { color: colors.text, flexShrink: 1, fontFamily: typography.body, fontSize: 13, fontWeight: '600' },
-  commentTime: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, marginBottom: 6, marginTop: 2 },
   note: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, lineHeight: 17, marginTop: 22 },
 });

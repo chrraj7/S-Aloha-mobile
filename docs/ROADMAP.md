@@ -13,9 +13,9 @@ The following features are already implemented:
 - Sign-out through `POST /api/auth/logout`.
 - Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), status filter, order (newest first, priority, status); filters and order are applied by the API and kept while an incident is open. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
-- Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them.
-- Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several). Reference, status, priority and due times come from the API.
-- Editing an open incident: title, description, impact, urgency, service, category, channel, security mark. Only the fields the user changed are written over the incident as it is at that moment; a service label that is not in the catalogue is kept.
+- Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them. One's own comment removed after a confirmation (`DELETE /api/comments/{id}`; any comment for an admin), on every record.
+- Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several); declared major at once by a manager. Reference, status, priority and due times come from the API.
+- Editing an open or resolved incident, and a closed one for manager and admin roles (S-Aloha rule SOC-15): title, description, impact, urgency, service, category, channel, security mark. Only the fields the user changed are written over the incident as it is at that moment; a service label that is not in the catalogue is kept.
 - Assigning an incident to a person or a group found through `GET /api/directory/search`; a move to another group asks for its reason.
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close; declare it major or take the mark back (manager and admin roles), after a confirmation. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine" and status filter, one page at a time; record with its fields, times and comments.
@@ -44,9 +44,7 @@ The following features are already implemented:
 ## 1. Core Features
 
 ### Complete Incident Management
-- Edit a resolved or closed incident (a manager's right in S-Aloha).
-- Remove one's own comment (adding public comments and work notes: done).
-- Declare a major incident when reporting it (declaring it on an open incident, linking a problem, status changes and closing: done).
+- Edit one's own comment (adding and removing comments, editing resolved and closed incidents, declaring a major incident when reporting it or later, linking a problem, status changes and closing: done).
 - Add, view, and remove authorized attachments.
 
 ### Search and Filtering

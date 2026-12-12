@@ -93,13 +93,13 @@ Declaring a major incident, and taking the mark back, are offered to manager and
 
 Assigning to someone else searches the directory of the organisation (`GET /api/directory/search`, two characters at least; the API answers HTTP 503 with its message when the directory is unreachable). A move to another group asks for its reason, which the API requires and keeps in the history (S-Aloha rule INC-17); without a new reason, the one already on the incident is sent unchanged.
 
-An edit sends only the fields the user changed since the form was opened (`editChanges`), over the incident as it is read just before the write: a field changed meanwhile by someone else is not put back, and a form saved without a change sends nothing. Choosing a catalogue service lets the API copy its name; a service label that is not in the catalogue stays until a service is chosen. "Edit" is offered on open incidents: S-Aloha reserves a resolved or closed one to managers.
+An edit sends only the fields the user changed since the form was opened (`editChanges`), over the incident as it is read just before the write: a field changed meanwhile by someone else is not put back, and a form saved without a change sends nothing. Choosing a catalogue service lets the API copy its name; a service label that is not in the catalogue stays until a service is chosen. "Edit" is offered on open and resolved incidents, and on closed ones to manager and admin roles (`canEdit`): S-Aloha lets only a manager change a closed record (rule SOC-15), and checks the perimeter again. An edit never changes the major mark: the actions of the incident do. A manager may declare an incident major when reporting it (`offerMajor` of the form; the API checks the role).
 
 The affected user of an incident (S-Aloha rule INC-05) is a person found in the directory (`src/directorySearch.tsx`, shared with the assignment, here without the groups); the API tells them when the incident is resolved. When editing, the affected user is written only when the user changed it.
 
 A new incident is the same body as an update (`createOf`), with status, owner and resolution left empty: the API sets the reference, the status, the priority and the due times.
 
-Comments are added through `POST /api/comments`, public by default; the work-note choice appears only when the API said the account may write them (`canWriteNotes`).
+Comments are added through `POST /api/comments`, public by default; the work-note choice appears only when the API said the account may write them (`canWriteNotes`). A comment shows "Remove" to its author (account compared without case) and to an admin (`canRemoveComment`); the removal is confirmed, then `DELETE /api/comments/{id}`, and the API decides. `src/commentItem.tsx` shows a comment on every record.
 
 ## Organisation
 

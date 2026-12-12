@@ -3,9 +3,10 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshCo
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError, type Comment, type Incident, type SessionUser } from '../../src/api';
+import { CommentItem } from '../../src/commentItem';
 import { HistorySection } from '../../src/historySection';
 import { CommentForm, IncidentActions } from '../../src/incidentActions';
-import { DEFAULT_TRANSITIONS } from '../../src/incidentUpdate';
+import { canEdit, canRemoveComment, DEFAULT_TRANSITIONS } from '../../src/incidentUpdate';
 import { LinksSection } from '../../src/linksSection';
 import { isOpen, labelOf, priorityTone, slaTone, STATUS } from '../../src/labels';
 import { loadOrganisation } from '../../src/organisation';
@@ -80,7 +81,7 @@ export default function IncidentScreen() {
       >
         <View style={styles.bar}>
           <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ Incidents</Text></Pressable>
-          {incident && !error && open ? <Pressable accessibilityLabel="Edit the incident" accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/incident/edit/[id]', params: { id: String(incident.id) } })} style={styles.back}><Text style={styles.backText}>Edit</Text></Pressable> : null}
+          {incident && !error && canEdit(incident, me) ? <Pressable accessibilityLabel="Edit the incident" accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/incident/edit/[id]', params: { id: String(incident.id) } })} style={styles.back}><Text style={styles.backText}>Edit</Text></Pressable> : null}
         </View>
         {loading ? <ActivityIndicator color={colors.accentBlue} style={styles.loader} /> : error || !incident ? (
           <View>
@@ -150,14 +151,10 @@ export default function IncidentScreen() {
               {commentsError ? <Text accessibilityRole="alert" style={styles.muted}>{commentsError}</Text>
                 : comments.length === 0 ? <Text style={styles.muted}>No comments.</Text>
                 : comments.map((comment) => (
-                  <View key={comment.id} style={styles.comment}>
-                    <View style={styles.commentTop}>
-                      <Text style={styles.author}>{comment.authorDisplayName || comment.author}</Text>
-                      {comment.visibility === 'Note' ? <Badge label="Work note" tone="warning" /> : null}
-                    </View>
-                    <Text style={styles.commentTime}>{time(comment.createdAt)}</Text>
-                    <Text selectable style={styles.body}>{comment.body}</Text>
-                  </View>
+                  <CommentItem
+                    comment={comment} failure={failure} key={comment.id} removable={canRemoveComment(comment, me)} zone={zone}
+                    onRemoved={(removed) => setComments((current) => current.filter((c) => c.id !== removed))}
+                  />
                 ))}
               {commentsError ? null : <CommentForm canWriteNotes={canWriteNotes} failure={failure} incidentId={incident.id} onAdded={(comment) => setComments((current) => [...current, comment])} />}
             </Section>
@@ -217,8 +214,4 @@ const styles = StyleSheet.create({
   fieldValue: { color: colors.text, flexShrink: 1, fontFamily: typography.body, fontSize: 13, textAlign: 'right' },
   fieldHint: { color: colors.tertiary },
   zone: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, marginTop: 10 },
-  comment: { borderTopColor: colors.borderSubtle, borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
-  commentTop: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
-  author: { color: colors.text, flexShrink: 1, fontFamily: typography.body, fontSize: 13, fontWeight: '600' },
-  commentTime: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, marginBottom: 6, marginTop: 2 },
 });
