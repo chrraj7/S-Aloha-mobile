@@ -1,7 +1,11 @@
 # Roadmap — S-Aloha Mobile
 
 > iOS and Android mobile application for [S-Aloha](https://github.com/chrraj7/S-Aloha), built with Expo, React Native, and TypeScript.  
-> Current state: Active Directory authentication, secure session storage, and incidents: register with search and filters, details, status changes, taking ownership and comments.
+> Current state: Active Directory authentication, secure session storage; incidents and service requests handled; problems and changes read and linked.
+
+## Scope: the Existing API
+
+The app keeps to the S-Aloha API as it is (decision of the maintainer, 2026-12-12): no route is added or changed for it. Every entry below can be built on the routes S-Aloha already has; what would need a new or changed route is listed under [Out of Scope](#out-of-scope) and is not planned.
 
 ## Current Status
 
@@ -44,52 +48,43 @@ The following features are already implemented:
 ## 1. Core Features
 
 ### Complete Incident Management
-- Edit one's own comment (adding and removing comments, editing resolved and closed incidents, declaring a major incident when reporting it or later, linking a problem, status changes and closing: done).
-- Add, view, and remove authorized attachments.
+- Add, view, and remove authorized attachments (`/api/attachments`; adding and removing comments, editing resolved and closed incidents, declaring a major incident when reporting it or later, linking a problem, status changes and closing: done).
 
 ### Search and Filtering
-- Search by requester or description (reference and title: done; the others need the API to search them).
-- Filter by priority, category, or period, which the API does not filter yet (status, mine, major, SLA at risk, a person or a team: done).
-- Sort incidents by due time, once the API sorts them so (combining the views, sorting incidents by priority or status, requests by due date, problems by priority: done; newest first is the default order).
+- Keep the filters and the order of each register between sessions (searching by reference or title, combining the views, filtering by status, a person or a team, ordering incidents by priority or status, requests by due date, problems by priority: done; newest first is the default order).
 
 ### Incident Details
 - Open configuration items, services and articles from a link (listed, not opened yet; parent and children, links, linking and attaching: done).
-- Link from a list of suggestions rather than a typed reference.
+- Link from the similar cases the API suggests (`GET /api/search/similar`), rather than a typed reference.
 
 ### Quick Actions
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).
 
 ### Dashboard
 - Volume trends and key indicators (the reporting of S-Aloha, `GET /api/reports/dashboard`).
-- Counters for problems and changes; what the user's role is asked to do, as the web console lists it (counters of incidents and requests, with their filtered views: done).
+- Counters for problems and changes; what the user's role is asked to do, as the web console lists it (`GET /api/console`; counters of incidents and requests, with their filtered views: done).
 
 ### Other ITIL Objects
-- Assign a task to someone; requalify a request as an incident or a change (submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and satisfaction: done).
+- Assign a task to someone (owner of a task); requalify a request as an incident or a change (`POST /api/requests/{id}/requalify`) (submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and satisfaction: done).
 - Act on problems and changes; show a problem's analyses and corrective actions (reading problems and changes: done).
 - Respect S-Aloha server workflows and business rules.
 
 ## 2. Authentication and Account
 
-- Password recovery, subject to Active Directory capabilities.
-- Password change.
-- Warn before the token expires (an expired session already returns to sign-in from every screen).
-- Refresh or secure reauthentication if added to the backend.
-- Biometric authentication using Face ID, Touch ID, or Android fingerprint.
+- Warn before the session expires, from the expiry the session token carries (an expired session already returns to sign-in from every screen).
+- Biometric unlock of the stored session using Face ID, Touch ID, or Android fingerprint.
 - Reconfiguration and switching between S-Aloha servers.
-- Active session management across devices.
 - Hide sensitive information while the app is in the background or in screenshots.
+- (Password recovery and change, token refresh, session management across devices: [out of scope](#out-of-scope).)
 
 ## 3. Notifications
 
-- Push notifications for new assignments.
-- Notifications for comments and status changes.
-- Alerts for critical incidents or approaching SLA deadlines.
-- Preferences by priority, team, category, or event type.
-- Local notifications when the server or push service is unavailable.
-- Deep links to the related incident.
-- Unread notification count.
-- Bulk dismissal and cleanup of old notifications.
+- The notifications S-Aloha keeps for the user (`GET /api/notifications`): assignments to the user or their group, requests to approve, resolutions and other status changes, SLA breaches, and the other events the server records, newest first, with the unread count.
+- Open the related record from a notification; mark one or all as read (`POST /api/notifications/{id}/read`, `/read-all`).
+- Local notifications on the device from that list, when the app reads it (in use, or refreshed in the background as the system allows).
+- Deep links to the related record.
 - Respect system permissions and user notification settings.
+- (Push notifications and preferences by priority, team, category, or event type: [out of scope](#out-of-scope).)
 
 ## 4. Offline Mode
 
@@ -105,7 +100,7 @@ The following features are already implemented:
 
 ## 5. Search and Navigation
 
-- Global search across incidents, users, and teams.
+- Go to a record by its reference (`GET /api/links/resolve`); find people and teams in the directory; search the knowledge (`GET /api/search`: published articles, known errors, resolved problems and incidents).
 - Screen for recently viewed items.
 - Favorites or pinned incidents.
 - Navigation tailored to frequently used screens.
@@ -129,13 +124,10 @@ The following features are already implemented:
 
 ## 7. Collaboration
 
-- Add comments with mentions.
 - Attach files from the gallery, filesystem, or camera.
 - Preview supported file types.
 - Secure attachment downloads.
-- Visible change and comment history.
-- Controlled incident sharing.
-- Indicate users who viewed or modified a ticket.
+- (Change and comment history, who modified a record: done. Mentions, controlled sharing, who viewed a record: [out of scope](#out-of-scope).)
 
 ## 8. Testing and Reliability
 
@@ -188,11 +180,23 @@ The following features are already implemented:
 - Prevent accidental data exports.
 - Verify certificates and safely handle connections.
 - Protect deep links.
-- Limit sensitive content in notifications.
+- Limit sensitive content in local notifications.
 - Validate server responses.
 - Avoid secrets in `EXPO_PUBLIC_*` variables.
-- Rotate and revoke tokens according to backend capabilities.
+- Sign-out clears the session on the device (done); token rotation and revocation on the server: [out of scope](#out-of-scope).
 - Audit dependencies regularly.
+
+## Out of Scope
+
+These would need a new or changed route of the S-Aloha API, which the app does not ask for (see [Scope](#scope-the-existing-api)):
+
+- Editing a comment (the API adds and removes comments).
+- Searching by requester or description (the API searches the reference and the title).
+- Filtering by priority, category, or period; sorting incidents by due time.
+- Password recovery and change.
+- Token refresh, rotation and revocation; reauthentication without signing in again; session management across devices.
+- Push notifications (the server would have to know the device) and notification preferences by priority, team, category, or event type.
+- Mentions in comments; controlled sharing of a record; who viewed a record.
 
 ## Recommended Priorities
 
@@ -201,7 +205,7 @@ The following features are already implemented:
 | P0 | Complete incident management | Provides the actions required for daily use. |
 | P0 | Robust authentication and session handling | Ensures secure, reliable access. |
 | P0 | Search, filters, and incident details | Enables efficient incident review. |
-| P1 | Push notifications and deep links | Keeps teams informed about critical changes. |
+| P1 | In-app notifications and deep links | Keeps teams informed about critical changes. |
 | P1 | Mobile quality, error states, and accessibility | Reduces errors and improves adoption. |
 | P1 | Offline mode | Enables use on unstable networks. |
 | P1 | Automated tests | Protects API and UI changes. |
@@ -219,8 +223,8 @@ The following features are already implemented:
 - Critical tests on iOS and Android.
 
 ### Collaborative Release
-- Push notifications.
-- Attachments and mentions.
+- In-app notifications, with local alerts on the device.
+- Attachments.
 - Favorites, persistent filters, and quick actions.
 - Lightweight offline support with caching.
 
@@ -238,7 +242,7 @@ Before a public release, the application should:
 - support primary actions allowed by user roles;
 - restore or terminate a session reliably;
 - display network errors without misleading data;
-- support essential notifications;
+- show the notifications S-Aloha keeps for the user;
 - be tested on iOS and Android;
 - meet access, security, and privacy requirements;
 - have a reproducible build and publishing process;
