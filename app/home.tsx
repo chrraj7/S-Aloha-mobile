@@ -8,7 +8,9 @@ import { BrandMark } from '../src/brandMark';
 import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone } from '../src/labels';
 import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
 import { PRACTICES } from '../src/practices';
-import { inOrder, isAll, NO_VIEWS, SORTS, toggled, viewsOf, VIEWS, type SortKey, type Views } from '../src/register';
+import { inOrder, isAll, NO_VIEWS, ownerOf, SORTS, toggled, viewsOf, VIEWS, type SortKey, type Views } from '../src/register';
+import { DirectorySearch } from '../src/directorySearch';
+import type { Assignee } from '../src/incidentUpdate';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge, Chip } from '../src/ui';
@@ -30,6 +32,9 @@ export default function HomeScreen() {
   const [views, setViews] = useState<Views>(NO_VIEWS);
   const [status, setStatus] = useState('');
   const [sort, setSort] = useState<SortKey>('');
+  /** A person or a group (a team) the incidents are assigned to; "Mine" and an assignee exclude each other. */
+  const [assignee, setAssignee] = useState<Assignee | null>(null);
+  const [choosingAssignee, setChoosingAssignee] = useState(false);
 
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [total, setTotal] = useState(0);
@@ -40,8 +45,8 @@ export default function HomeScreen() {
   const [error, setError] = useState('');
   const [moreError, setMoreError] = useState('');
   const filter = useMemo<IncidentFilter>(
-    () => ({ q: search, status: status || undefined, mine: views.mine, major: views.major, slaAtRisk: views.sla, sort: sort || undefined }),
-    [search, sort, status, views],
+    () => ({ q: search, status: status || undefined, mine: views.mine, owner: views.mine ? undefined : ownerOf(views, assignee), major: views.major, slaAtRisk: views.sla, sort: sort || undefined }),
+    [assignee, search, sort, status, views],
   );
   // Only the answer to the latest request is shown: a slow one never replaces a newer one.
   const latest = useRef(0);
@@ -93,9 +98,15 @@ export default function HomeScreen() {
   }
 
 
-  const filtered = !!search || !isAll(views) || !!status;
+  const filtered = !!search || !isAll(views) || !!assignee || !!status;
   // The order is not a filter: it stays.
-  function reset() { setText(''); setSearch(''); setViews(NO_VIEWS); setStatus(''); }
+  function reset() { setText(''); setSearch(''); setViews(NO_VIEWS); setAssignee(null); setChoosingAssignee(false); setStatus(''); }
+  function toggleView(key: (typeof VIEWS)[number]['key']) {
+    const next = toggled(views, key);
+    // "Mine" replaces an assignee: the API takes one owner.
+    if (key === 'mine' && next.mine) { setAssignee(null); setChoosingAssignee(false); }
+    setViews(next);
+  }
   /** The API did not sort the list as asked (an S-Aloha without `sort`): it is newest first, and said so. */
   const unsorted = !loading && !error && !inOrder(incidents, sort, INCIDENT_STATUSES);
 
@@ -113,7 +124,7 @@ export default function HomeScreen() {
 
   function open(tile: Tile) {
     const target = tile.target;
-    if (target.register === 'incidents') { setText(''); setSearch(''); setViews(viewsOf(target.view)); setStatus(target.status); return; }
+    if (target.register === 'incidents') { setText(''); setSearch(''); setViews(viewsOf(target.view)); setAssignee(null); setChoosingAssignee(false); setStatus(target.status); return; }
     router.push({ pathname: '/records/[practice]', params: { practice: 'requests', status: target.status, mine: target.mine ? '1' : '0' } });
   }
 
@@ -163,9 +174,28 @@ export default function HomeScreen() {
         <Pressable accessibilityRole="button" onPress={() => setSearch(text.trim())} style={styles.searchButton}><Text style={styles.searchButtonText}>Search</Text></Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.chips} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
-        <Chip label="All" onPress={() => setViews(NO_VIEWS)} selected={isAll(views)} />
-        {VIEWS.map((v) => <Chip key={v.key} label={v.label} onPress={() => setViews(toggled(views, v.key))} selected={views[v.key]} />)}
+        <Chip label="All" onPress={() => { setViews(NO_VIEWS); setAssignee(null); setChoosingAssignee(false); }} selected={isAll(views) && !assignee} />
+        {VIEWS.map((v) => <Chip key={v.key} label={v.label} onPress={() => toggleView(v.key)} selected={views[v.key]} />)}
+        <Chip
+          label="Assigned to…"
+          onPress={() => { if (assignee) setAssignee(null); else setChoosingAssignee(!choosingAssignee); }}
+          selected={!!assignee || choosingAssignee}
+        />
       </ScrollView>
+      {assignee ? (
+        <View style={styles.assigneeRow}>
+          <Text numberOfLines={1} style={styles.assigneeText}>Assigned to {assignee.displayName}{assignee.type === 'Group' ? ' (group)' : ''}</Text>
+          <Pressable accessibilityLabel={`Clear the filter: assigned to ${assignee.displayName}`} accessibilityRole="button" hitSlop={10} onPress={() => setAssignee(null)}><Text style={styles.clear}>Clear</Text></Pressable>
+        </View>
+      ) : null}
+      {choosingAssignee && !assignee ? (
+        <View style={styles.assignee}>
+          <DirectorySearch
+            failure={failure} label="Assigned to" selected={null}
+            onChoose={(entry) => { setAssignee(entry); setViews((current) => ({ ...current, mine: false })); setChoosingAssignee(false); }}
+          />
+        </View>
+      ) : null}
       <ScrollView contentContainerStyle={styles.chips} horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
         <Chip label="Any status" onPress={() => setStatus('')} selected={!status} />
         {INCIDENT_STATUSES.map((s) => <Chip key={s} label={labelOf(s)} onPress={() => setStatus(s)} selected={status === s} />)}
@@ -272,6 +302,10 @@ const styles = StyleSheet.create({
   searchButton: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
   searchButtonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   chips: { alignItems: 'center', gap: 8, paddingTop: 12 },
+  assignee: { marginTop: 10 },
+  assigneeRow: { alignItems: 'center', flexDirection: 'row', gap: 12, marginTop: 10 },
+  assigneeText: { color: colors.text, flexShrink: 1, fontFamily: typography.body, fontSize: 13, fontWeight: '600' },
+  clear: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   chipsLabel: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
   unsorted: { color: colors.accentAmber, fontFamily: typography.body, fontSize: 12, lineHeight: 17, marginTop: 6 },
   loader: { marginTop: 28 },

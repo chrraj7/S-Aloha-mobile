@@ -11,7 +11,7 @@ The following features are already implemented:
 - Session token storage with Expo SecureStore.
 - Session restoration at launch, validated through `GET /api/auth/me`.
 - Sign-out through `POST /api/auth/logout`.
-- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), status filter, order (newest first, priority, status); filters and order are applied by the API and kept while an incident is open. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
+- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), a person or a team of the directory it is assigned to (`owner`), status filter, order (newest first, priority, status); filters and order are applied by the API and kept while an incident is open. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
 - Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them. One's own comment removed after a confirmation (`DELETE /api/comments/{id}`; any comment for an admin), on every record.
 - Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several); declared major at once by a manager. Reference, status, priority and due times come from the API.
@@ -49,7 +49,7 @@ The following features are already implemented:
 
 ### Search and Filtering
 - Search by requester or description (reference and title: done; the others need the API to search them).
-- Filter by priority, category, team, or period (status, mine, major, SLA at risk: done).
+- Filter by priority, category, or period, which the API does not filter yet (status, mine, major, SLA at risk, a person or a team: done).
 - Sort incidents by due time, once the API sorts them so (combining the views, sorting incidents by priority or status, requests by due date, problems by priority: done; newest first is the default order).
 
 ### Incident Details

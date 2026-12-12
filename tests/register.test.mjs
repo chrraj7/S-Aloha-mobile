@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inOrder, isAll, NO_VIEWS, SORTS, toggled, viewsOf } from '../src/register.ts';
+import { inOrder, isAll, NO_VIEWS, ownerOf, SORTS, toggled, viewsOf } from '../src/register.ts';
 import { PRACTICES } from '../src/practices.ts';
 
 const STATUSES = ['Nouveau', 'En cours', 'En attente', 'Résolu', 'Clos'];
@@ -61,4 +61,13 @@ test('each register offers the orders its API knows, newest first by default', (
   // A request register sorted by status, in the order of a request's life.
   assert.equal(inOrder([{ status: 'Soumise' }, { status: 'Approuvée' }, { status: 'Close' }], 'status', PRACTICES.requests.statuses), true);
   assert.equal(inOrder([{ status: 'Close' }, { status: 'Soumise' }], 'status', PRACTICES.requests.statuses), false);
+});
+
+test('the owner filter: mine, or a person or a team; mine wins, as the API takes one owner', () => {
+  assert.equal(ownerOf(NO_VIEWS, null), undefined);
+  assert.equal(ownerOf(NO_VIEWS, { id: 'GRP-SUPPORT' }), 'GRP-SUPPORT');
+  assert.equal(ownerOf(NO_VIEWS, { id: ' b.tech ' }), 'b.tech');
+  assert.equal(ownerOf({ ...NO_VIEWS, mine: true }, { id: 'GRP-SUPPORT' }), 'me');
+  assert.equal(ownerOf({ ...NO_VIEWS, major: true }, { id: 'GRP-SUPPORT' }), 'GRP-SUPPORT');
+  assert.equal(ownerOf(NO_VIEWS, { id: '  ' }), undefined);
 });
