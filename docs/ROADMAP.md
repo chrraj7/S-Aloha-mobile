@@ -14,6 +14,7 @@ The following features are already implemented:
 - Active Directory sign-in through `POST /api/auth/login`.
 - Session token storage with Expo SecureStore.
 - Session restoration at launch, validated through `GET /api/auth/me`.
+- Warning on the home screen in the last 30 minutes of the session, from the expiry its token carries (the `exp` claim of the JWT), with "Sign in again"; the end of the session on the account screen.
 - Sign-out through `POST /api/auth/logout`.
 - Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), a person or a team of the directory it is assigned to (`owner`), status filter, order (newest first, priority, status); filters and order are applied by the API and kept while an incident is open. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
@@ -72,7 +73,6 @@ The following features are already implemented:
 
 ## 2. Authentication and Account
 
-- Warn before the session expires, from the expiry the session token carries (an expired session already returns to sign-in from every screen).
 - Biometric unlock of the stored session using Face ID, Touch ID, or Android fingerprint.
 - Reconfiguration and switching between S-Aloha servers.
 - Hide sensitive information while the app is in the background or in screenshots.

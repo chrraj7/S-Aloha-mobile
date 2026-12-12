@@ -114,6 +114,8 @@ Times: every time the app shows goes through `src/time.ts`, in the organisation'
 
 ## Session and Security
 
+The session token of S-Aloha is a JWT that carries its expiry (`exp`, 8 hours after sign-in by default). `src/sessionExpiry.ts` reads it from the stored token, without asking the API: in the last 30 minutes, the home screen says when the session ends and offers "Sign in again" (sign-out, then a new session of full length); the account screen shows the end of the session. A token that is not a JWT shows nothing, and an expired session still returns to sign-in from every screen.
+
 `src/session.ts` wraps Expo SecureStore with read, write, and delete operations for a token. The application does not store the JWT in AsyncStorage. The parent server remains responsible for validating session status and permissions.
 
 Use HTTPS for shared and production environments. `localhost` is only suitable for a server reachable from the development environment; a physical device must use a LAN address or a valid host name.

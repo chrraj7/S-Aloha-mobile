@@ -6,7 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, API_URL, type Organisation, type Perimeter, type SessionUser } from '../src/api';
 import { roleLabel } from '../src/labels';
 import { loadOrganisation, SOURCE_URL } from '../src/organisation';
-import { clearToken } from '../src/session';
+import { clearToken, getToken } from '../src/session';
+import { expiryOf } from '../src/sessionExpiry';
+import { formatInstant } from '../src/time';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { knownZone } from '../src/time';
@@ -17,6 +19,7 @@ export default function AccountScreen() {
   const failure = useApiFailure();
   const [me, setMe] = useState<SessionUser | null>(null);
   const [org, setOrg] = useState<Organisation | null>(null);
+  const [expiry, setExpiry] = useState<Date | null>(null);
   /** `null` while unknown; a list that cannot be read leaves the section out. */
   const [perimeters, setPerimeters] = useState<Perimeter[] | null>(null);
   const [error, setError] = useState('');
@@ -25,6 +28,7 @@ export default function AccountScreen() {
   useEffect(() => {
     let alive = true;
     void loadOrganisation().then((found) => { if (alive) setOrg(found); });
+    getToken().then((token) => { if (alive) setExpiry(expiryOf(token)); }, () => {});
     api.perimeters().then((list) => { if (alive) setPerimeters(Array.isArray(list) ? list : []); }, () => { if (alive) setPerimeters([]); });
     api.me().then((user) => { if (alive) setMe(user); }, async (e) => {
       const message = await failure(e);
@@ -57,6 +61,7 @@ export default function AccountScreen() {
               <Field label="Name" value={me.displayName || me.username} />
               <Field label="Account" value={me.username} />
               <Field label="Role" value={roleLabel(me.role)} />
+              <Field label="Session ends" value={expiry ? formatInstant(expiry.toISOString(), org?.timeZone ?? null) : null} />
               <Text style={styles.hint}>The role of your Active Directory groups. On each record, S-Aloha applies your role on its perimeter.</Text>
             </>
           ) : error ? <Text accessibilityRole="alert" style={styles.message}>{error}</Text> : <ActivityIndicator color={colors.accentBlue} style={styles.loader} />}

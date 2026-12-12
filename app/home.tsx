@@ -12,6 +12,9 @@ import { PRACTICES } from '../src/practices';
 import { inOrder, isAll, NO_VIEWS, ownerOf, SORTS, toggled, viewsOf, VIEWS, type SortKey, type Views } from '../src/register';
 import { DirectorySearch } from '../src/directorySearch';
 import type { Assignee } from '../src/incidentUpdate';
+import { getToken, clearToken } from '../src/session';
+import { expiryOf, minutesLeft, shouldWarn } from '../src/sessionExpiry';
+import { formatInstant } from '../src/time';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge, Chip } from '../src/ui';
@@ -26,6 +29,10 @@ export default function HomeScreen() {
   const [displayName, setDisplayName] = useState('');
   const [me, setMe] = useState<SessionUser | null>(null);
   const [counts, setCounts] = useState<Record<string, number | null>>({});
+  /** When the session ends, read from its token; `now` moves every minute to keep the warning true. */
+  const [expiry, setExpiry] = useState<Date | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const timer = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(timer); }, []);
   /** Unread notifications; `null` while unknown or when they cannot be read. */
   const [unread, setUnread] = useState<number | null>(null);
 
@@ -123,8 +130,16 @@ export default function HomeScreen() {
       );
     }
     api.notifications().then((inbox) => setUnread(inbox.unread), () => setUnread(null));
+    getToken().then((token) => { setExpiry(expiryOf(token)); setNow(new Date()); }, () => setExpiry(null));
   }, [tiles]);
   useFocusEffect(countAll);
+
+  /** Ends the session now and goes to sign-in: a new session starts there, for its full length. */
+  async function signInAgain() {
+    try { await api.logout(); } catch { /* An ended session, or no network: the local session is still cleared. */ }
+    await clearToken().catch(() => {});
+    router.replace('/login');
+  }
 
   function open(tile: Tile) {
     const target = tile.target;
@@ -149,6 +164,14 @@ export default function HomeScreen() {
           <Pressable accessibilityLabel="Account and sign-out" accessibilityRole="button" hitSlop={8} onPress={() => router.push('/account')} style={styles.logout}><Text style={styles.logoutText}>Account</Text></Pressable>
         </View>
       </View>
+      {shouldWarn(expiry, now) && expiry ? (
+        <View accessibilityRole="alert" style={styles.expiry}>
+          <Text style={styles.expiryText}>{minutesLeft(expiry, now) > 0
+            ? `Your session ends at ${formatInstant(expiry.toISOString(), org?.timeZone ?? null)}, in ${minutesLeft(expiry, now)} min. Sign in again to keep working without interruption.`
+            : 'Your session has ended. Sign in again.'}</Text>
+          <Pressable accessibilityRole="button" onPress={() => void signInAgain()} style={styles.expiryButton}><Text style={styles.expiryButtonText}>Sign in again</Text></Pressable>
+        </View>
+      ) : null}
       <View accessibilityLabel="Counters" style={styles.tiles}>
         {tiles.map((tile) => {
           const count = counts[tile.key];
@@ -290,6 +313,10 @@ const styles = StyleSheet.create({
   identityText: { flexShrink: 1 },
   eyebrow: { color: colors.tertiary, fontFamily: typography.body, fontSize: 10, fontWeight: '600', letterSpacing: 1.1 },
   title: { color: colors.text, fontFamily: typography.display, fontSize: 19, fontWeight: '500', marginTop: 2 },
+  expiry: { backgroundColor: colors.accentAmberSoft, borderColor: colors.accentAmber, borderLeftWidth: 3, borderRadius: radius.control, gap: 8, marginBottom: 14, padding: 12 },
+  expiryText: { color: colors.text, fontFamily: typography.body, fontSize: 13, lineHeight: 19 },
+  expiryButton: { alignItems: 'center', alignSelf: 'flex-start', borderColor: colors.accentAmber, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
+  expiryButtonText: { color: colors.accentAmber, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   headerButtons: { flexDirection: 'row', gap: 8 },
   unread: { color: colors.accentBlue, fontWeight: '700' },
   logout: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },

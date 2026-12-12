@@ -34,7 +34,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 
 - Sign in with an Active Directory account through `POST /api/auth/login`.
 - Store the session token with Expo SecureStore.
-- Restore the session at launch (`GET /api/auth/me`) and sign out (`POST /api/auth/logout`).
+- Restore the session at launch (`GET /api/auth/me`) and sign out (`POST /api/auth/logout`); warn on the home screen in the last 30 minutes of the session, read from its token, with "Sign in again".
 - See at a glance, on the home screen, how many incidents are new, yours in progress or at risk of an SLA breach, and how many requests wait for you; each counter opens its filtered list.
 - Browse the incident register through `GET /api/incidents`, one page at a time: search by reference or title, views that combine (mine, major, SLA at risk), a person or a team it is assigned to, status filter and order (newest first, priority, status), all applied by the API. Sorting needs an S-Aloha newer than v1.1.1, which keeps newest first; the app then says so.
 - Read an incident (`GET /api/incidents/{id}`): state, SLA, assignment, classification, times, resolution, and its comments (`GET /api/comments`), work notes included when the account may read them.
