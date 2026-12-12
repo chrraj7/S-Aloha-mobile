@@ -30,6 +30,7 @@ The following features are already implemented:
 - Linking a record by its reference (`POST /api/links`) and removing a link after a confirmation (`DELETE /api/links/{id}`); attaching an open incident to a parent, detaching it after a confirmation (`PUT /api/incidents/{id}/parent`). A major incident without a linked problem says it cannot be resolved so.
 - Similar cases of an incident, a problem or an article (`GET /api/search/similar`: resolved incidents, known errors and resolved problems, published articles), those not linked yet, each opened or linked in one tap.
 - Knowledge articles (`/api/knowledge`), read and linked: register with search, "mine", status and order; the article with its content, keywords, version, publication and next review (a calendar date, shown as entered).
+- Configuration items (`/api/configuration-items`) and services (`/api/services`), read and linked: register with search, "mine", status and order; the record with its type, environment, criticality, owners, technical details, RTO and RPO, GDPR and NIS 2 marks, purchase, warranty and support dates (calendar dates, shown as entered), service hours; opened also from a link.
 - Search screen: a reference opens its record (`GET /api/links/resolve`); words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents).
 - Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
 - Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
@@ -62,7 +63,6 @@ The following features are already implemented:
 - Keep the filters and the order of each register between sessions (searching by reference or title, combining the views, filtering by status, a person or a team, ordering incidents by priority or status, requests by due date, problems by priority: done; newest first is the default order).
 
 ### Incident Details
-- Open configuration items and services from a link (listed, not opened yet; articles, parent and children, links, linking and attaching: done).
 
 ### Quick Actions
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).

@@ -19,7 +19,7 @@ import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge, Chip } from '../src/ui';
 
-const OTHER_PRACTICES = [PRACTICES.requests, PRACTICES.problems, PRACTICES.changes, PRACTICES.articles];
+const OTHER_PRACTICES = [PRACTICES.requests, PRACTICES.problems, PRACTICES.changes, PRACTICES.articles, PRACTICES.cis, PRACTICES.services];
 
 /** The incident register: search, views that combine, status filter and order, all applied by the API, one page at a time. */
 export default function HomeScreen() {

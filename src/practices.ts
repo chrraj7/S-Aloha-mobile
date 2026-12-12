@@ -6,7 +6,7 @@
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
 
-export type PracticeKey = 'requests' | 'problems' | 'changes' | 'articles';
+export type PracticeKey = 'requests' | 'problems' | 'changes' | 'articles' | 'cis' | 'services';
 
 /** A record of the API: an identifier, and the fields its practice describes below. */
 export type PracticeRecord = { id: number } & Record<string, unknown>;
@@ -99,6 +99,31 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
     sections: [
       { title: 'Article', fields: [description, f('Content', 'content', 'block'), f('Keywords', 'keywords'), f('Type', 'articleType', 'label'), assignedTo, createdBy('Written by')] },
       { title: 'Publication', fields: [f('Version', 'version'), f('Published', 'publishedAt', 'instant'), f('Published by', 'publishedBy'), f('Next review', 'reviewDate', 'date'), f('Last reviewed', 'lastReviewedAt', 'instant'), f('Found helpful', 'helpfulCount'), f('Found not helpful', 'notHelpfulCount')] },
+      { title: 'Times', fields: [created('Created'), updated] },
+    ],
+  },
+  cis: {
+    key: 'cis', path: '/configuration-items', commentType: 'ci', title: 'Configuration items', one: 'configuration item', sorts: [NEWEST, BY_STATUS],
+    statuses: ['Planifié', 'En service', 'Hors service', 'Retiré'],
+    done: ['Retiré'],
+    badges: [f('Type', 'ciType', 'label'), f('Criticality', 'criticality', 'label')],
+    sections: [
+      { title: 'Configuration item', fields: [description, f('Type', 'ciType', 'label'), f('Environment', 'environment', 'label'), f('Criticality', 'criticality', 'label'), f('Location', 'location'), f('Application code', 'appCode'), f('Lifecycle', 'appLifecycle', 'label'), f('Business unit', 'businessUnit')] },
+      { title: 'People', fields: [assignedTo, f('Business owner', ['businessOwnerDisplayName', 'businessOwnerId']), f('Technical owner', ['technicalOwnerDisplayName', 'technicalOwnerId'])] },
+      { title: 'Technical', fields: [f('Operating system', 'operatingSystem'), f('IP address', 'ipAddress'), f('MAC address', 'macAddress'), f('Vendor', 'vendor'), f('Model', 'model'), f('Serial number', 'serialNumber')] },
+      { title: 'Resilience and compliance', fields: [f('RTO, hours', 'rtoHours'), f('RPO, hours', 'rpoHours'), f('Personal data (GDPR)', 'gdprSensitive', 'yes'), f('In the NIS 2 scope', 'nis2Scope', 'yes')] },
+      { title: 'Dates', fields: [f('Purchased', 'purchaseDate', 'date'), f('Warranty ends', 'warrantyExpiry', 'date'), f('End of support', 'endOfSupport', 'date'), f('Last verified', 'lastVerifiedAt', 'instant'), f('Verified by', 'lastVerifiedBy'), created('Created'), updated] },
+    ],
+  },
+  services: {
+    key: 'services', path: '/services', commentType: 'service', title: 'Services', one: 'service', sorts: [NEWEST, BY_STATUS],
+    statuses: ['En conception', 'En service', 'Retiré'],
+    done: ['Retiré'],
+    badges: [f('Criticality', 'criticality', 'label')],
+    sections: [
+      { title: 'Service', fields: [description, f('Criticality', 'criticality', 'label'), assignedTo, f('Time zone', 'timeZone')] },
+      { title: 'Service hours', fields: [f('Hours', 'serviceHours'), f('Working days', 'workingDays'), f('Opens', 'openingTime'), f('Closes', 'closingTime'), f('Holidays', 'holidays', 'block')] },
+      { title: 'Resilience', fields: [f('RTO, hours', 'rtoHours'), f('RPO, hours', 'rpoHours')] },
       { title: 'Times', fields: [created('Created'), updated] },
     ],
   },
