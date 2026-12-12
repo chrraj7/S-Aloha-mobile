@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { actionsFor, canEdit, canRemoveComment, changesFor, createOf, DEFAULT_TRANSITIONS, editChanges, EMPTY_INCIDENT, formOf, isEdited, isMine, majorNotice, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
+import { actionsFor, canEdit, quickActionFor, canRemoveComment, changesFor, createOf, DEFAULT_TRANSITIONS, editChanges, EMPTY_INCIDENT, formOf, isEdited, isMine, majorNotice, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
 
 const incident = {
   id: 7, reference: 'INC-2026-0007', title: 'VPN down', description: 'Since 8 am', status: 'En cours', priority: 'P2',
@@ -240,4 +240,14 @@ test('who removes a comment: its author, whatever the case of the account, or an
   assert.equal(canRemoveComment({ author: 'someone' }, { ...manager, role: 'Admin' }), true);
   assert.equal(canRemoveComment({ author: '' }, me), false);
   assert.equal(canRemoveComment({ author: 'demo.user' }, null), false);
+});
+
+test('the register offers to take an open incident not already the user\'s', () => {
+  assert.equal(quickActionFor({ ...incident, status: 'Nouveau' }, me)?.label, 'Take it');
+  assert.equal(quickActionFor(incident, me)?.label, 'Assign to me');
+  assert.equal(quickActionFor({ ...incident, ownerType: 'User', ownerId: 'demo.user' }, me), null);
+  assert.equal(quickActionFor({ ...incident, status: 'Résolu' }, me), null);
+  assert.equal(quickActionFor(incident, null), null);
+  // Taking a new incident from the register starts it, as on its screen.
+  assert.deepEqual(changesFor(quickActionFor({ ...incident, status: 'Nouveau' }, me).key, { ...incident, status: 'Nouveau' }, me).status, 'En cours');
 });

@@ -16,7 +16,7 @@ The following features are already implemented:
 - Session restoration at launch, validated through `GET /api/auth/me`.
 - Warning on the home screen in the last 30 minutes of the session, from the expiry its token carries (the `exp` claim of the JWT), with "Sign in again"; the end of the session on the account screen.
 - Sign-out through `POST /api/auth/logout`.
-- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), a person or a team of the directory it is assigned to (`owner`), status filter, order (newest first, priority, status); filters and order are applied by the API and kept while an incident is open. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
+- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), a person or a team of the directory it is assigned to (`owner`), status filter, order (newest first, priority, status); filters and order are applied by the API and kept while an incident is open. An open incident that is not the user's can be taken from the list ("Take it", which starts a new one, or "Assign to me"), without opening it. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
 - Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them. One's own comment removed after a confirmation (`DELETE /api/comments/{id}`; any comment for an admin), on every record.
 - Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several); declared major at once by a manager. Reference, status, priority and due times come from the API.
@@ -66,7 +66,7 @@ The following features are already implemented:
 ### Incident Details
 
 ### Quick Actions
-- Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).
+- Other actions from the register, without opening the incident (taking it from the register; ownership, status, reopening and closing from the incident screen: done).
 
 ### Dashboard
 - The other lists of the web console (`GET /api/console`: corrective actions overdue, follow-ups, configuration items to verify...) and the other tabs of the reporting (indicators, counters of incidents, requests, problems and changes: done).

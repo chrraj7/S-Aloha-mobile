@@ -111,6 +111,14 @@ export function actionsFor(incident: Incident, me: SessionUser | null, transitio
   return actions;
 }
 
+/**
+ * The action the register offers on an incident without opening it: taking it ("Take it" on a new
+ * incident, which starts it; "Assign to me" otherwise), or nothing. The API decides, as on the
+ * incident screen.
+ */
+export const quickActionFor = (incident: Incident, me: SessionUser | null): IncidentAction | null =>
+  actionsFor(incident, me, DEFAULT_TRANSITIONS).find((action) => action.key === 'take') ?? null;
+
 /** A person or a group of the directory (`GET /api/directory/search`). */
 export type Assignee = { id: string; displayName: string; type: string };
 
