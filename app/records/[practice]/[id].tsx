@@ -9,9 +9,9 @@ import { LinksSection } from '../../../src/linksSection';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { loadOrganisation } from '../../../src/organisation';
 import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
-import { RequestActions } from '../../../src/requestActions';
+import { RequalifyPanel, RequestActions } from '../../../src/requestActions';
 import { RequestTasks, SatisfactionForm } from '../../../src/requestTasks';
-import { canRate, DEFAULT_REQUEST_TRANSITIONS, isTaskOpen, type RequestTask } from '../../../src/requestUpdate';
+import { canRate, canRequalify, DEFAULT_REQUEST_TRANSITIONS, isTaskOpen, type RequestTask } from '../../../src/requestUpdate';
 import { canRemoveComment } from '../../../src/incidentUpdate';
 import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
@@ -126,6 +126,7 @@ export default function RecordScreen() {
                 onChanged={(saved) => { setRecord(saved); api.requestTasks(saved.id).then((list) => { if (mounted.current && Array.isArray(list)) setTasks(list); }, () => {}); }}
               />
             ) : null}
+            {handled && canRequalify(record, me) ? <RequalifyPanel failure={failure} onRequalified={setRecord} record={record} /> : null}
             {handled && canRate(record, me) ? <SatisfactionForm failure={failure} onRated={setRecord} requestId={record.id} /> : null}
             {handled ? (
               <RequestTasks

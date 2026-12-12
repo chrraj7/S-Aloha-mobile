@@ -35,7 +35,8 @@ The following features are already implemented:
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list; for the user, or for a person found in the directory, who is told when it is approved, rejected or fulfilled. The API takes the requested item, the due time, the owner group and the tasks from the model.
 - The affected user of an incident, when reporting or editing it: a person found in the directory.
-- Tasks of a service request (`/api/requests/{id}/tasks`): open and total count, start, done, cancel, reopen while the request is not finished, add a task to an approved or running request.
+- Tasks of a service request (`/api/requests/{id}/tasks`): open and total count, start, done, cancel, reopen while the request is not finished, add a task to an approved or running request, give an open task to a person or a group of the directory.
+- Requalifying a submitted or approved request as an incident or a change, by its requester or a manager, with the reason (`POST /api/requests/{id}/requalify`, S-Aloha rule REQ-12): the API creates the record, links it and cancels the request; the new record opens.
 - Satisfaction survey of a closed request (`POST /api/requests/{id}/satisfaction`), for its requester or beneficiary: score from 1 to 5 and a comment.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
 - Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
@@ -69,7 +70,7 @@ The following features are already implemented:
 - Counters for problems and changes; what the user's role is asked to do, as the web console lists it (`GET /api/console`; counters of incidents and requests, with their filtered views: done).
 
 ### Other ITIL Objects
-- Assign a task to someone (owner of a task); requalify a request as an incident or a change (`POST /api/requests/{id}/requalify`) (submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and satisfaction: done).
+- (Service requests: submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and their owners, requalifying, satisfaction: done.)
 - Act on problems and changes; show a problem's analyses and corrective actions (reading problems and changes: done).
 - Respect S-Aloha server workflows and business rules.
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { api } from './api';
+import { DirectorySearch } from './directorySearch';
 import { labelOf } from './labels';
 import type { PracticeRecord } from './practices';
 import { canAddTask, isTaskOpen, taskMovesFor, type RequestTask } from './requestUpdate';
@@ -21,6 +22,8 @@ export function RequestTasks({ requestId, requestStatus, tasks, onChanged, failu
   const [busy, setBusy] = useState<number | 'new' | null>(null);
   const [error, setError] = useState('');
   const [title, setTitle] = useState('');
+  /** The task whose owner is being chosen in the directory. */
+  const [assigning, setAssigning] = useState<number | null>(null);
   const adding = canAddTask(requestStatus);
   if (tasks.length === 0 && !adding) return null;
   const open = tasks.filter(isTaskOpen).length;
@@ -31,6 +34,7 @@ export function RequestTasks({ requestId, requestStatus, tasks, onChanged, failu
     try {
       onChanged(await call());
       if (key === 'new') setTitle('');
+      setAssigning(null);
     } catch (e) {
       const message = await failure(e);
       if (message !== null) setError(message);
@@ -60,8 +64,16 @@ export function RequestTasks({ requestId, requestStatus, tasks, onChanged, failu
                     <Text style={[styles.buttonText, move.primary && styles.primaryText]}>{move.label}</Text>
                   </Pressable>
                 ))}
+                {isTaskOpen(task) ? (
+                  <Pressable accessibilityLabel={`Assign the task: ${task.title}`} accessibilityRole="button" disabled={busy !== null} onPress={() => setAssigning(assigning === task.id ? null : task.id)} style={[styles.button, assigning === task.id && styles.selected, busy !== null && styles.dim]}>
+                    <Text style={styles.buttonText}>Assign…</Text>
+                  </Pressable>
+                ) : null}
                 {busy === task.id ? <ActivityIndicator color={colors.accentBlue} /> : null}
               </View>
+            ) : null}
+            {assigning === task.id && moves.length ? (
+              <DirectorySearch failure={failure} label="Assign the task to" onChoose={(owner) => void run(task.id, () => api.assignRequestTask(requestId, task, owner))} selected={null} />
             ) : null}
           </View>
         );
@@ -113,6 +125,7 @@ export function SatisfactionForm({ requestId, onRated, failure }: { requestId: n
 }
 
 const styles = StyleSheet.create({
+  selected: { borderColor: colors.focus },
   section: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.card, borderWidth: 1, gap: 8, marginTop: 14, padding: 15 },
   sectionTitle: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, fontWeight: '700', letterSpacing: 1.1 },
   muted: { color: colors.tertiary, fontFamily: typography.body, fontSize: 12, lineHeight: 17 },

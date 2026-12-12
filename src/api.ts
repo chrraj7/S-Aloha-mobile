@@ -6,7 +6,7 @@ import { inboxOf } from './notifications';
 import { hitsOf, type Resolved } from './search';
 import type { Practice, PracticeRecord } from './practices';
 import type { SortKey } from './register';
-import { newRequestOf, newTaskOf, requestUpdateOf, taskUpdateOf, type CatalogItem, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
+import { newRequestOf, newTaskOf, requalifyOf, requestUpdateOf, taskOwnerOf, taskUpdateOf, type CatalogItem, type RequalifyTarget, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
 export { ApiError, type Page };
@@ -182,6 +182,14 @@ export const api = {
   /** Moves a task to a status; its title and owner are sent as they are. */
   moveRequestTask: (id: number, task: RequestTask, status: string) =>
     authorized<RequestTask>(`/requests/${id}/tasks/${task.id}`, { method: 'PUT', body: JSON.stringify(taskUpdateOf(task, status)) }),
+
+  /** Gives a task to a person or a group of the directory; its title and status are sent as they are. */
+  assignRequestTask: (id: number, task: RequestTask, owner: Assignee) =>
+    authorized<RequestTask>(`/requests/${id}/tasks/${task.id}`, { method: 'PUT', body: JSON.stringify(taskOwnerOf(task, owner)) }),
+
+  /** Requalifies a request as an incident or a change (REQ-12): the API creates it, links it and cancels the request with the reason. */
+  requalifyRequest: (id: number, target: RequalifyTarget, reason: string) =>
+    authorized<{ request: PracticeRecord; target: { type: string; id: number; reference: string } }>(`/requests/${id}/requalify`, { method: 'POST', body: JSON.stringify(requalifyOf(target, reason)) }),
 
   /** Adds a task to do to an approved or running request. */
   addRequestTask: (id: number, title: string) => authorized<RequestTask>(`/requests/${id}/tasks`, { method: 'POST', body: JSON.stringify(newTaskOf(title)) }),
