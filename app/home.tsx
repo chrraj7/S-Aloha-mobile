@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, type Incident, type IncidentFilter, type Organisation } from '../src/api';
+import { api, type Incident, type IncidentFilter, type Organisation, type SessionUser } from '../src/api';
+import { countLabel, tilesFor, type Tile } from '../src/dashboard';
 import { BrandMark } from '../src/brandMark';
 import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone } from '../src/labels';
 import { loadOrganisation, shortNameOf, SOURCE_URL } from '../src/organisation';
@@ -28,6 +29,8 @@ export default function HomeScreen() {
   const failure = useApiFailure();
   const [org, setOrg] = useState<Organisation | null>(null);
   const [displayName, setDisplayName] = useState('');
+  const [me, setMe] = useState<SessionUser | null>(null);
+  const [counts, setCounts] = useState<Record<string, number | null>>({});
 
   // Filters: they stay as they are while an incident is open, the screen remaining in the stack.
   const [text, setText] = useState('');
@@ -77,7 +80,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     void loadOrganisation().then(setOrg);
-    api.me().then((me) => setDisplayName(me.displayName || me.username), () => { /* the list reports the failure */ });
+    api.me().then((user) => { setMe(user); setDisplayName(user.displayName || user.username); }, () => { /* the list reports the failure */ });
   }, []);
 
   async function more() {
@@ -104,6 +107,24 @@ export default function HomeScreen() {
   const filtered = !!search || view !== 'all' || !!status;
   function reset() { setText(''); setSearch(''); setView('all'); setStatus(''); }
 
+  // The counters: each is the total of a filtered register. One that fails shows a dash; the list reports the failure.
+  const tiles = useMemo(() => tilesFor(me), [me]);
+  const countAll = useCallback(() => {
+    for (const tile of tiles) {
+      api.count(tile.path, tile.params).then(
+        (total) => setCounts((current) => ({ ...current, [tile.key]: total })),
+        () => setCounts((current) => ({ ...current, [tile.key]: null })),
+      );
+    }
+  }, [tiles]);
+  useFocusEffect(countAll);
+
+  function open(tile: Tile) {
+    const target = tile.target;
+    if (target.register === 'incidents') { setText(''); setSearch(''); setView(target.view); setStatus(target.status); return; }
+    router.push({ pathname: '/records/[practice]', params: { practice: 'requests', status: target.status, mine: target.mine ? '1' : '0' } });
+  }
+
   const header = (
     <View>
       <View style={styles.header}>
@@ -115,6 +136,17 @@ export default function HomeScreen() {
           </View>
         </View>
         <Pressable accessibilityRole="button" hitSlop={8} onPress={logout} style={styles.logout}><Text style={styles.logoutText}>Sign out</Text></Pressable>
+      </View>
+      <View accessibilityLabel="Counters" style={styles.tiles}>
+        {tiles.map((tile) => {
+          const count = counts[tile.key];
+          return (
+            <Pressable accessibilityLabel={`${tile.label}: ${countLabel(count)}`} accessibilityRole="button" key={tile.key} onPress={() => open(tile)} style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+              <Text style={[styles.tileCount, !!count && styles[tile.tone]]}>{countLabel(count)}</Text>
+              <Text numberOfLines={2} style={styles.tileLabel}>{tile.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
       <View style={styles.practices}>
         {OTHER_PRACTICES.map((p) => (
@@ -180,7 +212,7 @@ export default function HomeScreen() {
         keyExtractor={(incident) => String(incident.id)}
         ListFooterComponent={footer}
         ListHeaderComponent={header}
-        refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => void load('refresh')} refreshing={refreshing} tintColor={colors.accentBlue} />}
+        refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => { void load('refresh'); countAll(); }} refreshing={refreshing} tintColor={colors.accentBlue} />}
         renderItem={({ item }) => <IncidentCard incident={item} onPress={() => router.push({ pathname: '/incident/[id]', params: { id: String(item.id) } })} />}
       />
     </SafeAreaView>
@@ -219,6 +251,13 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontFamily: typography.display, fontSize: 19, fontWeight: '500', marginTop: 2 },
   logout: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
   logoutText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
+  tile: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.card, borderWidth: 1, flexBasis: '30%', flexGrow: 1, minHeight: 76, paddingHorizontal: 12, paddingVertical: 10 },
+  tileCount: { color: colors.secondary, fontFamily: typography.display, fontSize: 24, fontWeight: '500' },
+  tileLabel: { color: colors.tertiary, fontFamily: typography.body, fontSize: 11, lineHeight: 15, marginTop: 2 },
+  info: { color: colors.accentBlue },
+  warning: { color: colors.accentAmber },
+  danger: { color: colors.accentRed },
   practices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
   practice: { borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
   practiceText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },

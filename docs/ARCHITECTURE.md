@@ -34,7 +34,7 @@ app/index.tsx ──────────────────────
 - `app/_layout.tsx` configures the global Stack navigator, the dark screen background, and the light status bar.
 - `app/index.tsx` starts loading the organisation, reads the stored token and redirects to `/home` or `/login`.
 - `app/login.tsx` collects credentials, calls `api.login`, stores the token, then replaces the route with `/home`. When the organisation has set its identity, the screen is co-branded: its logo and name, "with S-Aloha", its sign-in message and its support contact (mail, phone and link actions).
-- `app/home.tsx` is the incident register, and allows logout. Search (reference or title), one view (all, mine, major, SLA at risk) and a status filter are sent to the API, which applies them; the list loads 20 incidents, then 20 more on request, and shows how many of the total are loaded. The filters stay while an incident is open; coming back refreshes the list in place. Only the answer to the latest request is shown.
+- `app/home.tsx` is the incident register, with the counters above it, and allows logout. Search (reference or title), one view (all, mine, major, SLA at risk) and a status filter are sent to the API, which applies them; the list loads 20 incidents, then 20 more on request, and shows how many of the total are loaded. The filters stay while an incident is open; coming back refreshes the list in place. Only the answer to the latest request is shown.
 - `app/incident/[id].tsx` shows one incident: status and SLA state, actions, description, assignment, classification, times, resolution and comments, with a form to add one. An incident that does not exist or is outside the user's perimeters is the same HTTP 404. Comments that fail to load leave the incident readable.
 - `app/incident/new.tsx` reports an incident. Services in service, active categories and the account's perimeters are read from the API; a list that is empty or cannot be read leaves its field out, and the perimeter is asked only when the account has several. The created incident replaces the form in the stack.
 - `app/incident/edit/[id].tsx` edits an open incident with the same form (`src/incidentForm.tsx`), without the perimeter. Coming back, the incident screen loads again in place.
@@ -53,6 +53,10 @@ The signed-in functions of `api` retrieve the token from session storage before 
 The register is read one page at a time (`page`, `size`), its total from the `X-Total-Count` header. An S-Aloha version without pagination ignores `page` and returns the whole register: the page is then cut in the app.
 
 The closed values of the API (statuses, SLA states, impact, urgency, channels, resolution codes) are French words. The app sends and compares them as they are; `src/labels.ts` gives their English labels, and a value it does not know is shown unchanged.
+
+## Counters
+
+`src/dashboard.ts` lists the counters of the home screen. A counter is the total of a register filtered by the API: one row is asked (`page=1&size=1`) and `X-Total-Count` is read, so nothing is computed in the app. Its target carries the same filters, so the number and the list it opens always agree: a counter of incidents sets the view and the status of the register below it; a counter of requests opens their register with its filters preset by route parameters (an unknown status in the address is ignored). "Requests to approve" is shown to manager and admin roles. The counters are read again each time the home screen comes to the front and on pull to refresh; one that fails shows a dash.
 
 ## Other Practices
 

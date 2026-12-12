@@ -20,6 +20,7 @@ The following features are already implemented:
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine" and status filter, one page at a time; record with its fields, times and comments.
 - Handling a service request through `PUT /api/requests/{id}`: approve, reject with its reason, take it and start, mark as fulfilled, contest with a reason, confirm closure, cancel after a confirmation. Offered from the status graph of the API (`GET /api/requests/transitions`), the role and who the request belongs to; the API decides.
+- Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list. The API takes the requested item, the due time, the owner group and the tasks from the model.
 - The affected user of an incident, when reporting or editing it: a person found in the directory.
 - Tasks of a service request (`/api/requests/{id}/tasks`): open and total count, start, done, cancel, reopen while the request is not finished, add a task to an approved or running request.
@@ -61,11 +62,8 @@ The following features are already implemented:
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).
 
 ### Dashboard
-- Number of open, urgent, and overdue incidents.
-- Incidents assigned to the current user.
-- Incidents near an SLA breach.
-- Volume trends and key indicators.
-- Links to the corresponding filtered views.
+- Volume trends and key indicators (the reporting of S-Aloha, `GET /api/reports/dashboard`).
+- Counters for problems and changes; what the user's role is asked to do, as the web console lists it (counters of incidents and requests, with their filtered views: done).
 
 ### Other ITIL Objects
 - Submit a request for someone else; assign a task to someone; requalify a request as an incident or a change (submitting, approving, fulfilling, contesting, confirming, cancelling, tasks and satisfaction: done).
@@ -117,7 +115,6 @@ The following features are already implemented:
 - Navigation tailored to frequently used screens.
 - Navigate to users or teams from relevant screens.
 - Persist settings across sessions.
-- Provide direct links to filtered lists from the dashboard.
 
 ## 6. Mobile Quality
 
