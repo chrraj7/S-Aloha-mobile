@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, type Incident, type IncidentFilter, type Organisation, type SessionUser } from '../src/api';
+import { api, currentServer, type Incident, type IncidentFilter, type Organisation, type SessionUser } from '../src/api';
+import { checkedHome, keptOf, withHome } from '../src/filterMemory';
+import { readKeptFilters, writeKeptFilters } from '../src/filterStore';
 import { countLabel, tilesFor, type Tile } from '../src/dashboard';
 import { BrandMark } from '../src/brandMark';
 import { INCIDENT_STATUSES, isOpen, labelOf, priorityTone, SLA, slaTone } from '../src/labels';
@@ -39,11 +41,15 @@ export default function HomeScreen() {
   // Filters: they stay as they are while an incident is open, the screen remaining in the stack.
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
-  const [views, setViews] = useState<Views>(NO_VIEWS);
-  const [status, setStatus] = useState('');
-  const [sort, setSort] = useState<SortKey>('');
+  // The filters kept from the last session on this server (read at once: the first load already uses them).
+  const [initial] = useState(() => checkedHome(keptOf(readKeptFilters(), currentServer()).home, INCIDENT_STATUSES, SORTS.map((s) => s.key)));
+  const [views, setViews] = useState<Views>(initial?.views ?? NO_VIEWS);
+  const [status, setStatus] = useState(initial?.status ?? '');
+  const [sort, setSort] = useState<SortKey>(initial?.sort ?? '');
   /** A person or a group (a team) the incidents are assigned to; "Mine" and an assignee exclude each other. */
-  const [assignee, setAssignee] = useState<Assignee | null>(null);
+  const [assignee, setAssignee] = useState<Assignee | null>(initial?.assignee ?? null);
+  // Kept for the next session; read again first, so that the filters of the other registers stay.
+  useEffect(() => { writeKeptFilters(withHome(keptOf(readKeptFilters(), currentServer()), { views, status, sort, assignee })); }, [assignee, sort, status, views]);
   const [choosingAssignee, setChoosingAssignee] = useState(false);
 
   const [incidents, setIncidents] = useState<Incident[]>([]);

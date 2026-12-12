@@ -17,7 +17,7 @@ The following features are already implemented:
 - Session restoration at launch, validated through `GET /api/auth/me`.
 - Warning on the home screen in the last 30 minutes of the session, from the expiry its token carries (the `exp` claim of the JWT), with "Sign in again"; the end of the session on the account screen.
 - Sign-out through `POST /api/auth/logout`.
-- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), a person or a team of the directory it is assigned to (`owner`), status filter, order (newest first, priority, status); filters and order are applied by the API and kept while an incident is open. An open incident that is not the user's can be taken from the list ("Take it", which starts a new one, or "Assign to me"), without opening it. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
+- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), a person or a team of the directory it is assigned to (`owner`), status filter, order (newest first, priority, status); filters and order are applied by the API, kept while an incident is open, and kept for the next session on the same server (those of every register; the search text is not kept). An open incident that is not the user's can be taken from the list ("Take it", which starts a new one, or "Assign to me"), without opening it. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
 - Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them. One's own comment removed after a confirmation (`DELETE /api/comments/{id}`; any comment for an admin), on every record.
 - Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several); declared major at once by a manager. Reference, status, priority and due times come from the API.
@@ -64,7 +64,7 @@ The following features are already implemented:
 - Add, view, and remove authorized attachments (`/api/attachments`; adding and removing comments, editing resolved and closed incidents, declaring a major incident when reporting it or later, linking a problem, status changes and closing: done).
 
 ### Search and Filtering
-- Keep the filters and the order of each register between sessions (searching by reference or title, combining the views, filtering by status, a person or a team, ordering incidents by priority or status, requests by due date, problems by priority: done; newest first is the default order).
+- (Searching by reference or title, combining the views, filtering by status, a person or a team, ordering incidents by priority or status, requests by due date, problems by priority, keeping the filters and the order between sessions: done; newest first is the default order.)
 
 ### Incident Details
 
@@ -111,7 +111,6 @@ The following features are already implemented:
 - Favorites or pinned incidents.
 - Navigation tailored to frequently used screens.
 - Navigate to users or teams from relevant screens.
-- Persist settings across sessions.
 
 ## 6. Mobile Quality
 
