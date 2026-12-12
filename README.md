@@ -45,9 +45,11 @@ S-Aloha Mobile is an Expo client for finding and reading incidents from an S-Alo
 
 | S-Aloha | Status | Checked |
 |---|---|---|
-| [v1.1.1](https://github.com/chrraj7/S-Aloha/releases/tag/v1.1.1) | Compatible | 2026-12-11 |
+| [v1.1.1](https://github.com/chrraj7/S-Aloha/releases/tag/v1.1.1) | Compatible | 2026-12-12 |
 
-Checked against the parent project's demo stack (`docker-compose.demo.yml`) running the published `v1.1.1` images, by running this app's API client (`src/api.ts`) with Node.js for the three demo accounts (`demo.admin`, `demo.manager`, `demo.user`): sign-in with `returnToken`, session restore through `GET /api/auth/me`, the incident list and the fields the app reads, sign-out, and a wrong password (HTTP 401). Both addresses were checked: the web interface (nginx), recommended outside a development network, and the API port 8080. The screens themselves were not run on a device.
+Checked against the parent project's demo stack (`docker-compose.demo.yml`) running the published `v1.1.1` images, by running this app's API client (`src/api.ts`) with Node.js for the three demo accounts (`demo.admin`, `demo.manager`, `demo.user`): sign-in with `returnToken`, session restore through `GET /api/auth/me`, the incident list and the fields the app reads, sign-out, and a wrong password (HTTP 401). Both addresses were checked: the web interface (nginx), recommended outside a development network, and the API port 8080.
+
+Checked again on 2026-12-12, through the API port, for the register and the incident screen: pages and totals (`page`, `size`, `X-Total-Count`), search, the four views, the status filter, an incident and its comments, an unknown incident (HTTP 404) and a rejected token (HTTP 401), for the three accounts; every closed value of the demo data has its English label. v1.1.1 has no `GET /api/organisation`: times are then shown in the device's time zone. The screens were run in a browser against the parent project's `main` (web export with a session kept in the browser, for that check only), not on a device.
 
 Signing out deletes the token from SecureStore, but S-Aloha does not revoke tokens on the server: a token stays valid until it expires (`Jwt:ExpiryHours`, 8 hours by default), as the parent project's security reference states.
 
