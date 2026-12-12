@@ -55,6 +55,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Change the S-Aloha server on the sign-in screen (typed, or one used before); the new address is tried first, and kept on the device in the secure store.
 - Test the connection from the sign-in and account screens: whether the server answers as an S-Aloha API and how fast, and whether the session is valid; nothing sensitive is shown.
 - See the account, its role, its role on each perimeter (`GET /api/perimeters`), the server and the version of the app; sign out from there.
+- Light and dark themes, following the system or chosen on the account screen.
 - Fit tablets and landscape: every screen keeps a readable width, centred; more counters on a row; the app follows the orientation of the device.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
 - Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
@@ -127,7 +128,7 @@ app.json             Expo configuration and native identifiers
 
 ## Visual Identity
 
-The application has a single dark theme. Its colors follow the S-Aloha palette and are defined in [`src/theme.ts`](src/theme.ts). The mobile emblem is drawn in SVG in [`src/brandMark.tsx`](src/brandMark.tsx).
+The application has a dark theme, the S-Aloha palette, and a light one with the same accents, darkened where needed to keep text readable (contrast of 4.5:1 at least, checked by the tests). It follows the system's appearance, or the one chosen on the account screen, from the next launch. The palettes are in [`src/palette.ts`](src/palette.ts), the choice in [`src/theme.ts`](src/theme.ts). The mobile emblem is drawn in SVG in [`src/brandMark.tsx`](src/brandMark.tsx).
 
 ## Project Status
 

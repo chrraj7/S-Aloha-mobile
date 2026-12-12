@@ -188,7 +188,7 @@ export function LinksSection({ type, id, refreshKey, failure, open = false, isMa
             : 'Same outage: this incident will be resolved with its parent.'}</Text>
           <View style={styles.buttons}>
             <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy || !typed }} disabled={busy || !typed} onPress={() => void submit()} style={({ pressed }) => [styles.button, styles.primary, (busy || !typed || pressed) && styles.dim]}>
-              {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={[styles.buttonText, styles.primaryText]}>{form === 'link' ? 'Link' : 'Attach'}</Text>}
+              {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={[styles.buttonText, styles.primaryText]}>{form === 'link' ? 'Link' : 'Attach'}</Text>}
             </Pressable>
             <Pressable accessibilityRole="button" disabled={busy} onPress={close} style={styles.button}><Text style={styles.buttonText}>Cancel</Text></Pressable>
           </View>
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   button: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 88, paddingHorizontal: 14 },
   buttonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   primary: { backgroundColor: colors.accentBlue, borderColor: colors.accentBlue },
-  primaryText: { color: '#04101f' },
+  primaryText: { color: colors.onAccent },
   danger: { backgroundColor: colors.accentRedSoft, borderColor: colors.accentRed },
   dangerText: { color: colors.accentRed },
   dim: { opacity: 0.6 },

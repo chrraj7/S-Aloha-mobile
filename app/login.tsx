@@ -77,7 +77,7 @@ export default function LoginScreen() {
           <TextInput onChangeText={setPassword} placeholder="Password" placeholderTextColor={colors.tertiary} secureTextEntry style={styles.input} value={password} onSubmitEditing={submit} returnKeyType="go" />
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <Pressable accessibilityRole="button" disabled={busy || !username.trim() || !password} onPress={submit} style={({ pressed }) => [styles.button, (busy || !username.trim() || !password) && styles.disabled, pressed && styles.pressed]}>
-            {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={styles.buttonText}>Sign in</Text>}
+            {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={styles.buttonText}>Sign in</Text>}
           </Pressable>
           <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.source}>Source code · AGPLv3</Text>
         </View>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   label: { color: colors.secondary, fontFamily: typography.body, fontSize: 13, fontWeight: '600', marginBottom: 6, marginTop: 12 },
   input: { backgroundColor: colors.app, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, fontFamily: typography.body, fontSize: 15, paddingHorizontal: 12, paddingVertical: 11 },
   button: { alignItems: 'center', backgroundColor: colors.accentBlue, borderColor: colors.accentBlue, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', marginTop: 20, minHeight: 44 },
-  buttonText: { color: '#04101f', fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
+  buttonText: { color: colors.onAccent, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
   disabled: { opacity: 0.5 }, pressed: { opacity: 0.8 },
   error: { backgroundColor: colors.accentRedSoft, borderColor: colors.accentRed, borderLeftWidth: 3, borderRadius: radius.control, color: colors.text, fontFamily: typography.body, fontSize: 13, marginTop: 12, padding: 10 },
   message: { borderLeftColor: colors.accentBlue, borderLeftWidth: 2, color: colors.text, fontFamily: typography.body, fontSize: 13, lineHeight: 19, marginBottom: 6, paddingLeft: 10 },

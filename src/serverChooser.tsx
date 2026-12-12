@@ -63,7 +63,7 @@ export function ServerChooser({ onChanged }: { onChanged: () => void }) {
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       <View style={styles.row}>
         <Pressable accessibilityRole="button" disabled={busy} onPress={() => void use()} style={({ pressed }) => [styles.button, styles.primary, (busy || pressed) && styles.dim]}>
-          {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={[styles.buttonText, styles.primaryText]}>Use this server</Text>}
+          {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={[styles.buttonText, styles.primaryText]}>Use this server</Text>}
         </Pressable>
         <Pressable accessibilityRole="button" disabled={busy} onPress={() => { setOpen(false); setError(''); }} style={styles.button}><Text style={styles.buttonText}>Cancel</Text></Pressable>
       </View>
@@ -84,6 +84,6 @@ const styles = StyleSheet.create({
   button: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 96, paddingHorizontal: 14 },
   buttonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   primary: { backgroundColor: colors.accentBlue, borderColor: colors.accentBlue },
-  primaryText: { color: '#04101f' },
+  primaryText: { color: colors.onAccent },
   dim: { opacity: 0.6 },
 });

@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   titleRow: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },
   title: { color: colors.text, flexShrink: 1, fontFamily: typography.display, fontSize: 21, fontWeight: '500', lineHeight: 28 },
   create: { alignItems: 'center', backgroundColor: colors.accentBlue, borderRadius: radius.control, justifyContent: 'center', minHeight: 40, paddingHorizontal: 14 },
-  createText: { color: '#04101f', fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
+  createText: { color: colors.onAccent, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   searchRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   search: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, flex: 1, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 9 },
   searchButton: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },

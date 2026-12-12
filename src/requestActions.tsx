@@ -82,7 +82,7 @@ export function RequestActions({ record, me, transitions, onChanged, failure }: 
           ) : null}
           <View style={styles.row}>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => void run(active, valuesOf(active))} style={({ pressed }) => [styles.button, styles.primary, (busy || pressed) && styles.dim]}>
-              {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={[styles.buttonText, styles.primaryText]}>{active.label}</Text>}
+              {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={[styles.buttonText, styles.primaryText]}>{active.label}</Text>}
             </Pressable>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => { setActive(null); setError(''); }} style={styles.button}><Text style={styles.buttonText}>{active.confirm ? 'Keep it' : 'Back'}</Text></Pressable>
           </View>
@@ -142,7 +142,7 @@ export function RequalifyPanel({ record, onRequalified, failure }: {
           <Text style={styles.hint}>S-Aloha creates the {target === 'change' ? 'change' : target === 'incident' ? 'incident' : 'record'} from this request, links them, and cancels the request with this reason.</Text>
           <View style={styles.row}>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => void send()} style={({ pressed }) => [styles.button, styles.primary, (busy || pressed) && styles.dim]}>
-              {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={[styles.buttonText, styles.primaryText]}>Requalify</Text>}
+              {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={[styles.buttonText, styles.primaryText]}>Requalify</Text>}
             </Pressable>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => { setOpen(false); setError(''); }} style={styles.button}><Text style={styles.buttonText}>Cancel</Text></Pressable>
           </View>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   button: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 88, paddingHorizontal: 14 },
   buttonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   primary: { backgroundColor: colors.accentBlue, borderColor: colors.accentBlue },
-  primaryText: { color: '#04101f' },
+  primaryText: { color: colors.onAccent },
   selected: { borderColor: colors.focus },
   dim: { opacity: 0.6 },
   form: { borderTopColor: colors.borderSubtle, borderTopWidth: StyleSheet.hairlineWidth, gap: 8, marginTop: 12, paddingTop: 12 },

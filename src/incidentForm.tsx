@@ -136,7 +136,7 @@ export function IncidentForm({ heading, backLabel, submitLabel, initial, chooseP
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <View style={[styles.row, styles.buttons]}>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => void submit()} style={({ pressed }) => [styles.button, styles.primary, (busy || pressed) && styles.dim]}>
-              {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={[styles.buttonText, styles.primaryText]}>{submitLabel}</Text>}
+              {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={[styles.buttonText, styles.primaryText]}>{submitLabel}</Text>}
             </Pressable>
             <Pressable accessibilityRole="button" disabled={busy} onPress={back} style={styles.button}><Text style={styles.buttonText}>Cancel</Text></Pressable>
           </View>
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   button: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 96, paddingHorizontal: 14 },
   buttonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   primary: { backgroundColor: colors.accentBlue, borderColor: colors.accentBlue },
-  primaryText: { color: '#04101f' },
+  primaryText: { color: colors.onAccent },
   dim: { opacity: 0.6 },
   error: { backgroundColor: colors.accentRedSoft, borderColor: colors.accentRed, borderLeftWidth: 3, borderRadius: radius.control, color: colors.text, fontFamily: typography.body, fontSize: 13, lineHeight: 19, marginTop: 18, padding: 10 },
 });
