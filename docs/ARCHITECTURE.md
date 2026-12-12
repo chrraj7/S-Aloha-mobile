@@ -69,6 +69,10 @@ The closed values of the API (statuses, SLA states, impact, urgency, channels, r
 
 The history of a record is the audit journal of S-Aloha (`GET /api/audit?type=...&id=...`), newest first. It is read on request, from a button at the bottom of the record (`src/historySection.tsx`): one more call that few readers want. The journal names its actions in French and its fields by their API key; `src/history.ts` gives the English wording, writes an unknown key in words, and leaves a French text of the journal as it is (it names analyses and corrective actions). Values are shown with the labels of `src/labels.ts`, times in the organisation's time zone, long texts cut. Lines about fields that the API keeps for its own rules are left out. A change made by an optional feature of S-Aloha names it ("via ...").
 
+## My Work
+
+`app/work.tsx` shows the lists of the web console (`GET /api/console?limit=5`, five rows and the total of each list): what is assigned or due to the user, then, for a manager, the steering lists. `src/work.ts` reads them whatever their shape (a record named by type and id with a reason, a problem, or a corrective action that opens the problem it belongs to), keeps the lists that hold something in the console's order, words the fixed reasons in English and leaves those with a date or a count as written. Rows of a type the app does not show (projects, improvements, agreements) are listed without opening; a longer list says how many more rows are in the web interface.
+
 ## Back to the Front
 
 `useForeground` (`src/useForeground.ts`) listens to `AppState`: when the app comes back to the front after 30 seconds away at least (`backAfterAway` in `src/foreground.ts`: a call, another app, a locked screen), the home screen reads its list, counters and notifications again, a register its list, an incident or a record itself; a shorter absence changes nothing. Registers show when their list was last read (`formatClock`, in the organisation's time zone).
