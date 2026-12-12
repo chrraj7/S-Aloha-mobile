@@ -33,7 +33,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 ## Features
 
 - Sign in with an Active Directory account through `POST /api/auth/login`.
-- Store the session token with Expo SecureStore.
+- Store the session token with Expo SecureStore; cover the screen when the app leaves the front, so that the app switcher shows no data.
 - Restore the session at launch (`GET /api/auth/me`) and sign out (`POST /api/auth/logout`); warn on the home screen in the last 30 minutes of the session, read from its token, with "Sign in again".
 - See at a glance, on the home screen, how many incidents are new, yours in progress or at risk of an SLA breach, how many requests wait for you, the problems to qualify and changes to authorise (managers) and your scheduled changes; each counter opens its filtered list.
 - Read the indicators of S-Aloha for the last 30 days (`GET /api/reports/dashboard/overview`): health score and what lowers it, key figures, daily volume, open work by priority.
