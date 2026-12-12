@@ -16,7 +16,8 @@ import { DirectorySearch } from '../src/directorySearch';
 import { changesFor, quickActionFor, type Assignee } from '../src/incidentUpdate';
 import { getToken, clearToken } from '../src/session';
 import { expiryOf, minutesLeft, shouldWarn } from '../src/sessionExpiry';
-import { formatInstant } from '../src/time';
+import { formatClock, formatInstant } from '../src/time';
+import { useForeground } from '../src/useForeground';
 import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge, Chip } from '../src/ui';
@@ -56,6 +57,8 @@ export default function HomeScreen() {
   const [choosingAssignee, setChoosingAssignee] = useState(false);
 
   const [incidents, setIncidents] = useState<Incident[]>([]);
+  /** When the list was last read: shown with its count. */
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -77,7 +80,7 @@ export default function HomeScreen() {
     try {
       const result = await api.incidents(filter, 1);
       if (ticket !== latest.current) return;
-      setIncidents(result.items); setTotal(result.total); setPage(1); setError(''); setMoreError('');
+      setIncidents(result.items); setTotal(result.total); setPage(1); setError(''); setMoreError(''); setUpdatedAt(new Date());
     } catch (e) {
       const message = await failure(e);
       if (ticket !== latest.current || message === null) return;
@@ -142,6 +145,8 @@ export default function HomeScreen() {
     getToken().then((token) => { setExpiry(expiryOf(token)); setNow(new Date()); }, () => setExpiry(null));
   }, [tiles]);
   useFocusEffect(countAll);
+  // Back to the front after a call or another app: the list and the counters are read again.
+  useForeground(() => { void load('quiet'); countAll(); });
 
   /** Ends the session now and goes to sign-in: a new session starts there, for its full length. */
   async function signInAgain() {
@@ -266,7 +271,7 @@ export default function HomeScreen() {
         </View>
       ) : (
         <>
-          <Text style={styles.count}>{incidents.length} of {total}{search ? ` for “${search}”` : ''}</Text>
+          <Text style={styles.count}>{incidents.length} of {total}{search ? ` for “${search}”` : ''}{updatedAt ? ` · updated ${formatClock(updatedAt, org?.timeZone ?? null)}` : ''}</Text>
           {unsorted ? <Text accessibilityRole="alert" style={styles.unsorted}>This S-Aloha does not sort its register: incidents are shown newest first.</Text> : null}
         </>
       )}

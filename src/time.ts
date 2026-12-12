@@ -120,3 +120,11 @@ export function formatDay(value: string | Date | null | undefined, zone: string 
   const options = { day: 'numeric', month: 'short', ...(knownZone(zone) ? { timeZone: zone.trim() } : {}) } as const;
   return new Intl.DateTimeFormat(LOCALE, options).format(date);
 }
+
+/** "21:04": the time of an instant in the organisation's zone (the device's without a known zone). */
+export function formatClock(value: string | Date | null | undefined, zone: string | null | undefined): string {
+  const date = instantOf(value);
+  if (!date) return '—';
+  const options = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(knownZone(zone) ? { timeZone: zone.trim() } : {}) } as const;
+  return new Intl.DateTimeFormat(LOCALE, options).format(date);
+}

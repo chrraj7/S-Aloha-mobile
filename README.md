@@ -58,6 +58,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - See the account, its role, its role on each perimeter (`GET /api/perimeters`), the server and the version of the app; sign out from there.
 - Light and dark themes, following the system or chosen on the account screen.
 - Fit tablets and landscape: every screen keeps a readable width, centred; more counters on a row; the app follows the orientation of the device.
+- Read the data again when the app comes back to the front after 30 seconds away (a call, another app); registers say when they were last updated.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
 - Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
 - Send the `Authorization: Bearer` and `X-S-Aloha: 1` headers with API calls.
