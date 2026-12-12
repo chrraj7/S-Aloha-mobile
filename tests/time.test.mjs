@@ -59,3 +59,14 @@ test('distance from now', () => {
   assert.equal(fromNow('2026-12-07T12:00:10Z', now), 'now');
   assert.equal(fromNow(null, now), '');
 });
+
+test('a time typed in the organisation zone, and back', async () => {
+  const { instantFromLocal, localInputOf } = await import('../src/time.ts');
+  assert.equal(instantFromLocal('2026-12-20 22:00', 'Indian/Antananarivo')?.toISOString(), '2026-12-20T19:00:00.000Z');
+  assert.equal(instantFromLocal('2026-07-01T09:30', 'Europe/Paris')?.toISOString(), '2026-07-01T07:30:00.000Z');
+  assert.equal(instantFromLocal('2026-01-15 09:30', 'Europe/Paris')?.toISOString(), '2026-01-15T08:30:00.000Z');
+  assert.equal(localInputOf('2026-12-20T19:00:00Z', 'Indian/Antananarivo'), '2026-12-20 22:00');
+  assert.equal(localInputOf('2026-07-01T07:30:00Z', 'Europe/Paris'), '2026-07-01 09:30');
+  assert.equal(localInputOf(null, 'Europe/Paris'), '');
+  for (const bad of ['', '20/12/2026 22:00', '2026-02-30 10:00', '2026-12-20 24:00', '2026-12-20']) assert.equal(instantFromLocal(bad, 'Europe/Paris'), null, bad);
+});
