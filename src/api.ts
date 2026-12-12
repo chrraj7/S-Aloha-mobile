@@ -62,6 +62,8 @@ export type IncidentFilter = {
   major?: boolean;
   /** SLA at risk or breached. */
   slaAtRisk?: boolean;
+  /** Order of the register; none: newest first. An S-Aloha without `sort` (v1.1.1) keeps newest first. */
+  sort?: 'priority' | 'status';
 };
 
 export type Perimeter = { id: number; name: string; role?: string };
@@ -122,7 +124,7 @@ export const api = {
 
   me: () => authorized<SessionUser>('/auth/me'),
 
-  /** One page of the incident register, most recent first, and the total of the filtered register. */
+  /** One page of the incident register, most recent first unless sorted, and the total of the filtered register. */
   incidents: async (filter: IncidentFilter = {}, page = 1, size = PAGE_SIZE): Promise<Page<Incident>> => {
     const path = `/incidents${query({
       q: filter.q?.trim(),
@@ -130,6 +132,7 @@ export const api = {
       owner: filter.mine ? 'me' : undefined,
       major: filter.major ? 1 : undefined,
       sla: filter.slaAtRisk ? 'risque' : undefined,
+      sort: filter.sort,
       page,
       size,
     })}`;

@@ -11,7 +11,7 @@ The following features are already implemented:
 - Session token storage with Expo SecureStore.
 - Session restoration at launch, validated through `GET /api/auth/me`.
 - Sign-out through `POST /api/auth/logout`.
-- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views (all, mine, major, SLA at risk), status filter; filters are applied by the API and kept while an incident is open.
+- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), status filter, order (newest first, priority, status); filters and order are applied by the API and kept while an incident is open. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
 - Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them.
 - Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several). Reference, status, priority and due times come from the API.
@@ -52,9 +52,7 @@ The following features are already implemented:
 ### Search and Filtering
 - Search by requester or description (reference and title: done; the others need the API to search them).
 - Filter by priority, category, team, or period (status, mine, major, SLA at risk: done).
-- Combine the views (mine and major, for instance).
-- Sort by urgency, date, or due time.
-- View recently opened incidents.
+- Sort by due time, and the other registers by their keys (requests by due date, problems by priority); combining the views, and sorting incidents by priority or status: done; newest first is the default order.
 
 ### Incident Details
 - Open configuration items, services and articles from a link (listed, not opened yet; parent and children, links, linking and attaching: done).
