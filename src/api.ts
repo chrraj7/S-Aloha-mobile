@@ -214,6 +214,9 @@ export const api = {
     return { comments: result.comments ?? [], canWriteNotes: result.canWriteNotes === true };
   },
 
+  /** Removes a comment: its author or an admin. */
+  removeComment: (id: number) => authorized<void>(`/comments/${id}`, { method: 'DELETE' }),
+
   /** The status graph of incidents: for each status, those it can move to. */
   incidentTransitions: () => authorized<Record<string, string[]>>('/incidents/transitions'),
 

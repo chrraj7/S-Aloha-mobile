@@ -15,7 +15,7 @@ import { Chip } from './ui';
  * services in service, active categories, and the account's perimeters when reporting. `onSubmit`
  * sends the form; its failure is shown under the form.
  */
-export function IncidentForm({ heading, backLabel, submitLabel, initial, choosePerimeter, freeService, onSubmit }: {
+export function IncidentForm({ heading, backLabel, submitLabel, initial, choosePerimeter, freeService, offerMajor = false, onSubmit }: {
   heading: string;
   backLabel: string;
   submitLabel: string;
@@ -24,6 +24,8 @@ export function IncidentForm({ heading, backLabel, submitLabel, initial, chooseP
   choosePerimeter: boolean;
   /** Editing only: the service label of the incident when it is not a catalogue service. */
   freeService?: string | null;
+  /** Reporting by a manager: the incident can be declared major at once (S-Aloha rule INC-13). */
+  offerMajor?: boolean;
   onSubmit: (form: NewIncident) => Promise<void>;
 }) {
   const router = useRouter();
@@ -119,6 +121,16 @@ export function IncidentForm({ heading, backLabel, submitLabel, initial, chooseP
 
           <Text style={styles.label}>Security</Text>
           <View style={styles.row}><Chip label="Security incident (cyber)" onPress={() => set({ isSecurity: !form.isSecurity })} selected={form.isSecurity} /></View>
+
+          {offerMajor ? (
+            <>
+              <Text style={styles.label}>Major incident</Text>
+              <View style={styles.row}><Chip label="Declare it major" onPress={() => set({ isMajor: !form.isMajor })} selected={form.isMajor} /></View>
+              <Text style={styles.hint}>{form.isMajor
+                ? 'P1 at once. Its owner will be a person, a manager of its perimeter; it is resolved only once linked to a problem.'
+                : 'A major incident is a manager\'s decision; it can also be declared later, from its actions.'}</Text>
+            </>
+          ) : null}
 
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <View style={[styles.row, styles.buttons]}>

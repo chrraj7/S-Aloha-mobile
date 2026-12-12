@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { actionsFor, changesFor, createOf, DEFAULT_TRANSITIONS, editChanges, EMPTY_INCIDENT, formOf, isEdited, isMine, majorNotice, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
+import { actionsFor, canEdit, canRemoveComment, changesFor, createOf, DEFAULT_TRANSITIONS, editChanges, EMPTY_INCIDENT, formOf, isEdited, isMine, majorNotice, missingFor, missingForNew, needsEscalationReason, updateOf } from '../src/incidentUpdate.ts';
 
 const incident = {
   id: 7, reference: 'INC-2026-0007', title: 'VPN down', description: 'Since 8 am', status: 'En cours', priority: 'P2',
@@ -140,7 +140,7 @@ test('the body of a new incident leaves status, owner and priority to the API', 
 test('the edit form of an incident', () => {
   assert.deepEqual(formOf(incident), {
     title: 'VPN down', description: 'Since 8 am', impact: 'Élevé', urgency: 'Moyenne', category: 'Réseau',
-    serviceId: 3, channel: 'Téléphone', isSecurity: true, perimeterId: 2, callerId: 'a.user', callerDisplayName: 'Alice User',
+    serviceId: 3, channel: 'Téléphone', isSecurity: true, isMajor: false, perimeterId: 2, callerId: 'a.user', callerDisplayName: 'Alice User',
   });
   assert.equal(formOf({ id: 1, category: '  ' }).category, null);
   assert.deepEqual([formOf({ id: 1 }).callerId, formOf({ id: 1, callerId: 'b.tech' }).callerDisplayName], [null, 'b.tech']);
@@ -212,4 +212,32 @@ test('what declaring a major incident does is said first, with the group owner t
   assert.equal(grouped.length, 3);
   assert.match(grouped[2], /group/);
   assert.deepEqual(majorNotice('notMajor', { ...incident, isMajor: true }), ['Its priority goes back to the one its impact and urgency give.']);
+});
+
+test('a manager declares a major incident when reporting it; an edit never changes the mark', () => {
+  assert.equal(createOf({ ...EMPTY_INCIDENT, title: 'Mail down', isMajor: true }).isMajor, true);
+  assert.equal(createOf({ ...EMPTY_INCIDENT, title: 'Mail down' }).isMajor, false);
+  const major = { ...incident, isMajor: true };
+  const opened = formOf(major);
+  assert.equal(opened.isMajor, true);
+  // The form keeps the mark, and the changes never carry it: the incident stays major.
+  assert.equal('isMajor' in editChanges({ ...opened, isMajor: false, title: 'Mail down' }, opened, major), false);
+  assert.equal(isEdited({ ...opened, isMajor: false }, opened), false);
+});
+
+test('who edits an incident: open or resolved, anyone; closed, a manager or an admin (SOC-15)', () => {
+  for (const status of ['Nouveau', 'En cours', 'En attente', 'Résolu']) assert.equal(canEdit({ ...incident, status }, me), true, status);
+  assert.equal(canEdit({ ...incident, status: 'Clos' }, me), false);
+  assert.equal(canEdit({ ...incident, status: 'Clos' }, manager), true);
+  assert.equal(canEdit({ ...incident, status: 'Clos' }, { ...manager, role: 'Admin' }), true);
+  assert.equal(canEdit(incident, null), false);
+});
+
+test('who removes a comment: its author, whatever the case of the account, or an admin', () => {
+  assert.equal(canRemoveComment({ author: 'demo.user' }, me), true);
+  assert.equal(canRemoveComment({ author: 'someone' }, me), false);
+  assert.equal(canRemoveComment({ author: 'someone' }, manager), false);
+  assert.equal(canRemoveComment({ author: 'someone' }, { ...manager, role: 'Admin' }), true);
+  assert.equal(canRemoveComment({ author: '' }, me), false);
+  assert.equal(canRemoveComment({ author: 'demo.user' }, null), false);
 });

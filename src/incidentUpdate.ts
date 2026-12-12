@@ -201,6 +201,8 @@ export type NewIncident = {
   serviceId: number | null;
   channel: string | null;
   isSecurity: boolean;
+  /** Declared major when reported, by a manager (S-Aloha rule INC-13); an edit never changes it (the actions of the incident do). */
+  isMajor: boolean;
   /** `null`: the API takes the user's perimeter when they have only one. */
   perimeterId: number | null;
   /** The affected user (S-Aloha rule INC-05): account name and display name, or `null` for nobody else than the reporter. */
@@ -209,7 +211,7 @@ export type NewIncident = {
 };
 
 export const EMPTY_INCIDENT: NewIncident = {
-  title: '', description: '', impact: 'Moyen', urgency: 'Moyenne', category: null, serviceId: null, channel: null, isSecurity: false, perimeterId: null, callerId: null, callerDisplayName: null,
+  title: '', description: '', impact: 'Moyen', urgency: 'Moyenne', category: null, serviceId: null, channel: null, isSecurity: false, isMajor: false, perimeterId: null, callerId: null, callerDisplayName: null,
 };
 
 /** What is missing before a new incident can be sent, or `null`. `perimeters`: how many the user may choose from. */
@@ -228,7 +230,7 @@ export function createOf(form: NewIncident): IncidentUpdate {
     impact: form.impact, urgency: form.urgency, category: form.category,
     // The API copies the name of the catalogue service.
     affectedService: null, serviceId: form.serviceId,
-    isMajor: false, resolution: null, resolutionCode: null, reopenReason: null, occurredAt: null,
+    isMajor: form.isMajor, resolution: null, resolutionCode: null, reopenReason: null, occurredAt: null,
     perimeterId: form.perimeterId, onHoldReason: null, isSecurity: form.isSecurity, channel: form.channel,
     callerId: form.callerId, callerDisplayName: form.callerId ? form.callerDisplayName ?? form.callerId : null, escalationReason: null,
   };
@@ -240,7 +242,7 @@ export function formOf(incident: Incident): NewIncident {
     title: incident.title ?? '', description: incident.description ?? '',
     impact: incident.impact ?? EMPTY_INCIDENT.impact, urgency: incident.urgency ?? EMPTY_INCIDENT.urgency,
     category: incident.category?.trim() ? incident.category : null, serviceId: incident.serviceId ?? null,
-    channel: incident.channel ?? null, isSecurity: incident.isSecurity === true, perimeterId: incident.perimeterId ?? null,
+    channel: incident.channel ?? null, isSecurity: incident.isSecurity === true, isMajor: incident.isMajor === true, perimeterId: incident.perimeterId ?? null,
     callerId: incident.callerId?.trim() ? incident.callerId : null, callerDisplayName: incident.callerId?.trim() ? incident.callerDisplayName ?? incident.callerId : null,
   };
 }
@@ -277,6 +279,17 @@ export function editChanges(form: NewIncident, opened: NewIncident, current: Inc
 /** `true` when the edited form differs from the one that was opened. */
 export const isEdited = (form: NewIncident, opened: NewIncident) =>
   Object.keys(editChanges(form, opened, { id: 0, serviceId: 1 })).length > 0;
+
+/**
+ * `true` when the user may edit the incident (S-Aloha rule SOC-15): an open or resolved one, as anyone
+ * who handles it; a closed one only as a manager, which the API checks again on its perimeter.
+ */
+export const canEdit = (incident: Incident, me: SessionUser | null): boolean =>
+  !!me && (incident.status !== STATUS.closed || me.role !== 'User');
+
+/** `true` when the user may remove this comment: its author, or an admin (as the API decides). */
+export const canRemoveComment = (comment: { author?: string | null }, me: SessionUser | null): boolean =>
+  !!me && (me.role === 'Admin' || same(comment.author, me.username));
 
 /** Longest comment the API accepts. */
 export const COMMENT_MAX = 4000;
