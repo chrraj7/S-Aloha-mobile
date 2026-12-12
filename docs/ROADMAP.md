@@ -28,6 +28,7 @@ The following features are already implemented:
 - History of an incident, a request, a problem or a change (`GET /api/audit`), read on request: field, old and new value, reason, time, author, and what made the change when it was not a person.
 - Links of an incident, a request, a problem or a change (`GET /api/links`), in both directions, grouped by type; for an incident, its parent and its children first (`GET /api/incidents/{id}/family`). An incident, a request, a problem or a change opens from there; a record of a perimeter the user does not see shows as such.
 - Linking a record by its reference (`POST /api/links`) and removing a link after a confirmation (`DELETE /api/links/{id}`); attaching an open incident to a parent, detaching it after a confirmation (`PUT /api/incidents/{id}/parent`). A major incident without a linked problem says it cannot be resolved so.
+- Similar cases of an incident, a problem or an article (`GET /api/search/similar`: resolved incidents, known errors and resolved problems, published articles), those not linked yet, each opened or linked in one tap.
 - Knowledge articles (`/api/knowledge`), read and linked: register with search, "mine", status and order; the article with its content, keywords, version, publication and next review (a calendar date, shown as entered).
 - Search screen: a reference opens its record (`GET /api/links/resolve`); words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents).
 - Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
@@ -62,7 +63,6 @@ The following features are already implemented:
 
 ### Incident Details
 - Open configuration items and services from a link (listed, not opened yet; articles, parent and children, links, linking and attaching: done).
-- Link from the similar cases the API suggests (`GET /api/search/similar`), rather than a typed reference.
 
 ### Quick Actions
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).

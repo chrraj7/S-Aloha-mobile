@@ -26,3 +26,15 @@ export function snippetOf(text: string | null | undefined, max = 220): string {
   const flat = (text ?? '').replace(/\s+/g, ' ').trim();
   return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
 }
+
+/** Types of records the API finds similar cases for (`GET /api/search/similar`): those it indexes. */
+const SIMILAR_TYPES = new Set(['incident', 'problem', 'article']);
+
+/** `true` when the API can suggest similar cases for this type of record. */
+export const suggestsSimilar = (type: string): boolean => SIMILAR_TYPES.has(type);
+
+/** The similar cases not linked yet to the record (a link in either direction counts). */
+export function unlinked(hits: SearchHit[], links: { type: string; id: number }[]): SearchHit[] {
+  const known = new Set(links.map((link) => `${link.type}:${link.id}`));
+  return hits.filter((hit) => !known.has(`${hit.type}:${hit.id}`));
+}
