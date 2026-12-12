@@ -41,6 +41,9 @@ const LABELS: Record<string, string> = {
   // Changes.
   'Demandé': 'Requested', 'Évalué': 'Assessed', 'Autorisé': 'Authorised', 'Rejeté': 'Rejected', 'Planifié': 'Scheduled', 'Mis en œuvre': 'Implemented',
   Standard: 'Standard', Normal: 'Normal', Urgent: 'Emergency', 'Réussi': 'Successful', 'Échoué': 'Failed',
+  // Configuration items, services and knowledge articles, as linked records show them.
+  'En service': 'In service', 'Hors service': 'Out of service', 'Retiré': 'Retired', 'En conception': 'In design',
+  Brouillon: 'Draft', 'Publié': 'Published', 'Archivé': 'Archived',
   // Comment visibility.
   Public: 'Public', Note: 'Work note',
 };

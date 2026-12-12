@@ -21,6 +21,7 @@ The following features are already implemented:
 - Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine" and status filter, one page at a time; record with its fields, times and comments.
 - Handling a service request through `PUT /api/requests/{id}`: approve, reject with its reason, take it and start, mark as fulfilled, contest with a reason, confirm closure, cancel after a confirmation. Offered from the status graph of the API (`GET /api/requests/transitions`), the role and who the request belongs to; the API decides.
 - History of an incident, a request, a problem or a change (`GET /api/audit`), read on request: field, old and new value, reason, time, author, and what made the change when it was not a person.
+- Links of an incident, a request, a problem or a change (`GET /api/links`), in both directions, grouped by type; for an incident, its parent and its children first (`GET /api/incidents/{id}/family`). An incident, a request, a problem or a change opens from there; a record of a perimeter the user does not see shows as such.
 - Account screen: name, account, role, organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list. The API takes the requested item, the due time, the owner group and the tasks from the model.
@@ -46,7 +47,6 @@ The following features are already implemented:
 - Remove one's own comment (adding public comments and work notes: done).
 - Declare a major incident, link a problem (status changes and closing: done).
 - Add, view, and remove authorized attachments.
-- Review the change history.
 
 ### Search and Filtering
 - Search by requester or description (reference and title: done; the others need the API to search them).
@@ -56,8 +56,9 @@ The following features are already implemented:
 - View recently opened incidents.
 
 ### Incident Details
-- Display the parent and child incidents.
-- Display related requests, problems, or changes.
+- Attach an incident to a parent, detach it (displaying the parent and child incidents: done).
+- Link and unlink a record by its reference (displaying the linked requests, problems, changes and other records: done).
+- Open configuration items, services and articles from a link (listed, not opened yet).
 
 ### Quick Actions
 - Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).
@@ -69,7 +70,6 @@ The following features are already implemented:
 ### Other ITIL Objects
 - Submit a request for someone else; assign a task to someone; requalify a request as an incident or a change (submitting, approving, fulfilling, contesting, confirming, cancelling, tasks and satisfaction: done).
 - Act on problems and changes; show a problem's analyses and corrective actions (reading problems and changes: done).
-- Display relationships between incidents, problems, and changes.
 - Respect S-Aloha server workflows and business rules.
 
 ## 2. Authentication and Account

@@ -46,6 +46,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Submit a service request (`POST /api/requests`): a model of the request catalogue, or a need it does not list.
 - Handle a service request (`PUT /api/requests/{id}`): approve or reject with a reason (managers), take it and start, mark as fulfilled, contest with a reason or confirm closure (requester), cancel. Its tasks: start, done, cancel, reopen, add one. Its satisfaction survey, for the requester, once it is closed. Problems and changes are read-only.
 - Read the history of an incident, a request, a problem or a change (`GET /api/audit`): who changed what, when.
+- See what a record is linked to (`GET /api/links`): the parent and the child incidents of an outage (`GET /api/incidents/{id}/family`), and the incidents, problems, changes, requests and other records linked to it; an incident, a request, a problem or a change opens from there.
 - See the account, its role, the server and the version of the app; sign out from there.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
 - Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
@@ -107,7 +108,7 @@ The CI runs `doctor` offline (`EXPO_OFFLINE=1`): it checks the packages against 
 ```text
 app/                 Expo Router routes: entry, login, home (incident register), account, incident, new and edited incident, other practices (register, record), new request, and layout
 src/                 API client, secure session, times, labels, shared components, brand mark, and theme
-tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history)
+tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links)
 assets/              Brand resources (SVG emblem shown in this README)
 docs/                Architecture, contribution guide, security policy, and roadmap
 .github/workflows/   CI (build, DCO, workflows, dependency review, hygiene), CodeQL, comments

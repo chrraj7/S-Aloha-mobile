@@ -1,6 +1,7 @@
 import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
 import type { HistoryEntry } from './history';
+import { familyOf, type LinkedRecord } from './links';
 import type { Practice, PracticeRecord } from './practices';
 import { newRequestOf, newTaskOf, requestUpdateOf, taskUpdateOf, type CatalogItem, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
@@ -183,6 +184,15 @@ export const api = {
 
   /** The history of a record, newest first: the lines of the audit journal about it. */
   history: (type: string, id: number) => authorized<HistoryEntry[]>(`/audit${query({ type, id })}`),
+
+  /** Records linked to a record, in either direction; those of a perimeter the user does not see are marked `hidden`. */
+  links: async (type: string, id: number) => {
+    const list = await authorized<LinkedRecord[]>(`/links${query({ type, id })}`);
+    return Array.isArray(list) ? list : [];
+  },
+
+  /** The parent and the children of an incident (one outage), those the user sees. */
+  incidentFamily: async (id: number) => familyOf(await authorized<unknown>(`/incidents/${id}/family`)),
 
   /** Comments of a record, oldest first: the public ones, and the work notes when the user may read them. */
   comments: async (incidentId: number, type = 'incident') => {

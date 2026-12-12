@@ -17,11 +17,11 @@ app/index.tsx ──────────────────────
                                ├── /api/auth/me
                                ├── /api/auth/logout
                                ├── /api/incidents (register, one page; create), /api/incidents/{id} (read, update)
-                               ├── /api/incidents/transitions
+                               ├── /api/incidents/transitions, /api/incidents/{id}/family
                                ├── /api/requests (register, record, create, update, transitions, tasks, satisfaction)
                                ├── /api/request-catalog
                                ├── /api/problems, /api/changes (register, record; read-only)
-                               ├── /api/comments (read, add), /api/audit
+                               ├── /api/comments (read, add), /api/audit, /api/links
                                ├── /api/perimeters, /api/categories, /api/services, /api/directory/search
                                └── /api/organisation (+ /logo), no session
                                     │
@@ -62,6 +62,10 @@ The closed values of the API (statuses, SLA states, impact, urgency, channels, r
 ## History
 
 The history of a record is the audit journal of S-Aloha (`GET /api/audit?type=...&id=...`), newest first. It is read on request, from a button at the bottom of the record (`src/historySection.tsx`): one more call that few readers want. The journal names its actions in French and its fields by their API key; `src/history.ts` gives the English wording, writes an unknown key in words, and leaves a French text of the journal as it is (it names analyses and corrective actions). Values are shown with the labels of `src/labels.ts`, times in the organisation's time zone, long texts cut. Lines about fields that the API keeps for its own rules are left out. A change made by an optional feature of S-Aloha names it ("via ...").
+
+## Links
+
+A record shows what it is linked to, in a section above its comments (`src/linksSection.tsx`), read with the record and again whenever it is (pull to refresh, coming back to an incident, a status change of the incident). Links are read in both directions (`GET /api/links?type=...&id=...`). For an incident, its parent and its children come first (`GET /api/incidents/{id}/family`): one outage, where resolving the parent resolves its open children (S-Aloha rule INC-16). `src/links.ts` groups the linked records by type, incidents, problems, changes and requests first, and says where each one opens: an incident in its screen, a request, a problem or a change in the record screen of its practice. The other types (configuration items, services, articles, agreements...) are listed without opening, since the app has no screen for them yet. A record of a perimeter the user does not see shows as such, without its reference or title (S-Aloha rule PER-08). When the links fail, the record stays readable and the section says why; an expired session returns to sign-in.
 
 ## Other Practices
 

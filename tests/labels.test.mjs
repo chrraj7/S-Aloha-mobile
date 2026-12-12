@@ -29,3 +29,9 @@ test('open and done statuses', () => {
   assert.equal(isOpen(STATUS.resolved), false);
   assert.equal(isOpen(STATUS.closed), false);
 });
+
+test('statuses of the other records a link can show: configuration items, services, articles', () => {
+  for (const value of ['Planifié', 'En service', 'Hors service', 'Retiré', 'En conception', 'Brouillon', 'Publié', 'Archivé']) assert.notEqual(labelOf(value), value, value);
+  assert.equal(labelOf('En service'), 'In service');
+  assert.equal(labelOf('Publié'), 'Published');
+});

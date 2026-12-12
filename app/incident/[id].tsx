@@ -6,6 +6,7 @@ import { api, ApiError, type Comment, type Incident, type SessionUser } from '..
 import { HistorySection } from '../../src/historySection';
 import { CommentForm, IncidentActions } from '../../src/incidentActions';
 import { DEFAULT_TRANSITIONS } from '../../src/incidentUpdate';
+import { LinksSection } from '../../src/linksSection';
 import { isOpen, labelOf, priorityTone, slaTone, STATUS } from '../../src/labels';
 import { loadOrganisation } from '../../src/organisation';
 import { useApiFailure } from '../../src/sessionGuard';
@@ -28,6 +29,8 @@ export default function IncidentScreen() {
   const [zone, setZone] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  /** Counts the loads: the links are read again with the incident. */
+  const [loads, setLoads] = useState(0);
   const [error, setError] = useState('');
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
@@ -39,7 +42,7 @@ export default function IncidentScreen() {
       // The organisation's time zone first: no time is shown in another zone, even briefly.
       const [org, record, user] = await Promise.all([loadOrganisation(), api.incident(id), api.me()]);
       if (!mounted.current) return;
-      setZone(org?.timeZone ?? null); setIncident(record); setMe(user); setError('');
+      setZone(org?.timeZone ?? null); setIncident(record); setMe(user); setError(''); setLoads((n) => n + 1);
       // The status graph of this S-Aloha; the one known to the app stays when it cannot be read.
       api.incidentTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setTransitions(graph); }, () => {});
       try {
@@ -139,6 +142,9 @@ export default function IncidentScreen() {
                 {incident.resolution?.trim() ? <Text selectable style={styles.body}>{incident.resolution.trim()}</Text> : null}
               </Section>
             ) : null}
+
+            {/* A status change can move the children (resolving a parent resolves them): their state is read again. */}
+            <LinksSection failure={failure} id={incident.id} refreshKey={`${loads}:${incident.status}`} type="incident" />
 
             <Section title={`Comments${comments.length ? ` (${comments.length})` : ''}`}>
               {commentsError ? <Text accessibilityRole="alert" style={styles.muted}>{commentsError}</Text>
