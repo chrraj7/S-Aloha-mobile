@@ -69,6 +69,10 @@ The closed values of the API (statuses, SLA states, impact, urgency, channels, r
 
 The history of a record is the audit journal of S-Aloha (`GET /api/audit?type=...&id=...`), newest first. It is read on request, from a button at the bottom of the record (`src/historySection.tsx`): one more call that few readers want. The journal names its actions in French and its fields by their API key; `src/history.ts` gives the English wording, writes an unknown key in words, and leaves a French text of the journal as it is (it names analyses and corrective actions). Values are shown with the labels of `src/labels.ts`, times in the organisation's time zone, long texts cut. Lines about fields that the API keeps for its own rules are left out. A change made by an optional feature of S-Aloha names it ("via ...").
 
+## Back to the Front
+
+`useForeground` (`src/useForeground.ts`) listens to `AppState`: when the app comes back to the front after 30 seconds away at least (`backAfterAway` in `src/foreground.ts`: a call, another app, a locked screen), the home screen reads its list, counters and notifications again, a register its list, an incident or a record itself; a shorter absence changes nothing. Registers show when their list was last read (`formatClock`, in the organisation's time zone).
+
 ## Pinned and Recent
 
 Opening an incident or a record notes it as viewed (`noteViewed` in `src/recentStore.ts`); "☆ Pin" at the top of a record pins or unpins it (`src/pinButton.tsx`). Both lists (`src/recent.ts`) belong to the server they were made on, keep ten records at most with their type, identifier, reference and a title cut to 50 characters, and are kept under separate keys of the secure store: some Android versions refuse a value above 2048 bytes. A pinned record takes its current reference and title when it is viewed again. `app/recent.tsx` lists the pinned records, then the recent ones, each opening its screen.

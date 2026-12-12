@@ -49,6 +49,7 @@ The following features are already implemented:
 - Satisfaction survey of a closed request (`POST /api/requests/{id}/satisfaction`), for its requester or beneficiary: score from 1 to 5 and a comment.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
 - Light and dark themes (`src/palette.ts`, text contrast of 4.5:1 at least checked by the tests): the system's appearance at launch, or the one chosen on the account screen ("As the system", "Light", "Dark"), kept in the secure store and applied at the next launch; the status bar and the organisation's logo follow.
+- Back to the front after 30 seconds away at least (a call, another app, a locked screen): the home screen reads its list, counters and notifications again, a register its list, a record itself; registers show when they were last updated ("updated 21:04", in the organisation's time zone).
 - Tablets and landscape: the content of every screen keeps a readable width (760 points, 480 for the sign-in form), centred; three to five counters on a row by width; the app follows the orientation of the device (`orientation: default`).
 - Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
 - Unit tests of the HTTP layer, times and labels, run by the CI.
@@ -118,14 +119,14 @@ The following features are already implemented:
 - Consistent loading, empty and error states on every new screen (done on the register and the incident: retry, clear filters, pull to refresh).
 - Client-side form validation.
 - Clear messages for insufficient permissions.
-- Synchronization indicators and last-update timestamps.
+- Synchronization indicators for an offline mode (last-update time of the registers: done).
 - VoiceOver, TalkBack, and screen-reader support.
 - Sufficient touch targets and accessible contrast.
 - A layout of its own for tablets, such as a list beside the record (a readable, centred width: done).
 - Switch the theme without restarting the app (light and dark themes, following the system's appearance at launch or the choice of the account screen: done).
 - Dynamic font sizes.
 - Check safe areas and orientation on devices (orientation following the device, safe areas through `react-native-safe-area-context`: done).
-- Handling of phone interruptions and background transitions.
+- Check interruptions and background transitions on devices (reading the data again when back to the front, covering the screen in the background: done).
 
 ## 7. Collaboration
 

@@ -9,6 +9,7 @@ import { LinksSection } from '../../../src/linksSection';
 import { PinButton } from '../../../src/pinButton';
 import { refOf } from '../../../src/recent';
 import { noteViewed } from '../../../src/recentStore';
+import { useForeground } from '../../../src/useForeground';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { loadOrganisation } from '../../../src/organisation';
 import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
@@ -89,6 +90,8 @@ export default function RecordScreen() {
   }, [failure, handled, id, practice]);
 
   useEffect(() => { void load(false); }, [load]);
+  // Back to the front after a call or another app: the record is read again.
+  useForeground(() => { void load(false); });
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const done = !!record && !!practice && practice.done.includes(textOf(record, 'status'));

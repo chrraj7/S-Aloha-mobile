@@ -13,6 +13,9 @@ import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
 import { Badge, Chip } from '../../../src/ui';
 import { readable } from '../../../src/layout';
+import { formatClock } from '../../../src/time';
+import { useForeground } from '../../../src/useForeground';
+import { loadOrganisation } from '../../../src/organisation';
 
 /** The register of a practice (service requests, problems, changes): search, "mine", status filter and order, applied by the API. */
 export default function RecordsScreen() {
@@ -35,6 +38,10 @@ export default function RecordsScreen() {
     if (practice) writeKeptFilters(withRegister(keptOf(readKeptFilters(), currentServer()), practice.key, { mine, status, sort }));
   }, [mine, practice, sort, status]);
   const [records, setRecords] = useState<PracticeRecord[]>([]);
+  /** When the list was last read, and the organisation's zone to say it. */
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [zone, setZone] = useState<string | null>(null);
+  useEffect(() => { void loadOrganisation().then((org) => setZone(org?.timeZone ?? null)); }, []);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -54,7 +61,7 @@ export default function RecordsScreen() {
     try {
       const result = await api.records(practice, filter, 1);
       if (ticket !== latest.current) return;
-      setRecords(result.items); setTotal(result.total); setPage(1); setError(''); setMoreError('');
+      setRecords(result.items); setTotal(result.total); setPage(1); setError(''); setMoreError(''); setUpdatedAt(new Date());
     } catch (e) {
       const message = await failure(e);
       if (ticket !== latest.current || message === null) return;
@@ -65,6 +72,8 @@ export default function RecordsScreen() {
   }, [failure, filter, practice]);
 
   const shown = useRef('');
+  // Back to the front after a call or another app: the list is read again.
+  useForeground(() => { void load('quiet'); });
   useFocusEffect(useCallback(() => {
     const key = JSON.stringify(filter);
     void load(shown.current === key ? 'quiet' : 'first');
@@ -144,7 +153,7 @@ export default function RecordsScreen() {
         </View>
       ) : (
         <>
-          <Text style={styles.count}>{records.length} of {total}{search ? ` for “${search}”` : ''}</Text>
+          <Text style={styles.count}>{records.length} of {total}{search ? ` for “${search}”` : ''}{updatedAt ? ` · updated ${formatClock(updatedAt, zone)}` : ''}</Text>
           {unsorted ? <Text accessibilityRole="alert" style={styles.unsorted}>This S-Aloha does not sort its register: {practice.title.toLowerCase()} are shown newest first.</Text> : null}
         </>
       )}

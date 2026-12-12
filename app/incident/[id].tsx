@@ -11,6 +11,7 @@ import { LinksSection } from '../../src/linksSection';
 import { PinButton } from '../../src/pinButton';
 import { refOf } from '../../src/recent';
 import { noteViewed } from '../../src/recentStore';
+import { useForeground } from '../../src/useForeground';
 import { isOpen, labelOf, priorityTone, slaTone, STATUS } from '../../src/labels';
 import { loadOrganisation } from '../../src/organisation';
 import { useApiFailure } from '../../src/sessionGuard';
@@ -68,6 +69,7 @@ export default function IncidentScreen() {
   }, [failure, id]);
 
   // Loaded when the screen opens, and again in place when it comes back to the front (after an edit).
+  useForeground(() => { void load(false); });
   useFocusEffect(useCallback(() => { void load(false); }, [load]));
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
