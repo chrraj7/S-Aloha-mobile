@@ -170,7 +170,7 @@ export default function RecordScreen() {
                 ))}
             </View>
             <HistorySection failure={failure} id={record.id} type={practice.commentType} zone={zone} />
-            {handled ? null : <Text style={styles.note}>Read-only on mobile: {practice.title.toLowerCase()} are handled in the web interface.</Text>}
+            {handled ? null : <Text style={styles.note}>On mobile, {practice.title.toLowerCase()} are read and linked; they are handled in the web interface.</Text>}
           </View>
         )}
       </ScrollView>

@@ -40,13 +40,13 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Read an incident (`GET /api/incidents/{id}`): state, SLA, assignment, classification, times, resolution, and its comments (`GET /api/comments`), work notes included when the account may read them.
 - Report an incident (`POST /api/incidents`): title, description, impact, urgency, the affected user when it is someone else, and the service, category, channel and perimeter that the organisation offers.
 - Edit an open incident: title, description, impact, urgency, service, category, channel, security mark; only the changed fields are sent over the incident as it is now.
-- Act on an incident (`PUT /api/incidents/{id}`): take it, assign it to a person or a group found in the directory (`GET /api/directory/search`), start, put on hold with a reason, resume, resolve with a resolution and its code, reopen with a reason, close. The API decides whether the account may; its refusal is shown.
+- Act on an incident (`PUT /api/incidents/{id}`): take it, assign it to a person or a group found in the directory (`GET /api/directory/search`), start, put on hold with a reason, resume, resolve with a resolution and its code, reopen with a reason, close; declare it major or take the mark back (managers), after a confirmation that says what it implies. The API decides whether the account may; its refusal is shown.
 - Add a comment (`POST /api/comments`): public, or a work note when the account may write them.
 - Read service requests, problems and changes: register with search, "mine" and status filter, record and comments.
 - Submit a service request (`POST /api/requests`): a model of the request catalogue, or a need it does not list.
-- Handle a service request (`PUT /api/requests/{id}`): approve or reject with a reason (managers), take it and start, mark as fulfilled, contest with a reason or confirm closure (requester), cancel. Its tasks: start, done, cancel, reopen, add one. Its satisfaction survey, for the requester, once it is closed. Problems and changes are read-only.
+- Handle a service request (`PUT /api/requests/{id}`): approve or reject with a reason (managers), take it and start, mark as fulfilled, contest with a reason or confirm closure (requester), cancel. Its tasks: start, done, cancel, reopen, add one. Its satisfaction survey, for the requester, once it is closed. Problems and changes are read and linked, not handled.
 - Read the history of an incident, a request, a problem or a change (`GET /api/audit`): who changed what, when.
-- See what a record is linked to (`GET /api/links`): the parent and the child incidents of an outage (`GET /api/incidents/{id}/family`), and the incidents, problems, changes, requests and other records linked to it; an incident, a request, a problem or a change opens from there.
+- See what a record is linked to (`GET /api/links`): the parent and the child incidents of an outage (`GET /api/incidents/{id}/family`), and the incidents, problems, changes, requests and other records linked to it; an incident, a request, a problem or a change opens from there. Link a record by its reference (`POST /api/links`), remove a link (`DELETE /api/links/{id}`), attach an open incident to a parent or detach it (`PUT /api/incidents/{id}/parent`).
 - See the account, its role, the server and the version of the app; sign out from there.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
 - Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
@@ -123,7 +123,7 @@ The application has a single dark theme. Its colors follow the S-Aloha palette a
 
 ## Project Status
 
-This version reads and handles incidents. Declaring a major incident, push notifications, offline mode, component and end-to-end tests, and store publication remain to be implemented; see the [roadmap](docs/ROADMAP.md).
+This version reads and handles incidents and service requests, and reads and links problems and changes. Push notifications, attachments, offline mode, component and end-to-end tests, and store publication remain to be implemented; see the [roadmap](docs/ROADMAP.md).
 
 ## Contributing and Security
 

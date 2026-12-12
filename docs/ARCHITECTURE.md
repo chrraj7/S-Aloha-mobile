@@ -17,11 +17,11 @@ app/index.tsx ──────────────────────
                                ├── /api/auth/me
                                ├── /api/auth/logout
                                ├── /api/incidents (register, one page; create), /api/incidents/{id} (read, update)
-                               ├── /api/incidents/transitions, /api/incidents/{id}/family
+                               ├── /api/incidents/transitions, /api/incidents/{id}/family, /api/incidents/{id}/parent
                                ├── /api/requests (register, record, create, update, transitions, tasks, satisfaction)
                                ├── /api/request-catalog
                                ├── /api/problems, /api/changes (register, record; read-only)
-                               ├── /api/comments (read, add), /api/audit, /api/links
+                               ├── /api/comments (read, add), /api/audit, /api/links (read, add, remove)
                                ├── /api/perimeters, /api/categories, /api/services, /api/directory/search
                                └── /api/organisation (+ /logo), no session
                                     │
@@ -67,11 +67,13 @@ The history of a record is the audit journal of S-Aloha (`GET /api/audit?type=..
 
 A record shows what it is linked to, in a section above its comments (`src/linksSection.tsx`), read with the record and again whenever it is (pull to refresh, coming back to an incident, a status change of the incident). Links are read in both directions (`GET /api/links?type=...&id=...`). For an incident, its parent and its children come first (`GET /api/incidents/{id}/family`): one outage, where resolving the parent resolves its open children (S-Aloha rule INC-16). `src/links.ts` groups the linked records by type, incidents, problems, changes and requests first, and says where each one opens: an incident in its screen, a request, a problem or a change in the record screen of its practice. The other types (configuration items, services, articles, agreements...) are listed without opening, since the app has no screen for them yet. A record of a perimeter the user does not see shows as such, without its reference or title (S-Aloha rule PER-08). When the links fail, the record stays readable and the section says why; an expired session returns to sign-in.
 
+The same section changes them, and is read again after each change. A record is linked by its reference (`POST /api/links`, typed in any case and with spaces: `referenceOf` sends it without spaces, in upper case); the API checks that the user sees both records and refuses a link to itself, a link that exists (HTTP 409) or a retired configuration item. "Remove a link…" puts the rows in a removal mode, each removal confirmed (`DELETE /api/links/{id}`); a record of another perimeter cannot be unlinked. An open incident with neither parent nor children is attached to a parent by its reference, and an open child detached after a confirmation (`PUT /api/incidents/{id}/parent`, `parentActionOf`); the API keeps one level, one perimeter, and no closed parent (S-Aloha rule INC-16). A major incident that no problem is linked to says that it must be before it is resolved (S-Aloha rule INC-15). The API's refusal is shown under the section, with its message.
+
 ## Other Practices
 
 The registers of S-Aloha answer alike (`q`, `status`, `owner=me`, `page`, `size`, `X-Total-Count`), so the three practices share the screens and `src/practices.ts` describes each one: its path, its statuses in the order of the record's life, the statuses after which nothing more is expected, the badges of its register and the sections of its record. A field names the keys it reads (a display name, then an account name) and how it is shown: as it is, with its English label, as a time in the organisation's zone, as "Yes", or as a block of text. A field without a value is left out, and so is a section without a field. Adding a field of the API to a record is one line there.
 
-Problems and changes are read-only: authorising a change stays in the web interface for now.
+Problems and changes are read and linked, not handled: analysing a problem or authorising a change stays in the web interface for now.
 
 A service request can be handled. `src/requestUpdate.ts` does for requests what `src/incidentUpdate.ts` does for incidents: the full body of `PUT /api/requests/{id}` built from the request read just before the write (the due time is sent exactly as it was read, because the API compares it to the stored one), and the actions offered from the status, the status graph (`GET /api/requests/transitions`), the role and who the request belongs to: approve and reject for manager and admin roles, start or take it once approved, mark as fulfilled for its owner, contest and confirm closure for its requester, cancel. Rejecting and contesting ask for their reason; cancelling asks for a confirmation, as it cannot be undone. `src/requestActions.tsx` shows them; the API's refusal is shown under the panel.
 
@@ -86,6 +88,8 @@ Once a request is closed, its requester or beneficiary sees the satisfaction sur
 The API has no partial update: `PUT /api/incidents/{id}` replaces every field. `api.updateIncident` therefore reads the incident again just before it writes, and `src/incidentUpdate.ts` builds the body from that fresh copy: the fields the action does not touch are sent as they are now, not as the screen loaded them. The test of `updateOf` lists every field of the body; a field added to the API's update body must be added there, or the app would erase it.
 
 The same module says which actions an incident offers, from its status, its assignee and the status graph read from `GET /api/incidents/transitions` (the graph known to the app is used until then): take it or assign to me, assign to someone else, start, put on hold, resume, resolve, reopen, close. An action that needs an entry (assignee, reason for waiting, resolution and code, reason for reopening) opens a form in `src/incidentActions.tsx`; the app only checks that the entry is there. Roles, perimeters and the rules of the practice stay in the API: closing is offered to manager and admin roles, and the API still refuses it outside their perimeters; a refusal (HTTP 400 or 403) is shown under the form with the API's message.
+
+Declaring a major incident, and taking the mark back, are offered to manager and admin roles on an open incident (S-Aloha rule INC-13). Both ask for a confirmation that says what they imply (`majorNotice`): a major incident is P1, its owner is a person, a manager of its perimeter, and it is resolved only once linked to a problem; an incident assigned to a group is refused until it is assigned to a manager. Only `isMajor` changes: the API sets the priority and keeps the status.
 
 Assigning to someone else searches the directory of the organisation (`GET /api/directory/search`, two characters at least; the API answers HTTP 503 with its message when the directory is unreachable). A move to another group asks for its reason, which the API requires and keeps in the history (S-Aloha rule INC-17); without a new reason, the one already on the incident is sent unchanged.
 
@@ -137,6 +141,6 @@ The CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` (types, un
 
 ## Current Limitations
 
-The application does not support declaring a major incident, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
+The application does not support attachments, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
 
 The web target only checks that the app bundles: Expo SecureStore has no web implementation, so sign-in is not available in a browser. Native app icons and splash screens are not configured yet.

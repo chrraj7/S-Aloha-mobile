@@ -85,3 +85,21 @@ const DONE = new Set(['Résolu', 'Clos', 'Close', 'Satisfaite', 'Rejetée', 'Ann
 
 /** `true` when a linked record has reached the end of its life. */
 export const isFinished = (status: string | null | undefined): boolean => !!status && DONE.has(status.trim());
+
+/** A reference as typed, ready for the API: no spaces, upper case ("prb-2026-0001 " gives "PRB-2026-0001"). */
+export const referenceOf = (text: string): string => text.replace(/\s+/g, '').toUpperCase();
+
+/**
+ * What can be done about the parent of an incident (S-Aloha rule INC-16): attach an open incident
+ * that has neither parent nor children, detach an open one from its parent. A resolved or closed
+ * incident keeps its parent. The API checks the rest (same perimeter, one level only...).
+ */
+export function parentActionOf(open: boolean, family: Family | null): 'attach' | 'detach' | null {
+  if (!open || !family) return null;
+  if (family.parent) return 'detach';
+  return family.children.length === 0 ? 'attach' : null;
+}
+
+/** `true` for a major incident that no problem is linked to yet: it cannot be resolved so (S-Aloha rule INC-15). */
+export const needsProblem = (isMajor: boolean, links: LinkedRecord[] | null): boolean =>
+  isMajor && links !== null && !links.some((link) => link.type === 'problem');

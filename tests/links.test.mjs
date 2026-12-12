@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { destinationOf, familyOf, groupedLinks, isFinished, typeLabel } from '../src/links.ts';
+import { destinationOf, familyOf, groupedLinks, isFinished, needsProblem, parentActionOf, referenceOf, typeLabel } from '../src/links.ts';
 
 const link = (linkId, type, id, extra = {}) => ({ linkId, type, id, reference: `${type}-${id}`, title: `Record ${id}`, status: 'Nouveau', hidden: false, ...extra });
 
@@ -50,4 +50,33 @@ test('the family of an incident, and nothing when the answer is not one', () => 
 test('finished statuses, whatever the practice', () => {
   for (const status of ['Résolu', 'Clos', 'Close', 'Satisfaite', 'Rejetée', 'Annulée', 'Rejeté']) assert.equal(isFinished(status), true, status);
   for (const status of ['Nouveau', 'En analyse', 'Erreur connue', 'Planifié', 'Soumise', 'En service', '', null]) assert.equal(isFinished(status), false, String(status));
+});
+
+test('a reference as typed is sent without spaces, in upper case', () => {
+  assert.equal(referenceOf(' prb-2026-0001 '), 'PRB-2026-0001');
+  assert.equal(referenceOf('inc - 2026 - 0007'), 'INC-2026-0007');
+  assert.equal(referenceOf('   '), '');
+});
+
+test('the parent of an open incident: attach without parent nor children, detach from a parent; nothing once resolved', () => {
+  const parent = { id: 1, reference: 'INC-2026-0001', title: 'Mail down', status: 'En cours' };
+  const child = { id: 2, reference: 'INC-2026-0002', title: 'No mail', status: 'Nouveau' };
+  assert.equal(parentActionOf(true, { parent: null, children: [] }), 'attach');
+  assert.equal(parentActionOf(true, { parent, children: [] }), 'detach');
+  // One level only: a parent is not attached to another (S-Aloha rule INC-16).
+  assert.equal(parentActionOf(true, { parent: null, children: [child] }), null);
+  assert.equal(parentActionOf(false, { parent, children: [] }), null);
+  assert.equal(parentActionOf(false, { parent: null, children: [] }), null);
+  // Not known yet: nothing offered.
+  assert.equal(parentActionOf(true, null), null);
+});
+
+test('a major incident without a linked problem is said so (INC-15), once the links are read', () => {
+  assert.equal(needsProblem(true, []), true);
+  assert.equal(needsProblem(true, [link(1, 'change', 3)]), true);
+  assert.equal(needsProblem(true, [link(1, 'problem', 3)]), false);
+  // A problem of another perimeter still counts: the link exists.
+  assert.equal(needsProblem(true, [link(1, 'problem', 0, { hidden: true })]), false);
+  assert.equal(needsProblem(false, []), false);
+  assert.equal(needsProblem(true, null), false);
 });
