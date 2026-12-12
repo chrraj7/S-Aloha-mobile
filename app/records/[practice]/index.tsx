@@ -1,8 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api } from '../../../src/api';
+import { api, currentServer } from '../../../src/api';
+import { checkedRegister, keptOf, withRegister } from '../../../src/filterMemory';
+import { readKeptFilters, writeKeptFilters } from '../../../src/filterStore';
 import { presetOf } from '../../../src/dashboard';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { practiceOf, rawOf, textOf, type Practice, type PracticeRecord } from '../../../src/practices';
@@ -21,9 +23,16 @@ export default function RecordsScreen() {
   const preset = presetOf(params, practice?.statuses ?? []);
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
-  const [mine, setMine] = useState(preset.mine);
-  const [status, setStatus] = useState(preset.status);
-  const [sort, setSort] = useState<SortKey>('');
+  // A counter of the home screen sets the filters; otherwise those kept from the last session on this server.
+  const fromCounter = typeof params.status === 'string' || typeof params.mine === 'string';
+  const [initial] = useState(() => (fromCounter || !practice ? null
+    : checkedRegister(keptOf(readKeptFilters(), currentServer()).registers[practice.key], practice.statuses, practice.sorts.map((s) => s.key))));
+  const [mine, setMine] = useState(initial?.mine ?? preset.mine);
+  const [status, setStatus] = useState(initial?.status ?? preset.status);
+  const [sort, setSort] = useState<SortKey>(initial?.sort ?? '');
+  useEffect(() => {
+    if (practice) writeKeptFilters(withRegister(keptOf(readKeptFilters(), currentServer()), practice.key, { mine, status, sort }));
+  }, [mine, practice, sort, status]);
   const [records, setRecords] = useState<PracticeRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
