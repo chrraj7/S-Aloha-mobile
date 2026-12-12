@@ -34,6 +34,7 @@ The following features are already implemented:
 - Configuration items (`/api/configuration-items`) and services (`/api/services`), read and linked: register with search, "mine", status and order; the record with its type, environment, criticality, owners, technical details, RTO and RPO, GDPR and NIS 2 marks, purchase, warranty and support dates (calendar dates, shown as entered), service hours; opened also from a link.
 - Search screen: a reference opens its record (`GET /api/links/resolve`); words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents).
 - Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
+- Server chosen on the sign-in screen: the one built in (`EXPO_PUBLIC_API_URL`), one used before, or a typed address (`https` assumed, `/api` added by the app); an S-Aloha API must answer there or nothing changes; an address in clear text to another machine is flagged; the choice and the last five servers are kept in the secure store and used at the next launch. Changing the server happens signed out: a session belongs to its server.
 - Connection test, on the sign-in screen ("Cannot sign in? Test the connection") and the account screen: the server address, whether an S-Aloha API answers (`GET /api/organisation`, without a session) and in how many milliseconds, whether the stored session is valid (`GET /api/auth/me`); no token or password shown.
 - Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve, problems to qualify and changes to authorise (manager and admin roles), my requests to fulfil, my scheduled changes.
@@ -81,7 +82,6 @@ The following features are already implemented:
 ## 2. Authentication and Account
 
 - Biometric unlock of the stored session using Face ID, Touch ID, or Android fingerprint.
-- Reconfiguration and switching between S-Aloha servers.
 - Block screenshots of sensitive screens (a native module; hiding the content in the background: done).
 - (Password recovery and change, token refresh, session management across devices: [out of scope](#out-of-scope).)
 
@@ -153,9 +153,7 @@ The following features are already implemented:
 
 ## 9. Administration and Operations
 
-- Support for multiple S-Aloha instances.
-- Secure storage of multiple server configurations.
-- Explicit support for local self-signed servers.
+- Explicit support for local self-signed servers (a native setting; several servers, kept in the secure store: done).
 - Language settings.
 - Compatibility: test the app against each S-Aloha release, then name it in the README (v1.1.1
   checked on 2026-12-11).

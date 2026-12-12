@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { api, API_URL } from './api';
+import { api, currentServer } from './api';
 import { diagnose, type Check } from './diagnostics';
 import { getToken } from './session';
 import { colors, radius, typography } from './theme';
@@ -24,7 +24,7 @@ export function ConnectionTest() {
 
   return (
     <View style={styles.box}>
-      <Text style={styles.address}>Server: {API_URL}</Text>
+      <Text style={styles.address}>Server: {currentServer()}</Text>
       {checks ? checks.map((check) => (
         <View accessibilityLabel={`${check.label}: ${check.ok ? 'working' : 'not working'}. ${check.detail}`} key={check.key} style={styles.check}>
           <Text style={[styles.mark, { color: check.ok ? colors.accentTeal : colors.accentRed }]}>{check.ok ? '✓' : '✕'}</Text>

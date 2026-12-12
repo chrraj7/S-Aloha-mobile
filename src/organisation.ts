@@ -15,6 +15,9 @@ export function loadOrganisation(): Promise<Organisation | null> {
   return pending;
 }
 
+/** Forgets the organisation read, after a change of server: the next call reads the new one. */
+export function resetOrganisation() { pending = null; }
+
 /** The dark-background logo first (the app has a single dark theme), then the light one. */
 export function logoOf(org: Organisation | null): string | null {
   if (org?.logos?.sombre) return api.logoUrl('sombre', org.logos.sombre);

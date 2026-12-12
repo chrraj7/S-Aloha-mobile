@@ -122,6 +122,8 @@ Times: every time the app shows goes through `src/time.ts`, in the organisation'
 
 ## Session and Security
 
+The server is the one built in (`EXPO_PUBLIC_API_URL`, `BUILT_API_URL`) until the user chooses another on the sign-in screen (`src/serverChooser.tsx`). `serverOf` in `src/servers.ts` writes a typed address as the app uses it (https assumed, no credentials, no query, `/api` removed: the client adds it); the new server is tried (`GET /api/organisation`) and kept only when an S-Aloha API answers there. The choice and the last five servers are kept in the secure store (`src/serverStore.ts`) and read by the entry route before anything else; `currentServer()` gives the address to every call. A server is changed signed out, since a session belongs to its server; the account screen says so.
+
 `src/connectionTest.tsx` tests the connection from the sign-in screen and the account screen (`diagnose` in `src/diagnostics.ts`): the server answers as an S-Aloha API (`GET /api/organisation`, readable without a session; an older S-Aloha without the route answers 404, which still proves the server is reached) and how fast, then the stored session is checked (`GET /api/auth/me`) when there is one. It shows the address and the results, never the token.
 
 The system keeps a picture of the screen for the app switcher as an app leaves the front (on iOS as soon as it becomes inactive). `app/_layout.tsx` listens to `AppState` and covers every screen with the brand mark whenever the app is not active (`coversScreen` in `src/privacy.ts`), so no incident, request or comment shows there; the cover is hidden from screen readers and lets no touch through.

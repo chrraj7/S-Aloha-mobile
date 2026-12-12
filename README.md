@@ -52,6 +52,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Read the configuration items (`/api/configuration-items`) and the services (`/api/services`): register and record (type, environment, criticality, owners, technical details, RTO and RPO, dates, service hours), opened also from a link.
 - Search: a reference opens its record (`GET /api/links/resolve`); words search the published articles, known errors, resolved problems and incidents (`GET /api/search`).
 - Read the notifications S-Aloha keeps for the user (`GET /api/notifications`), with the unread count on the home screen; open the related record, mark one or all as read.
+- Change the S-Aloha server on the sign-in screen (typed, or one used before); the new address is tried first, and kept on the device in the secure store.
 - Test the connection from the sign-in and account screens: whether the server answers as an S-Aloha API and how fast, and whether the session is valid; nothing sensitive is shown.
 - See the account, its role, its role on each perimeter (`GET /api/perimeters`), the server and the version of the app; sign out from there.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
