@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inOrder, isAll, NO_VIEWS, toggled, viewsOf } from '../src/register.ts';
+import { inOrder, isAll, NO_VIEWS, SORTS, toggled, viewsOf } from '../src/register.ts';
+import { PRACTICES } from '../src/practices.ts';
 
 const STATUSES = ['Nouveau', 'En cours', 'En attente', 'Résolu', 'Clos'];
 
@@ -42,4 +43,22 @@ test('newest first, an empty page or a single incident are always in order', () 
   assert.equal(inOrder([{ priority: 'P4' }, { priority: 'P1' }], '', STATUSES), true);
   assert.equal(inOrder([], 'priority', STATUSES), true);
   assert.equal(inOrder([{ priority: 'P3' }], 'status', STATUSES), true);
+});
+
+test('a page sorted by due date, the nearest first, a record without one last', () => {
+  assert.equal(inOrder([{ dueDate: '2026-12-12T08:00:00Z' }, { dueDate: '2026-12-12T09:30:00.1234567Z' }, { dueDate: null }, {}], 'dueDate', STATUSES), true);
+  assert.equal(inOrder([{ dueDate: '2026-12-13T08:00:00Z' }, { dueDate: '2026-12-12T08:00:00Z' }], 'dueDate', STATUSES), false);
+  assert.equal(inOrder([{ dueDate: null }, { dueDate: '2026-12-12T08:00:00Z' }], 'dueDate', STATUSES), false);
+  // Compared as times, not as texts: an offset is read.
+  assert.equal(inOrder([{ dueDate: '2026-12-12T10:00:00+03:00' }, { dueDate: '2026-12-12T08:00:00Z' }], 'dueDate', STATUSES), true);
+});
+
+test('each register offers the orders its API knows, newest first by default', () => {
+  assert.deepEqual(PRACTICES.requests.sorts.map((s) => s.key), ['', 'dueDate', 'status']);
+  assert.deepEqual(PRACTICES.problems.sorts.map((s) => s.key), ['', 'priority', 'status']);
+  assert.deepEqual(PRACTICES.changes.sorts.map((s) => s.key), ['', 'status']);
+  assert.deepEqual(SORTS.map((s) => s.key), ['', 'priority', 'status']);
+  // A request register sorted by status, in the order of a request's life.
+  assert.equal(inOrder([{ status: 'Soumise' }, { status: 'Approuvée' }, { status: 'Close' }], 'status', PRACTICES.requests.statuses), true);
+  assert.equal(inOrder([{ status: 'Close' }, { status: 'Soumise' }], 'status', PRACTICES.requests.statuses), false);
 });

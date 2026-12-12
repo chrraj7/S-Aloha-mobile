@@ -21,6 +21,8 @@ export type FieldKind = 'text' | 'label' | 'instant' | 'yes' | 'block';
 export type Field = { label: string; keys: string[]; kind: FieldKind };
 
 export type Practice = {
+  /** Orders of its register, as the API sorts it (`sort`), newest first being the default. */
+  sorts: Sort[];
   key: PracticeKey;
   /** Under `/api`. */
   path: string;
@@ -37,7 +39,15 @@ export type Practice = {
   sections: { title: string; fields: Field[] }[];
 };
 
+import type { Sort } from './register';
+
 const f = (label: string, key: string | string[], kind: FieldKind = 'text'): Field => ({ label, keys: Array.isArray(key) ? key : [key], kind });
+
+// The orders a register offers (the incident register has its own in `src/register.ts`).
+const NEWEST: Sort = { key: '', label: 'Newest' };
+const BY_PRIORITY: Sort = { key: 'priority', label: 'Priority' };
+const BY_STATUS: Sort = { key: 'status', label: 'Status' };
+const BY_DUE_DATE: Sort = { key: 'dueDate', label: 'Due date' };
 
 const assignedTo = f('Assigned to', ['ownerDisplayName', 'ownerId']);
 const createdBy = (label: string) => f(label, ['createdByDisplayName', 'createdBy']);
@@ -47,7 +57,7 @@ const updated = f('Updated', 'updatedAt', 'instant');
 
 export const PRACTICES: Record<PracticeKey, Practice> = {
   requests: {
-    key: 'requests', path: '/requests', commentType: 'request', title: 'Service requests', one: 'request',
+    key: 'requests', path: '/requests', commentType: 'request', title: 'Service requests', one: 'request', sorts: [NEWEST, BY_DUE_DATE, BY_STATUS],
     statuses: ['Soumise', 'Approuvée', 'En cours', 'Satisfaite', 'Close', 'Rejetée', 'Annulée'],
     done: ['Rejetée', 'Annulée', 'Satisfaite', 'Close'],
     badges: [],
@@ -58,7 +68,7 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
     ],
   },
   problems: {
-    key: 'problems', path: '/problems', commentType: 'problem', title: 'Problems', one: 'problem',
+    key: 'problems', path: '/problems', commentType: 'problem', title: 'Problems', one: 'problem', sorts: [NEWEST, BY_PRIORITY, BY_STATUS],
     statuses: ['Nouveau', 'En analyse', 'Erreur connue', 'Résolu', 'Clos'],
     done: ['Résolu', 'Clos'],
     badges: [f('Priority', 'priority')],
@@ -69,7 +79,7 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
     ],
   },
   changes: {
-    key: 'changes', path: '/changes', commentType: 'change', title: 'Changes', one: 'change',
+    key: 'changes', path: '/changes', commentType: 'change', title: 'Changes', one: 'change', sorts: [NEWEST, BY_STATUS],
     statuses: ['Demandé', 'Évalué', 'Autorisé', 'Planifié', 'Mis en œuvre', 'Clos', 'Rejeté'],
     done: ['Rejeté', 'Clos'],
     badges: [f('Type', 'changeType', 'label')],
