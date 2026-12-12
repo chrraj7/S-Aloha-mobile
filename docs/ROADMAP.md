@@ -20,6 +20,8 @@ The following features are already implemented:
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine" and status filter, one page at a time; record with its fields, times and comments.
 - Handling a service request through `PUT /api/requests/{id}`: approve, reject with its reason, take it and start, mark as fulfilled, contest with a reason, confirm closure, cancel after a confirmation. Offered from the status graph of the API (`GET /api/requests/transitions`), the role and who the request belongs to; the API decides.
+- History of an incident, a request, a problem or a change (`GET /api/audit`), read on request: field, old and new value, reason, time, author, and what made the change when it was not a person.
+- Account screen: name, account, role, organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list. The API takes the requested item, the due time, the owner group and the tasks from the model.
 - The affected user of an incident, when reporting or editing it: a person found in the directory.
@@ -54,7 +56,6 @@ The following features are already implemented:
 - View recently opened incidents.
 
 ### Incident Details
-- Display the change history (description, comments, people, assignment, SLA and due times: done).
 - Display the parent and child incidents.
 - Display related requests, problems, or changes.
 
@@ -79,7 +80,7 @@ The following features are already implemented:
 - Refresh or secure reauthentication if added to the backend.
 - Biometric authentication using Face ID, Touch ID, or Android fingerprint.
 - Reconfiguration and switching between S-Aloha servers.
-- Account information and active roles.
+- The user's role on each perimeter (account, global role, server and version: done).
 - Active session management across devices.
 - Hide sensitive information while the app is in the background or in screenshots.
 
@@ -169,7 +170,7 @@ The following features are already implemented:
 - Compatibility: test the app against each S-Aloha release, then name it in the README (v1.1.1
   checked on 2026-12-11).
 - Privacy settings.
-- App version and build information.
+- Build information (the version is on the account screen).
 - App update handling.
 - Log retention only as required for operations.
 
