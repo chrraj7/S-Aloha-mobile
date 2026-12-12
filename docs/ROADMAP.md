@@ -23,7 +23,7 @@ The following features are already implemented:
 - History of an incident, a request, a problem or a change (`GET /api/audit`), read on request: field, old and new value, reason, time, author, and what made the change when it was not a person.
 - Links of an incident, a request, a problem or a change (`GET /api/links`), in both directions, grouped by type; for an incident, its parent and its children first (`GET /api/incidents/{id}/family`). An incident, a request, a problem or a change opens from there; a record of a perimeter the user does not see shows as such.
 - Linking a record by its reference (`POST /api/links`) and removing a link after a confirmation (`DELETE /api/links/{id}`); attaching an open incident to a parent, detaching it after a confirmation (`PUT /api/incidents/{id}/parent`). A major incident without a linked problem says it cannot be resolved so.
-- Account screen: name, account, role, organisation, server address, time zone, version and licence of the app, sign-out.
+- Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
 - Submitting a service request (`POST /api/requests`): a model of the request catalogue (`GET /api/request-catalog`), with what it promises (approval, target time), or a need the catalogue does not list; for the user, or for a person found in the directory, who is told when it is approved, rejected or fulfilled. The API takes the requested item, the due time, the owner group and the tasks from the model.
 - The affected user of an incident, when reporting or editing it: a person found in the directory.
@@ -76,7 +76,6 @@ The following features are already implemented:
 - Refresh or secure reauthentication if added to the backend.
 - Biometric authentication using Face ID, Touch ID, or Android fingerprint.
 - Reconfiguration and switching between S-Aloha servers.
-- The user's role on each perimeter (account, global role, server and version: done).
 - Active session management across devices.
 - Hide sensitive information while the app is in the background or in screenshots.
 
