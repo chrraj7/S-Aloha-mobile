@@ -100,10 +100,19 @@ export type Organisation = {
 };
 
 const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
-export const API_URL = (configuredUrl || 'http://localhost:8080').replace(/\/+$/, '');
+/** The server the app is built for (`EXPO_PUBLIC_API_URL`). */
+export const BUILT_API_URL = (configuredUrl || 'http://localhost:8080').replace(/\/+$/, '');
+
+let server = BUILT_API_URL;
+
+/** The server the app talks to: the one built in, or the one chosen on the sign-in screen. */
+export const currentServer = (): string => server;
+
+/** Talks to another server from now on (chosen when signed out: a session belongs to its server). */
+export function switchServer(address: string) { server = address.replace(/\/+$/, ''); }
 
 async function request<T>(path: string, token?: string | null, init?: RequestInit): Promise<T> {
-  return (await send<T>({ baseUrl: API_URL }, path, token, init)).data;
+  return (await send<T>({ baseUrl: server }, path, token, init)).data;
 }
 
 /** The stored session token; none is treated as an expired session. */
@@ -144,12 +153,12 @@ export const api = {
       page,
       size,
     })}`;
-    return pageOf(await send<Incident[]>({ baseUrl: API_URL }, path, await sessionToken()), page, size);
+    return pageOf(await send<Incident[]>({ baseUrl: server }, path, await sessionToken()), page, size);
   },
 
   /** How many records a filtered register holds: one row is asked, the total is read. */
   count: async (path: string, params: Record<string, string | number>) =>
-    pageOf(await send<unknown[]>({ baseUrl: API_URL }, `${path}${query({ ...params, page: 1, size: 1 })}`, await sessionToken()), 1, 1).total,
+    pageOf(await send<unknown[]>({ baseUrl: server }, `${path}${query({ ...params, page: 1, size: 1 })}`, await sessionToken()), 1, 1).total,
 
   /** One incident; HTTP 404 when it does not exist or is outside the user's perimeters. */
   incident: (id: number) => authorized<Incident>(`/incidents/${id}`),
@@ -157,7 +166,7 @@ export const api = {
   /** One page of the register of a practice, most recent first unless sorted; same filters as the incident register. */
   records: async (practice: Practice, filter: Pick<IncidentFilter, 'q' | 'status' | 'mine'> & { sort?: SortKey } = {}, page = 1, size = PAGE_SIZE): Promise<Page<PracticeRecord>> => {
     const path = `${practice.path}${query({ q: filter.q?.trim(), status: filter.status, owner: filter.mine ? 'me' : undefined, sort: filter.sort || undefined, page, size })}`;
-    return pageOf(await send<PracticeRecord[]>({ baseUrl: API_URL }, path, await sessionToken()), page, size);
+    return pageOf(await send<PracticeRecord[]>({ baseUrl: server }, path, await sessionToken()), page, size);
   },
 
   /** One record of a practice; HTTP 404 when it does not exist or is outside the user's perimeters. */
@@ -319,7 +328,7 @@ export const api = {
 
   /** Logo address; its hash in the query keeps the cached image until the logo changes. */
   logoUrl: (theme: 'clair' | 'sombre', hash: string) =>
-    `${API_URL}/api/organisation/logo?theme=${theme}&v=${encodeURIComponent(hash)}`,
+    `${server}/api/organisation/logo?theme=${theme}&v=${encodeURIComponent(hash)}`,
 
   logout: async () => {
     const token = await getToken();

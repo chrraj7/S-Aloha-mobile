@@ -3,7 +3,7 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, Vi
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, API_URL, type Organisation, type Perimeter, type SessionUser } from '../src/api';
+import { api, currentServer, type Organisation, type Perimeter, type SessionUser } from '../src/api';
 import { roleLabel } from '../src/labels';
 import { ConnectionTest } from '../src/connectionTest';
 import { loadOrganisation, SOURCE_URL } from '../src/organisation';
@@ -79,9 +79,9 @@ export default function AccountScreen() {
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>SERVER</Text>
           <Field label="Organisation" value={org?.name?.trim() || org?.shortName?.trim() || null} />
-          <Field label="Address" value={API_URL} />
+          <Field label="Address" value={currentServer()} />
           <Field label="Time zone" value={knownZone(org?.timeZone) ? org.timeZone : null} />
-          <Text style={styles.hint}>The address is set when the app is built. Times are shown in the organisation's time zone.</Text>
+          <Text style={styles.hint}>To use another server, sign out and change it on the sign-in screen. Times are shown in the organisation's time zone.</Text>
         </View>
 
         <View style={styles.section}>

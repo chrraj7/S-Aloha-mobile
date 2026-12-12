@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { api, type Organisation } from '../src/api';
 import { BrandMark } from '../src/brandMark';
 import { ConnectionTest } from '../src/connectionTest';
+import { ServerChooser } from '../src/serverChooser';
 import { colors, radius, typography } from '../src/theme';
 import { saveToken } from '../src/session';
 import { loadOrganisation, logoOf, SOURCE_URL, supportActionsOf } from '../src/organisation';
@@ -86,6 +87,8 @@ export default function LoginScreen() {
           </View>
         ) : null}
         <View style={styles.diagnostics}>
+          {/* A new server: its identity is read again; the connection test starts afresh. */}
+          <ServerChooser onChanged={() => { setTesting(false); void loadOrganisation().then(setOrg); }} />
           {testing ? <ConnectionTest /> : <Text accessibilityRole="button" onPress={() => setTesting(true)} style={styles.supportLink}>Cannot sign in? Test the connection</Text>}
         </View>
         <Text style={styles.footer}>Your credentials are verified by your organization’s directory.</Text>
@@ -96,7 +99,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  diagnostics: { marginTop: 18 },
+  diagnostics: { gap: 14, marginTop: 18 },
   safe: { flex: 1, backgroundColor: colors.app },
   flex: { flex: 1 },
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28 },
