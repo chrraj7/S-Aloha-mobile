@@ -4,10 +4,10 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { BrandMark } from '../src/brandMark';
 import { coversScreen } from '../src/privacy';
-import { colors, typography } from '../src/theme';
+import { colors, themeName, typography } from '../src/theme';
 
 /**
- * The interface has a single dark theme (see src/theme.ts): light status bar on every screen.
+ * The theme of this launch (src/theme.ts) sets the status bar: light text on the dark theme, dark on the light one.
  * When the app leaves the front, a cover hides its content from the app switcher (src/privacy.ts).
  */
 export default function RootLayout() {
@@ -18,7 +18,7 @@ export default function RootLayout() {
   }, []);
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ contentStyle: { backgroundColor: colors.app }, headerShown: false }} />
       {covered ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.cover} testID="privacy-cover">

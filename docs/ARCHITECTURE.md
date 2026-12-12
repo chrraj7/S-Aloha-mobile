@@ -119,7 +119,7 @@ Comments are added through `POST /api/comments`, public by default; the work-not
 
 ## Organisation
 
-`src/organisation.ts` loads `GET /api/organisation` once per launch, before sign-in (the route needs no session), and keeps the result for the screens: name, short name, sign-in message, support contact, logo hashes and time zone. The logo is read from `GET /api/organisation/logo` with its hash in the query, so the cached image is kept until the logo changes; the dark-background version comes first, as the app has a single dark theme. Without any setting, or on an S-Aloha version without the route (HTTP 404), the screens are exactly the S-Aloha ones; an unreachable server is retried at the next screen.
+`src/organisation.ts` loads `GET /api/organisation` once per launch, before sign-in (the route needs no session), and keeps the result for the screens: name, short name, sign-in message, support contact, logo hashes and time zone. The logo is read from `GET /api/organisation/logo` with its hash in the query, so the cached image is kept until the logo changes; the version made for the theme of the launch comes first (dark background on the dark theme), then the other. Without any setting, or on an S-Aloha version without the route (HTTP 404), the screens are exactly the S-Aloha ones; an unreachable server is retried at the next screen.
 
 Times: every time the app shows goes through `src/time.ts`, in the organisation's time zone (`timeZone`), followed by the offset when the device is elsewhere at that instant ("7 Dec 2026, 09:12 UTC+1"); calendar dates (a day without a time) are never converted (S-Aloha rules ORG-11 and ORG-13). A zone that the device does not know, or an S-Aloha version without the route, leaves the device's time, without offset. The incident screen names the zone under its times.
 
@@ -139,7 +139,8 @@ Use HTTPS for shared and production environments. `localhost` is only suitable f
 
 ## Theme and Identity
 
-- `src/theme.ts` contains the colors, radii, and typography references used by the screens.
+- `src/palette.ts` holds the two palettes, dark (the S-Aloha tokens) and light (the same accents, darkened where needed), with the same tokens; its tests check a contrast of 4.5:1 at least for text on its backgrounds, badges and primary buttons, in both.
+- `src/theme.ts` chooses the palette once, when the app starts: the preference kept in the secure store (read at once), or the system's appearance (`Appearance`, with `userInterfaceStyle: automatic` in `app.json`). Every style is built from it, so a new choice on the account screen, or a change of the system's appearance, applies at the next launch; the status bar and the organisation's logo follow the theme. It also holds the radii and typography references.
 - `src/ui.tsx` holds the components shared by the screens: badge (priority, SLA state) and filter chip.
 - `src/brandMark.tsx` draws the vector emblem with `react-native-svg`.
 - `assets/s-aloha-mark.svg` is the brand icon displayed in the README. It is not currently configured as a native Expo icon.

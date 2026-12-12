@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   practiceText: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, fontWeight: '600' },
   sectionRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   report: { alignItems: 'center', backgroundColor: colors.accentBlue, borderRadius: radius.control, justifyContent: 'center', minHeight: 40, paddingHorizontal: 14 },
-  reportText: { color: '#04101f', fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
+  reportText: { color: colors.onAccent, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   sectionTitle: { color: colors.text, fontFamily: typography.display, fontSize: 18, fontWeight: '500' },
   searchRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   search: { backgroundColor: colors.surface, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, flex: 1, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 9 },

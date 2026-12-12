@@ -4,10 +4,10 @@ import type { Tone } from './labels';
 
 const TONES: Record<Tone, { backgroundColor: string; borderColor: string; color: string }> = {
   neutral: { backgroundColor: colors.surfaceRaised, borderColor: colors.border, color: colors.secondary },
-  info: { backgroundColor: colors.accentBlueSoft, borderColor: '#274b77', color: colors.accentBlue },
-  good: { backgroundColor: colors.accentTealSoft, borderColor: '#1c5a50', color: colors.accentTeal },
-  warning: { backgroundColor: colors.accentAmberSoft, borderColor: '#65411b', color: colors.accentAmber },
-  danger: { backgroundColor: colors.accentRedSoft, borderColor: '#71302f', color: colors.accentRed },
+  info: { backgroundColor: colors.accentBlueSoft, borderColor: colors.infoBorder, color: colors.accentBlue },
+  good: { backgroundColor: colors.accentTealSoft, borderColor: colors.goodBorder, color: colors.accentTeal },
+  warning: { backgroundColor: colors.accentAmberSoft, borderColor: colors.warningBorder, color: colors.accentAmber },
+  danger: { backgroundColor: colors.accentRedSoft, borderColor: colors.dangerBorder, color: colors.accentRed },
 };
 
 /** Small label in a colour family: priority, SLA state, "Major". */

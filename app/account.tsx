@@ -11,7 +11,9 @@ import { clearToken, getToken } from '../src/session';
 import { expiryOf } from '../src/sessionExpiry';
 import { formatInstant } from '../src/time';
 import { useApiFailure } from '../src/sessionGuard';
-import { colors, radius, typography } from '../src/theme';
+import { colors, keepThemePreference, radius, themeName, themePreference, typography } from '../src/theme';
+import type { ThemePreference } from '../src/palette';
+import { Chip } from '../src/ui';
 import { knownZone } from '../src/time';
 import { readable } from '../src/layout';
 
@@ -26,6 +28,12 @@ export default function AccountScreen() {
   const [perimeters, setPerimeters] = useState<Perimeter[] | null>(null);
   const [error, setError] = useState('');
   const [leaving, setLeaving] = useState(false);
+  /** The appearance chosen on this screen; it applies at the next launch. */
+  const [appearance, setAppearance] = useState<ThemePreference>(themePreference);
+  function chooseAppearance(preference: ThemePreference) {
+    setAppearance(preference);
+    keepThemePreference(preference).catch(() => { /* not kept: the current appearance stays */ });
+  }
 
   useEffect(() => {
     let alive = true;
@@ -91,6 +99,16 @@ export default function AccountScreen() {
         </View>
 
         <View style={styles.section}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>APPEARANCE</Text>
+          <View style={styles.chips}>
+            {(['system', 'light', 'dark'] as const).map((p) => <Chip key={p} label={p === 'system' ? 'As the system' : p === 'light' ? 'Light' : 'Dark'} onPress={() => chooseAppearance(p)} selected={appearance === p} />)}
+          </View>
+          <Text style={styles.hint}>{appearance === themePreference
+            ? `Now ${themeName}${themePreference === 'system' ? ', as the system was when the app started' : ''}.`
+            : 'Applies the next time the app starts.'}</Text>
+        </View>
+
+        <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>APP</Text>
           <Field label="Version" value={version || null} />
           <Field label="Licence" value="AGPL-3.0-or-later" />
@@ -117,6 +135,7 @@ function Field({ label, value }: { label: string; value?: string | null }) {
 }
 
 const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   safe: { flex: 1, backgroundColor: colors.app },
   content: { padding: 20, paddingBottom: 40, ...readable() },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },

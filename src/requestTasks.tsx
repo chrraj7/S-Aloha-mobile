@@ -118,7 +118,7 @@ export function SatisfactionForm({ requestId, onRated, failure }: { requestId: n
       <TextInput accessibilityLabel="Comment on the request" multiline onChangeText={setComment} placeholder="A comment, if you wish" placeholderTextColor={colors.tertiary} style={[styles.input, styles.area]} value={comment} />
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => void send()} style={({ pressed }) => [styles.button, styles.primary, styles.send, (busy || pressed) && styles.dim]}>
-        {busy ? <ActivityIndicator color={colors.nav} /> : <Text style={[styles.buttonText, styles.primaryText]}>Send</Text>}
+        {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={[styles.buttonText, styles.primaryText]}>Send</Text>}
       </Pressable>
     </View>
   );
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   button: { alignItems: 'center', borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 72, paddingHorizontal: 12 },
   buttonText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 13, fontWeight: '700' },
   primary: { backgroundColor: colors.accentBlue, borderColor: colors.accentBlue },
-  primaryText: { color: '#04101f' },
+  primaryText: { color: colors.onAccent },
   dim: { opacity: 0.6 },
   input: { backgroundColor: colors.app, borderColor: colors.borderStrong, borderRadius: radius.control, borderWidth: 1, color: colors.text, flex: 1, fontFamily: typography.body, fontSize: 15, minHeight: 44, paddingHorizontal: 12, paddingVertical: 10 },
   area: { flex: 0, minHeight: 72, textAlignVertical: 'top' },

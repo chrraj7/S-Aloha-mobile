@@ -1,4 +1,5 @@
 import { api, type Organisation } from './api';
+import { themeName } from './theme';
 
 let pending: Promise<Organisation | null> | null = null;
 
@@ -18,10 +19,13 @@ export function loadOrganisation(): Promise<Organisation | null> {
 /** Forgets the organisation read, after a change of server: the next call reads the new one. */
 export function resetOrganisation() { pending = null; }
 
-/** The dark-background logo first (the app has a single dark theme), then the light one. */
+/** The logo made for the theme of this launch first (dark background or light), then the other one. */
 export function logoOf(org: Organisation | null): string | null {
-  if (org?.logos?.sombre) return api.logoUrl('sombre', org.logos.sombre);
-  if (org?.logos?.clair) return api.logoUrl('clair', org.logos.clair);
+  const order: ('sombre' | 'clair')[] = themeName === 'dark' ? ['sombre', 'clair'] : ['clair', 'sombre'];
+  for (const theme of order) {
+    const hash = org?.logos?.[theme];
+    if (hash) return api.logoUrl(theme, hash);
+  }
   return null;
 }
 

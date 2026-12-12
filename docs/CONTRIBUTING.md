@@ -37,7 +37,7 @@ Forgot it on the last commit: `git commit --amend -s --no-edit`, then `git push 
 - Reuse the API client from `src/api.ts` instead of calling `fetch` directly from a screen.
 - Access the token through `src/session.ts`; do not place it in AsyncStorage or logs.
 - Branch on `ApiError.status`, never on error message text.
-- Use the centralized colors, radii, and fonts from `src/theme.ts`; the interface has a single dark theme.
+- Use the centralized colors, radii, and fonts from `src/theme.ts`, never a colour written in a screen: the interface has a light and a dark theme (`src/palette.ts`), and a new token goes in both palettes, with the contrast its tests check.
 - Keep user-facing messages consistent with the English interface.
 - Document network flow, session, or configuration changes in `docs/ARCHITECTURE.md` and the README when needed.
 
