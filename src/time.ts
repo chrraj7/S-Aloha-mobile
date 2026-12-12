@@ -83,3 +83,32 @@ export function fromNow(value: string | Date | null | undefined, now: Date = new
   if (abs < 1) return 'now';
   return minutes > 0 ? `in ${size}` : `${size} ago`;
 }
+
+/** "2026-12-20 22:00": an instant written for an input, in the organisation's zone (the device's without a known zone); empty without an instant. */
+export function localInputOf(value: string | Date | null | undefined, zone: string | null | undefined): string {
+  const date = instantOf(value);
+  if (!date) return '';
+  const p: Record<string, string> = {};
+  const options = knownZone(zone) ? { ...PARTS, timeZone: zone.trim() } : PARTS;
+  for (const part of new Intl.DateTimeFormat(LOCALE, options).formatToParts(date)) if (part.type !== 'literal') p[part.type] = part.value;
+  return `${p.year}-${p.month}-${p.day} ${String(Number(p.hour) % 24).padStart(2, '0')}:${p.minute}`;
+}
+
+/**
+ * The instant of a time typed as "2026-12-20 22:00" (or with a "T") in the organisation's zone, the
+ * device's without a known zone (S-Aloha rule ORG-13); `null` when the text is not such a time.
+ */
+export function instantFromLocal(text: string, zone: string | null | undefined): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/.exec(text.trim());
+  if (!m) return null;
+  const [year, month, day, hour, minute] = m.slice(1).map(Number);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) return null;
+  const wall = Date.UTC(year, month - 1, day, hour, minute);
+  const check = new Date(wall);
+  if (check.getUTCDate() !== day || check.getUTCMonth() !== month - 1) return null;
+  if (!knownZone(zone)) return new Date(year, month - 1, day, hour, minute);
+  // The offset at the guessed instant, then again at the result: a change of offset (summer time) is followed.
+  let instant = wall - offsetMinutes(new Date(wall), zone.trim()) * 60000;
+  instant = wall - offsetMinutes(new Date(instant), zone.trim()) * 60000;
+  return new Date(instant);
+}

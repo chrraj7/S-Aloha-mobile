@@ -149,7 +149,7 @@ export default function RecordsScreen() {
         </Pressable>
       ) : null}
       {moreError ? <Text accessibilityRole="alert" style={styles.message}>{moreError}</Text> : null}
-      {practice.key === 'requests' ? null : <Text style={styles.note}>On mobile, {practice.title.toLowerCase()} are read and linked; they are handled in the web interface.</Text>}
+      {practice.key === 'articles' ? <Text style={styles.note}>On mobile, knowledge articles are read and linked; they are written and published in the web interface.</Text> : null}
     </View>
   );
 

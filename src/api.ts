@@ -8,6 +8,7 @@ import type { Practice, PracticeRecord } from './practices';
 import type { SortKey } from './register';
 import { newRequestOf, newTaskOf, requalifyOf, requestUpdateOf, taskOwnerOf, taskUpdateOf, type CatalogItem, type RequalifyTarget, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
 import { problemUpdateOf, type ProblemChanges } from './problemUpdate';
+import { changeUpdateOf, type ChangeChanges } from './changeUpdate';
 import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
 export { ApiError, type Page };
@@ -160,6 +161,15 @@ export const api = {
 
   /** One record of a practice; HTTP 404 when it does not exist or is outside the user's perimeters. */
   record: (practice: Practice, id: number) => authorized<PracticeRecord>(`${practice.path}/${id}`),
+
+  /** The status graph of changes: for each status, those it can move to. */
+  changeTransitions: () => authorized<Record<string, string[]>>('/changes/transitions'),
+
+  /** Changes a change: read again just before the write, as for an incident. Returns the change as the API saved it. */
+  updateChange: async (id: number, changes: (current: PracticeRecord) => ChangeChanges) => {
+    const current = await authorized<PracticeRecord>(`/changes/${id}`);
+    return authorized<PracticeRecord>(`/changes/${id}`, { method: 'PUT', body: JSON.stringify(changeUpdateOf(current, changes(current))) });
+  },
 
   /** The status graph of problems: for each status, those it can move to. */
   problemTransitions: () => authorized<Record<string, string[]>>('/problems/transitions'),

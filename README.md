@@ -44,7 +44,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Add a comment (`POST /api/comments`): public, or a work note when the account may write them. Remove one's own comment, after a confirmation (`DELETE /api/comments/{id}`; an admin removes any).
 - Read service requests, problems and changes: register with search, "mine", status filter and order (requests by due date, problems by priority, all by status), record and comments.
 - Submit a service request (`POST /api/requests`): a model of the request catalogue, or a need it does not list; for oneself, or for someone found in the directory.
-- Handle a service request (`PUT /api/requests/{id}`): approve or reject with a reason (managers), take it and start, mark as fulfilled, contest with a reason or confirm closure (requester), cancel. Its tasks: start, done, cancel, reopen, add one, give one to a person or a group. Requalify it as an incident or a change (`POST /api/requests/{id}/requalify`). Its satisfaction survey, for the requester, once it is closed. Problems: a manager takes one, starts its analysis, records the known error and its workaround, resolves it with the root cause, closes it with its code, reopens it (`PUT /api/problems/{id}`). Changes are read and linked, not handled.
+- Handle a service request (`PUT /api/requests/{id}`): approve or reject with a reason (managers), take it and start, mark as fulfilled, contest with a reason or confirm closure (requester), cancel. Its tasks: start, done, cancel, reopen, add one, give one to a person or a group. Requalify it as an incident or a change (`POST /api/requests/{id}/requalify`). Its satisfaction survey, for the requester, once it is closed. Problems: a manager takes one, starts its analysis, records the known error and its workaround, resolves it with the root cause, closes it with its code, reopens it (`PUT /api/problems/{id}`). Changes: assess with the implementation and back-out plans, authorise or reject (managers), schedule with times typed in the organisation's zone, start the implementation, close with the outcome and, when due, the post-implementation review (`PUT /api/changes/{id}`).
 - Read the history of an incident, a request, a problem or a change (`GET /api/audit`): who changed what, when.
 - See what a record is linked to (`GET /api/links`): the parent and the child incidents of an outage (`GET /api/incidents/{id}/family`), and the incidents, problems, changes, requests and other records linked to it; an incident, a request, a problem or a change opens from there. Link a record by its reference (`POST /api/links`), remove a link (`DELETE /api/links/{id}`), attach an open incident to a parent or detach it (`PUT /api/incidents/{id}/parent`).
 - Read the knowledge articles (`/api/knowledge`): register and article, opened also from a link or a search.
@@ -111,7 +111,7 @@ The CI runs `doctor` offline (`EXPO_OFFLINE=1`): it checks the packages against 
 ```text
 app/                 Expo Router routes: entry, login, home (incident register), account, incident, new and edited incident, other practices (register, record), new request, and layout
 src/                 API client, secure session, times, labels, shared components, brand mark, and theme
-tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links, register views, notifications, session expiry, search, problem updates)
+tests/               Unit tests of the modules that run without a device (HTTP layer, times, labels, incident and request updates, practices, counters, history, links, register views, notifications, session expiry, search, problem and change updates)
 assets/              Brand resources (SVG emblem shown in this README)
 docs/                Architecture, contribution guide, security policy, and roadmap
 .github/workflows/   CI (build, DCO, workflows, dependency review, hygiene), CodeQL, comments
@@ -126,7 +126,7 @@ The application has a single dark theme. Its colors follow the S-Aloha palette a
 
 ## Project Status
 
-This version reads and handles incidents and service requests, moves problems through their statuses, and reads and links changes. Attachments, local alerts on the device, offline mode, component and end-to-end tests, and store publication remain to be implemented; the app keeps to the existing S-Aloha API, so what would need a change of it (push notifications, token renewal...) is out of scope. See the [roadmap](docs/ROADMAP.md).
+This version reads and handles incidents and service requests, and moves problems and changes through their statuses. Attachments, local alerts on the device, offline mode, component and end-to-end tests, and store publication remain to be implemented; the app keeps to the existing S-Aloha API, so what would need a change of it (push notifications, token renewal...) is out of scope. See the [roadmap](docs/ROADMAP.md).
 
 ## Contributing and Security
 
