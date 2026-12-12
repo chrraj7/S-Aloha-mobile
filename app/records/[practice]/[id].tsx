@@ -15,7 +15,7 @@ import { canRate, DEFAULT_REQUEST_TRANSITIONS, isTaskOpen, type RequestTask } fr
 import { canRemoveComment } from '../../../src/incidentUpdate';
 import { useApiFailure } from '../../../src/sessionGuard';
 import { colors, radius, typography } from '../../../src/theme';
-import { formatInstant, knownZone } from '../../../src/time';
+import { formatCalendarDate, formatInstant, knownZone } from '../../../src/time';
 import { Badge } from '../../../src/ui';
 
 /** One service request, problem or change, with its comments. A request can be handled; problems and changes are read-only. */
@@ -83,6 +83,7 @@ export default function RecordScreen() {
     if (value === null) return null;
     if (field.kind === 'yes') return 'Yes';
     if (field.kind === 'instant') return formatInstant(String(value), zone);
+    if (field.kind === 'date') return formatCalendarDate(String(value));
     if (field.kind === 'label') return labelOf(String(value));
     return String(value);
   }

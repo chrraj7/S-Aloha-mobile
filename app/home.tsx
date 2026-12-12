@@ -19,7 +19,7 @@ import { useApiFailure } from '../src/sessionGuard';
 import { colors, radius, typography } from '../src/theme';
 import { Badge, Chip } from '../src/ui';
 
-const OTHER_PRACTICES = [PRACTICES.requests, PRACTICES.problems, PRACTICES.changes];
+const OTHER_PRACTICES = [PRACTICES.requests, PRACTICES.problems, PRACTICES.changes, PRACTICES.articles];
 
 /** The incident register: search, views that combine, status filter and order, all applied by the API, one page at a time. */
 export default function HomeScreen() {
@@ -189,6 +189,9 @@ export default function HomeScreen() {
             <Text style={styles.practiceText}>{p.title} ›</Text>
           </Pressable>
         ))}
+        <Pressable accessibilityLabel="Search: a reference, or the knowledge" accessibilityRole="link" onPress={() => router.push('/search')} style={styles.practice}>
+          <Text style={styles.practiceText}>Search ›</Text>
+        </Pressable>
       </View>
       <View style={styles.sectionRow}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>Incidents</Text>

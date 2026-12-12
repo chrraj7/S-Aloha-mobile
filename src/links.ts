@@ -42,7 +42,7 @@ export const typeLabel = (type: string): string => LABELS.get(type) ?? type;
 /** The register of the app that shows a type of record, or `null` when the app does not show it. */
 export type Destination = { pathname: '/incident/[id]'; params: { id: string } } | { pathname: '/records/[practice]/[id]'; params: { practice: string; id: string } };
 
-const PRACTICES: Record<string, string> = { request: 'requests', problem: 'problems', change: 'changes' };
+const PRACTICES: Record<string, string> = { request: 'requests', problem: 'problems', change: 'changes', article: 'articles' };
 
 /** Where a linked record opens in the app; `null` for a type the app does not show, or a hidden record. */
 export function destinationOf(link: Pick<LinkedRecord, 'type' | 'id' | 'hidden'>): Destination | null {

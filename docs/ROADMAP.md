@@ -28,6 +28,8 @@ The following features are already implemented:
 - History of an incident, a request, a problem or a change (`GET /api/audit`), read on request: field, old and new value, reason, time, author, and what made the change when it was not a person.
 - Links of an incident, a request, a problem or a change (`GET /api/links`), in both directions, grouped by type; for an incident, its parent and its children first (`GET /api/incidents/{id}/family`). An incident, a request, a problem or a change opens from there; a record of a perimeter the user does not see shows as such.
 - Linking a record by its reference (`POST /api/links`) and removing a link after a confirmation (`DELETE /api/links/{id}`); attaching an open incident to a parent, detaching it after a confirmation (`PUT /api/incidents/{id}/parent`). A major incident without a linked problem says it cannot be resolved so.
+- Knowledge articles (`/api/knowledge`), read and linked: register with search, "mine", status and order; the article with its content, keywords, version, publication and next review (a calendar date, shown as entered).
+- Search screen: a reference opens its record (`GET /api/links/resolve`); words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents).
 - Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
 - Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve (manager and admin roles), my requests to fulfil. Each is the total of a register filtered by the API and opens that same filtered register.
@@ -56,7 +58,7 @@ The following features are already implemented:
 - Keep the filters and the order of each register between sessions (searching by reference or title, combining the views, filtering by status, a person or a team, ordering incidents by priority or status, requests by due date, problems by priority: done; newest first is the default order).
 
 ### Incident Details
-- Open configuration items, services and articles from a link (listed, not opened yet; parent and children, links, linking and attaching: done).
+- Open configuration items and services from a link (listed, not opened yet; articles, parent and children, links, linking and attaching: done).
 - Link from the similar cases the API suggests (`GET /api/search/similar`), rather than a typed reference.
 
 ### Quick Actions
@@ -99,7 +101,7 @@ The following features are already implemented:
 
 ## 5. Search and Navigation
 
-- Go to a record by its reference (`GET /api/links/resolve`); find people and teams in the directory; search the knowledge (`GET /api/search`: published articles, known errors, resolved problems and incidents).
+- Find people and teams in the directory from the search screen (going to a record by its reference, searching the knowledge: done).
 - Screen for recently viewed items.
 - Favorites or pinned incidents.
 - Navigation tailored to frequently used screens.
@@ -151,8 +153,6 @@ The following features are already implemented:
 - Connection tests and API diagnostics.
 - Explicit support for local self-signed servers.
 - Language settings.
-- Calendar dates (a due date without a time) shown as entered, never converted, as soon as a
-  screen shows one (`formatCalendarDate` in `src/time.ts` is ready; instants: done).
 - Compatibility: test the app against each S-Aloha release, then name it in the README (v1.1.1
   checked on 2026-12-11).
 - Privacy settings.

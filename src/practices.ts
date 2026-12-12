@@ -6,16 +6,16 @@
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
 
-export type PracticeKey = 'requests' | 'problems' | 'changes';
+export type PracticeKey = 'requests' | 'problems' | 'changes' | 'articles';
 
 /** A record of the API: an identifier, and the fields its practice describes below. */
 export type PracticeRecord = { id: number } & Record<string, unknown>;
 
 /**
  * How a field is shown: as it is, with its English label, as a time in the organisation's zone, as
- * yes or no, or as a long text in a block of its own.
+ * yes or no, as a calendar date (shown as entered, never converted), or as a long text in a block of its own.
  */
-export type FieldKind = 'text' | 'label' | 'instant' | 'yes' | 'block';
+export type FieldKind = 'text' | 'label' | 'instant' | 'yes' | 'date' | 'block';
 
 /** `keys`: the first one that holds a value is shown (a display name, then an account name). */
 export type Field = { label: string; keys: string[]; kind: FieldKind };
@@ -89,6 +89,17 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
       { title: 'Plans', fields: [f('Implementation plan', 'implementationPlan', 'block'), f('Back-out plan', 'backoutPlan', 'block'), f('Comment on a schedule conflict', 'conflictComment', 'block')] },
       { title: 'Decision and outcome', fields: [f('Authorised by', 'authorizedBy'), f('Authorised', 'authorizedAt', 'instant'), f('Reason for rejection', 'rejectionReason', 'block'), f('Outcome', 'outcome', 'label'), f('Post-implementation review', 'pirNotes', 'block'), f('Follow-up', 'followUp', 'block')] },
       { title: 'Times', fields: [created('Requested'), f('Implemented', 'implementedAt', 'instant'), f('Closed', 'closedAt', 'instant'), updated] },
+    ],
+  },
+  articles: {
+    key: 'articles', path: '/knowledge', commentType: 'article', title: 'Knowledge articles', one: 'article', sorts: [NEWEST, BY_STATUS],
+    statuses: ['Brouillon', 'Publié', 'Archivé'],
+    done: ['Archivé'],
+    badges: [f('Type', 'articleType', 'label')],
+    sections: [
+      { title: 'Article', fields: [description, f('Content', 'content', 'block'), f('Keywords', 'keywords'), f('Type', 'articleType', 'label'), assignedTo, createdBy('Written by')] },
+      { title: 'Publication', fields: [f('Version', 'version'), f('Published', 'publishedAt', 'instant'), f('Published by', 'publishedBy'), f('Next review', 'reviewDate', 'date'), f('Last reviewed', 'lastReviewedAt', 'instant'), f('Found helpful', 'helpfulCount'), f('Found not helpful', 'notHelpfulCount')] },
+      { title: 'Times', fields: [created('Created'), updated] },
     ],
   },
 };
