@@ -1,7 +1,7 @@
 # Roadmap — S-Aloha Mobile
 
 > iOS and Android mobile application for [S-Aloha](https://github.com/chrraj7/S-Aloha), built with Expo, React Native, and TypeScript.  
-> Current state: Active Directory authentication, secure session storage, and read-only incidents: register with search and filters, incident details and comments.
+> Current state: Active Directory authentication, secure session storage, and incidents: register with search and filters, details, status changes, taking ownership and comments.
 
 ## Current Status
 
@@ -13,7 +13,8 @@ The following features are already implemented:
 - Sign-out through `POST /api/auth/logout`.
 - Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views (all, mine, major, SLA at risk), status filter; filters are applied by the API and kept while an incident is open.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
-- Comments of an incident through `GET /api/comments`, read-only; work notes when the account may read them.
+- Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them.
+- Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
 - Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
 - Unit tests of the HTTP layer, times and labels, run by the CI.
@@ -31,11 +32,9 @@ The following features are already implemented:
 ### Complete Incident Management
 - Create incidents.
 - Edit fields allowed by the user's roles.
-- Assign or reassign incidents.
-- Take ownership of incidents.
-- Transfer or escalate incidents.
-- Add internal or public comments.
-- Change status and close incidents.
+- Assign or reassign incidents to someone else, transfer or escalate them with a reason (taking ownership: done).
+- Remove one's own comment (adding public comments and work notes: done).
+- Declare a major incident, link a problem (status changes and closing: done).
 - Add, view, and remove authorized attachments.
 - Review the change history.
 
@@ -52,11 +51,10 @@ The following features are already implemented:
 - Display related requests, problems, or changes.
 
 ### Quick Actions
-- Take ownership of an incident.
-- Quickly change status or priority.
+- Change priority (impact and urgency).
 - Transfer to a team or person.
 - Escalate or request intervention.
-- Reopen or close incidents when permissions allow.
+- Act from the register, without opening the incident (ownership, status, reopening and closing from the incident screen: done).
 
 ### Dashboard
 - Number of open, urgent, and overdue incidents.
@@ -144,7 +142,7 @@ The following features are already implemented:
 
 ## 8. Testing and Reliability
 
-- Unit tests for session utilities and the screens' logic (HTTP layer, times and labels: done).
+- Unit tests for session utilities and the screens' logic (HTTP layer, times, labels and incident updates: done).
 - Unit tests for stores or services added to the application.
 - React Native component tests.
 - End-to-end tests on iOS.
@@ -219,7 +217,7 @@ The following features are already implemented:
 ### Mobile MVP
 - ~~Sign-in, session restoration, and sign-out.~~ Done.
 - ~~Incident list, search, and details.~~ Done.
-- Status changes, assignment, and authorized comments.
+- ~~Status changes, assignment, and authorized comments.~~ Done (assignment: to oneself).
 - ~~Network error handling.~~ Done.
 - Critical tests on iOS and Android.
 

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, ApiError, type Comment, type Incident } from '../../src/api';
+import { api, ApiError, type Comment, type Incident, type SessionUser } from '../../src/api';
+import { CommentForm, IncidentActions } from '../../src/incidentActions';
+import { DEFAULT_TRANSITIONS } from '../../src/incidentUpdate';
 import { isOpen, labelOf, priorityTone, slaTone, STATUS } from '../../src/labels';
 import { loadOrganisation } from '../../src/organisation';
 import { useApiFailure } from '../../src/sessionGuard';
@@ -10,7 +12,7 @@ import { colors, radius, typography } from '../../src/theme';
 import { formatInstant, fromNow, knownZone } from '../../src/time';
 import { Badge } from '../../src/ui';
 
-/** One incident, read-only: its state, people, times and comments. */
+/** One incident: its state, people, times and comments, and the actions the API allows on it. */
 export default function IncidentScreen() {
   const router = useRouter();
   const failure = useApiFailure();
@@ -19,6 +21,9 @@ export default function IncidentScreen() {
   const [incident, setIncident] = useState<Incident | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentsError, setCommentsError] = useState('');
+  const [canWriteNotes, setCanWriteNotes] = useState(false);
+  const [me, setMe] = useState<SessionUser | null>(null);
+  const [transitions, setTransitions] = useState(DEFAULT_TRANSITIONS);
   const [zone, setZone] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -31,12 +36,14 @@ export default function IncidentScreen() {
     if (refresh) setRefreshing(true);
     try {
       // The organisation's time zone first: no time is shown in another zone, even briefly.
-      const [org, record] = await Promise.all([loadOrganisation(), api.incident(id)]);
+      const [org, record, user] = await Promise.all([loadOrganisation(), api.incident(id), api.me()]);
       if (!mounted.current) return;
-      setZone(org?.timeZone ?? null); setIncident(record); setError('');
+      setZone(org?.timeZone ?? null); setIncident(record); setMe(user); setError('');
+      // The status graph of this S-Aloha; the one known to the app stays when it cannot be read.
+      api.incidentTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setTransitions(graph); }, () => {});
       try {
         const thread = await api.comments(id);
-        if (mounted.current) { setComments(thread.comments); setCommentsError(''); }
+        if (mounted.current) { setComments(thread.comments); setCanWriteNotes(thread.canWriteNotes); setCommentsError(''); }
       } catch (e) {
         // The incident stays readable when only its comments fail.
         if (e instanceof ApiError && e.status === 401) throw e;
@@ -60,8 +67,10 @@ export default function IncidentScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
       <ScrollView
         contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl colors={[colors.accentBlue]} onRefresh={() => void load(true)} refreshing={refreshing} tintColor={colors.accentBlue} />}
       >
         <Pressable accessibilityRole="button" hitSlop={10} onPress={back} style={styles.back}><Text style={styles.backText}>‹ Incidents</Text></Pressable>
@@ -86,6 +95,8 @@ export default function IncidentScreen() {
               {incident.slaState ? <Badge label={labelOf(incident.slaState)} tone={slaTone(incident.slaState)} /> : null}
             </View>
             {incident.status === STATUS.onHold && incident.onHoldReason ? <Text style={styles.hold}>{labelOf(incident.onHoldReason)}</Text> : null}
+
+            <IncidentActions failure={failure} incident={incident} me={me} onChanged={setIncident} transitions={transitions} />
 
             <Section title="Description">
               <Text selectable style={styles.body}>{incident.description?.trim() || 'No description.'}</Text>
@@ -137,10 +148,12 @@ export default function IncidentScreen() {
                     <Text selectable style={styles.body}>{comment.body}</Text>
                   </View>
                 ))}
+              {commentsError ? null : <CommentForm canWriteNotes={canWriteNotes} failure={failure} incidentId={incident.id} onAdded={(comment) => setComments((current) => [...current, comment])} />}
             </Section>
           </View>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -167,6 +180,7 @@ function Field({ label, value, hint }: { label: string; value?: string | null; h
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.app },
+  flex: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
   back: { alignSelf: 'flex-start', justifyContent: 'center', marginBottom: 10, minHeight: 36 },
   backText: { color: colors.accentBlue, fontFamily: typography.body, fontSize: 14, fontWeight: '700' },
