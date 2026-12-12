@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError, type Comment, type SessionUser } from '../../../src/api';
 import { HistorySection } from '../../../src/historySection';
+import { LinksSection } from '../../../src/linksSection';
 import { labelOf, priorityTone } from '../../../src/labels';
 import { loadOrganisation } from '../../../src/organisation';
 import { practiceOf, rawOf, textOf, type Field, type PracticeRecord } from '../../../src/practices';
@@ -32,6 +33,8 @@ export default function RecordScreen() {
   const handled = practice?.key === 'requests';
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  /** Counts the loads: the links are read again with the record. */
+  const [loads, setLoads] = useState(0);
   const [error, setError] = useState('');
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
@@ -43,7 +46,7 @@ export default function RecordScreen() {
       // The organisation's time zone first: no time is shown in another zone, even briefly.
       const [org, found] = await Promise.all([loadOrganisation(), api.record(practice, id)]);
       if (!mounted.current) return;
-      setZone(org?.timeZone ?? null); setRecord(found); setError('');
+      setZone(org?.timeZone ?? null); setRecord(found); setError(''); setLoads((n) => n + 1);
       if (handled) {
         // Who is asking, and the status graph of this S-Aloha; without them, the request is only read.
         api.me().then((user) => { if (mounted.current) setMe(user); }, () => {});
@@ -148,6 +151,8 @@ export default function RecordScreen() {
                 </View>
               );
             })}
+
+            <LinksSection failure={failure} id={record.id} refreshKey={loads} type={practice.commentType} />
 
             <View style={styles.section}>
               <Text accessibilityRole="header" style={styles.sectionTitle}>{`COMMENTS${comments.length ? ` (${comments.length})` : ''}`}</Text>
