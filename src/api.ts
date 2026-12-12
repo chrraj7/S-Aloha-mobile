@@ -1,5 +1,6 @@
 import { getToken } from './session';
 import { ApiError, pageOf, query, send, type Page } from './http';
+import { updateOf, type IncidentChanges } from './incidentUpdate';
 
 export { ApiError, type Page };
 
@@ -39,7 +40,11 @@ export type Incident = {
   onHoldReason?: string | null;
   resolution?: string | null;
   resolutionCode?: string | null;
+  reopenReason?: string | null;
+  escalationReason?: string | null;
   reopenCount?: number;
+  perimeterId?: number | null;
+  serviceId?: number | null;
 };
 
 /** Filters of the incident register; every one is applied by the API. */
@@ -133,6 +138,23 @@ export const api = {
     const result = await authorized<{ comments?: Comment[]; canWriteNotes?: boolean }>(`/comments${query({ type: 'incident', id: incidentId })}`);
     return { comments: result.comments ?? [], canWriteNotes: result.canWriteNotes === true };
   },
+
+  /** The status graph of incidents: for each status, those it can move to. */
+  incidentTransitions: () => authorized<Record<string, string[]>>('/incidents/transitions'),
+
+  /**
+   * Changes an incident. The API replaces every field, so the incident is read again just before:
+   * the fields this change does not touch are sent as they are now, not as the screen loaded them.
+   * `changes` receives that fresh incident. Returns the incident as the API saved it.
+   */
+  updateIncident: async (id: number, changes: (current: Incident) => IncidentChanges) => {
+    const current = await authorized<Incident>(`/incidents/${id}`);
+    return authorized<Incident>(`/incidents/${id}`, { method: 'PUT', body: JSON.stringify(updateOf(current, changes(current))) });
+  },
+
+  /** Adds a comment to an incident: public, or a work note when the user may write them. */
+  addComment: (incidentId: number, body: string, workNote: boolean) =>
+    authorized<Comment>('/comments', { method: 'POST', body: JSON.stringify({ type: 'incident', id: incidentId, body, visibility: workNote ? 'Note' : 'Public' }) }),
 
   /** The organisation's identity, before sign-in; `null` on an S-Aloha version without it (HTTP 404). */
   organisation: async () => {

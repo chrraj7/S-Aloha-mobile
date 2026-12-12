@@ -154,7 +154,7 @@ export default function HomeScreen() {
         </Pressable>
       ) : null}
       {moreError ? <Text accessibilityRole="alert" style={styles.message}>{moreError}</Text> : null}
-      <Text style={styles.note}>Read-only mobile preview · <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.noteStrong}>AGPLv3 source code</Text></Text>
+      <Text style={styles.note}>S-Aloha Mobile · <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.noteStrong}>AGPLv3 source code</Text></Text>
     </View>
   );
 

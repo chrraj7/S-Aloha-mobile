@@ -16,8 +16,9 @@ app/index.tsx ──────────────────────
                                ├── /api/auth/login   (Expo SecureStore)
                                ├── /api/auth/me
                                ├── /api/auth/logout
-                               ├── /api/incidents (register, one page), /api/incidents/{id}
-                               ├── /api/comments
+                               ├── /api/incidents (register, one page), /api/incidents/{id} (read, update)
+                               ├── /api/incidents/transitions
+                               ├── /api/comments (read, add)
                                └── /api/organisation (+ /logo), no session
                                     │
                                     ▼
@@ -30,7 +31,7 @@ app/index.tsx ──────────────────────
 - `app/index.tsx` starts loading the organisation, reads the stored token and redirects to `/home` or `/login`.
 - `app/login.tsx` collects credentials, calls `api.login`, stores the token, then replaces the route with `/home`. When the organisation has set its identity, the screen is co-branded: its logo and name, "with S-Aloha", its sign-in message and its support contact (mail, phone and link actions).
 - `app/home.tsx` is the incident register, and allows logout. Search (reference or title), one view (all, mine, major, SLA at risk) and a status filter are sent to the API, which applies them; the list loads 20 incidents, then 20 more on request, and shows how many of the total are loaded. The filters stay while an incident is open; coming back refreshes the list in place. Only the answer to the latest request is shown.
-- `app/incident/[id].tsx` shows one incident, read-only: status and SLA state, description, assignment, classification, times, resolution and comments. An incident that does not exist or is outside the user's perimeters is the same HTTP 404. Comments that fail to load leave the incident readable.
+- `app/incident/[id].tsx` shows one incident: status and SLA state, actions, description, assignment, classification, times, resolution and comments, with a form to add one. An incident that does not exist or is outside the user's perimeters is the same HTTP 404. Comments that fail to load leave the incident readable.
 - `src/sessionGuard.ts` gives every signed-in screen the same answer to a failed call: a missing or rejected token (HTTP 401) clears the local session and returns the user to login; any other failure is a message with a retry action.
 
 The screens are React Native components and use `SafeAreaView` to account for system areas. Expo Router provides declarative navigation.
@@ -43,7 +44,15 @@ The signed-in functions of `api` retrieve the token from session storage before 
 
 The register is read one page at a time (`page`, `size`), its total from the `X-Total-Count` header. An S-Aloha version without pagination ignores `page` and returns the whole register: the page is then cut in the app.
 
-The closed values of the API (statuses, SLA states, impact, urgency, channels, resolution codes) are French words. The app sends and compares them as they are; `src/labels.ts` gives their English labels, and a value it does not know is shown unchanged. Incidents are displayed in read-only mode in this version.
+The closed values of the API (statuses, SLA states, impact, urgency, channels, resolution codes) are French words. The app sends and compares them as they are; `src/labels.ts` gives their English labels, and a value it does not know is shown unchanged.
+
+## Acting on an Incident
+
+The API has no partial update: `PUT /api/incidents/{id}` replaces every field. `api.updateIncident` therefore reads the incident again just before it writes, and `src/incidentUpdate.ts` builds the body from that fresh copy: the fields the action does not touch are sent as they are now, not as the screen loaded them. The test of `updateOf` lists every field of the body; a field added to the API's update body must be added there, or the app would erase it.
+
+The same module says which actions an incident offers, from its status, its assignee and the status graph read from `GET /api/incidents/transitions` (the graph known to the app is used until then): take it or assign to me, start, put on hold, resume, resolve, reopen, close. An action that needs an entry (reason for waiting, resolution and code, reason for reopening) opens a form in `src/incidentActions.tsx`; the app only checks that the entry is there. Roles, perimeters and the rules of the practice stay in the API: closing is offered to manager and admin roles, and the API still refuses it outside their perimeters; a refusal (HTTP 400 or 403) is shown under the form with the API's message.
+
+Comments are added through `POST /api/comments`, public by default; the work-note choice appears only when the API said the account may write them (`canWriteNotes`).
 
 ## Organisation
 
@@ -85,6 +94,6 @@ The CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` (types, un
 
 ## Current Limitations
 
-The application does not support incident editing, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
+The application does not support creating an incident, editing its fields or assigning it to someone else, push notifications, offline operation, or automatic token renewal. Component and end-to-end tests and a store publication process are not yet included. The search reaches what the API searches: the reference and the title.
 
 The web target only checks that the app bundles: Expo SecureStore has no web implementation, so sign-in is not available in a browser. Native app icons and splash screens are not configured yet.
