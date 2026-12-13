@@ -7,10 +7,11 @@
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
+import { v, valueGraph, valueList, values } from './edition.ts';
 import type { SessionUser } from './api';
 import type { PracticeRecord } from './practices';
 
-const STATUS = { requested: 'Demandé', assessed: 'Évalué', authorised: 'Autorisé', scheduled: 'Planifié', implemented: 'Mis en œuvre', closed: 'Clos', rejected: 'Rejeté' } as const;
+const STATUS = values({ requested: 'Demandé', assessed: 'Évalué', authorised: 'Autorisé', scheduled: 'Planifié', implemented: 'Mis en œuvre', closed: 'Clos', rejected: 'Rejeté' } as const);
 
 /** Body of `PUT /api/changes/{id}`. */
 export type ChangeUpdate = {
@@ -62,7 +63,7 @@ export type ChangeInput = 'plans' | 'rejectionReason' | 'schedule' | 'outcome';
 export type ChangeAction = { key: ChangeActionKey; label: string; input?: ChangeInput; primary?: boolean };
 
 /** Outcomes of an implemented change, as the API names them. */
-export const OUTCOMES: readonly string[] = ['Réussi', 'Échoué'];
+export const OUTCOMES: readonly string[] = valueList(['Réussi', 'Échoué']);
 
 /**
  * Actions offered on a change, from its status and the status graph of the API
@@ -93,7 +94,7 @@ export type ChangeValues = {
 
 /** `true` when closing asks for a post-implementation review: an emergency or failed change. */
 export const needsReview = (record: PracticeRecord, outcome: string | undefined): boolean =>
-  text(record, 'changeType') === 'Urgent' || outcome === 'Échoué';
+  text(record, 'changeType') === v('Urgent') || outcome === v('Échoué');
 
 /** What is missing before the action can be sent, or `null`. The API checks again. */
 export function missingForChange(action: ChangeAction, values: ChangeValues, record: PracticeRecord): string | null {
@@ -126,12 +127,12 @@ export function changeChangesFor(key: ChangeActionKey, current: PracticeRecord, 
 }
 
 /** The status graph of S-Aloha changes, used until the API has given its own. */
-export const DEFAULT_CHANGE_TRANSITIONS: Record<string, string[]> = {
-  [STATUS.requested]: [STATUS.assessed],
-  [STATUS.assessed]: [STATUS.authorised, STATUS.rejected],
-  [STATUS.authorised]: [STATUS.scheduled],
-  [STATUS.scheduled]: [STATUS.implemented],
-  [STATUS.implemented]: [STATUS.closed],
-  [STATUS.rejected]: [],
-  [STATUS.closed]: [],
-};
+export const DEFAULT_CHANGE_TRANSITIONS: Record<string, string[]> = valueGraph({
+  'Demandé': ['Évalué'],
+  'Évalué': ['Autorisé', 'Rejeté'],
+  'Autorisé': ['Planifié'],
+  'Planifié': ['Mis en œuvre'],
+  'Mis en œuvre': ['Clos'],
+  'Rejeté': [],
+  Clos: [],
+});

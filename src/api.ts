@@ -1,4 +1,5 @@
 import { getToken } from './session';
+import { editionOf, setEdition, v, type Edition } from './edition';
 import { ApiError, pageOf, query, send, type Page } from './http';
 import type { HistoryEntry } from './history';
 import { familyOf, type LinkedRecord } from './links';
@@ -112,6 +113,25 @@ export const currentServer = (): string => server;
 /** Talks to another server from now on (chosen when signed out: a session belongs to its server). */
 export function switchServer(address: string) { server = address.replace(/\/+$/, ''); }
 
+/** Edition of each server met (French or English values), learnt from its incident status graph. */
+const editions = new Map<string, Promise<Edition>>();
+
+/**
+ * Sets the edition of the server in use before an authorised call: read once per server from
+ * `GET /api/incidents/transitions`, a route every S-Aloha version has. A failure leaves the French
+ * edition, as before, and is asked again at the next call.
+ */
+async function useEdition(token: string): Promise<void> {
+  const address = server;
+  let known = editions.get(address);
+  if (!known) {
+    known = send<Record<string, string[]>>({ baseUrl: address }, '/incidents/transitions', token).then((answer) => editionOf(answer.data));
+    editions.set(address, known);
+    known.catch(() => editions.delete(address));
+  }
+  setEdition(await known.catch((): Edition => 'fr'));
+}
+
 async function request<T>(path: string, token?: string | null, init?: RequestInit): Promise<T> {
   return (await send<T>({ baseUrl: server }, path, token, init)).data;
 }
@@ -120,6 +140,7 @@ async function request<T>(path: string, token?: string | null, init?: RequestIni
 async function sessionToken(): Promise<string> {
   const token = await getToken();
   if (!token) throw new ApiError('Session expired. Sign in again.', 401);
+  await useEdition(token);
   return token;
 }
 
@@ -149,7 +170,7 @@ export const api = {
       status: filter.status,
       owner: filter.mine ? 'me' : filter.owner?.trim() || undefined,
       major: filter.major ? 1 : undefined,
-      sla: filter.slaAtRisk ? 'risque' : undefined,
+      sla: filter.slaAtRisk ? v('risque') : undefined,
       sort: filter.sort,
       page,
       size,

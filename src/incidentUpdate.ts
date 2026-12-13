@@ -5,13 +5,14 @@
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
+import { valueGraph, valueList, values } from './edition.ts';
 import type { Incident, SessionUser } from './api';
 
-const STATUS = { new: 'Nouveau', inProgress: 'En cours', onHold: 'En attente', resolved: 'Résolu', closed: 'Clos' } as const;
+const STATUS = values({ new: 'Nouveau', inProgress: 'En cours', onHold: 'En attente', resolved: 'Résolu', closed: 'Clos' } as const);
 
 /** Reasons for waiting and resolution codes, as the API names them (S-Aloha rules INC-07 and INC-08). */
 export const ON_HOLD_REASONS: readonly string[] = ['Attente utilisateur', 'Attente fournisseur', 'Attente changement'];
-export const RESOLUTION_CODES: readonly string[] = ['Correctif appliqué', 'Contournement', 'Résolu sans action', 'Non reproductible', 'Doublon'];
+export const RESOLUTION_CODES: readonly string[] = valueList(['Correctif appliqué', 'Contournement', 'Résolu sans action', 'Non reproductible', 'Doublon']);
 
 /** Body of `PUT /api/incidents/{id}`. */
 export type IncidentUpdate = {
@@ -187,17 +188,17 @@ export function majorNotice(key: 'major' | 'notMajor', incident: Incident): stri
 }
 
 /** The status graph of S-Aloha incidents, used until the API has given its own. */
-export const DEFAULT_TRANSITIONS: Record<string, string[]> = {
-  [STATUS.new]: [STATUS.inProgress, STATUS.resolved],
-  [STATUS.inProgress]: [STATUS.onHold, STATUS.resolved],
-  [STATUS.onHold]: [STATUS.inProgress],
-  [STATUS.resolved]: [STATUS.inProgress, STATUS.closed],
-  [STATUS.closed]: [],
-};
+export const DEFAULT_TRANSITIONS: Record<string, string[]> = valueGraph({
+  Nouveau: ['En cours', 'Résolu'],
+  'En cours': ['En attente', 'Résolu'],
+  'En attente': ['En cours'],
+  'Résolu': ['En cours', 'Clos'],
+  Clos: [],
+});
 
-export const IMPACTS: readonly string[] = ['Faible', 'Moyen', 'Élevé'];
-export const URGENCIES: readonly string[] = ['Faible', 'Moyenne', 'Élevée'];
-export const CHANNELS: readonly string[] = ['Portail', 'Téléphone', 'Courriel', 'Supervision', 'Sur place'];
+export const IMPACTS: readonly string[] = valueList(['Faible', 'Moyen', 'Élevé']);
+export const URGENCIES: readonly string[] = valueList(['Faible', 'Moyenne', 'Élevée']);
+export const CHANNELS: readonly string[] = valueList(['Portail', 'Téléphone', 'Courriel', 'Supervision', 'Sur place']);
 
 /** What the form of a new incident holds. */
 export type NewIncident = {
@@ -218,9 +219,9 @@ export type NewIncident = {
   callerDisplayName: string | null;
 };
 
-export const EMPTY_INCIDENT: NewIncident = {
+export const EMPTY_INCIDENT: NewIncident = values({
   title: '', description: '', impact: 'Moyen', urgency: 'Moyenne', category: null, serviceId: null, channel: null, isSecurity: false, isMajor: false, perimeterId: null, callerId: null, callerDisplayName: null,
-};
+});
 
 /** What is missing before a new incident can be sent, or `null`. `perimeters`: how many the user may choose from. */
 export function missingForNew(form: NewIncident, perimeters: number): string | null {

@@ -39,6 +39,7 @@ export type Practice = {
   sections: { title: string; fields: Field[] }[];
 };
 
+import { valueList } from './edition.ts';
 import type { Sort } from './register';
 
 const f = (label: string, key: string | string[], kind: FieldKind = 'text'): Field => ({ label, keys: Array.isArray(key) ? key : [key], kind });
@@ -58,8 +59,8 @@ const updated = f('Updated', 'updatedAt', 'instant');
 export const PRACTICES: Record<PracticeKey, Practice> = {
   requests: {
     key: 'requests', path: '/requests', commentType: 'request', title: 'Service requests', one: 'request', sorts: [NEWEST, BY_DUE_DATE, BY_STATUS],
-    statuses: ['Soumise', 'Approuvée', 'En cours', 'Satisfaite', 'Close', 'Rejetée', 'Annulée'],
-    done: ['Rejetée', 'Annulée', 'Satisfaite', 'Close'],
+    statuses: valueList(['Soumise', 'Approuvée', 'En cours', 'Satisfaite', 'Close', 'Rejetée', 'Annulée']),
+    done: valueList(['Rejetée', 'Annulée', 'Satisfaite', 'Close']),
     badges: [],
     sections: [
       { title: 'Request', fields: [description, f('Requested item', 'requestedItem'), f('Service', 'affectedService'), f('Requested for', ['requestedForDisplayName', 'requestedFor']), createdBy('Requested by'), assignedTo] },
@@ -69,8 +70,8 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
   },
   problems: {
     key: 'problems', path: '/problems', commentType: 'problem', title: 'Problems', one: 'problem', sorts: [NEWEST, BY_PRIORITY, BY_STATUS],
-    statuses: ['Nouveau', 'En analyse', 'Erreur connue', 'Résolu', 'Clos'],
-    done: ['Résolu', 'Clos'],
+    statuses: valueList(['Nouveau', 'En analyse', 'Erreur connue', 'Résolu', 'Clos']),
+    done: valueList(['Résolu', 'Clos']),
     badges: [f('Priority', 'priority')],
     sections: [
       { title: 'Problem', fields: [description, f('Service', 'affectedService'), f('Category', 'category'), f('Impact', 'impact', 'label'), f('Urgency', 'urgency', 'label'), f('Source', 'source', 'label'), assignedTo, createdBy('Opened by')] },
@@ -80,8 +81,8 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
   },
   changes: {
     key: 'changes', path: '/changes', commentType: 'change', title: 'Changes', one: 'change', sorts: [NEWEST, BY_STATUS],
-    statuses: ['Demandé', 'Évalué', 'Autorisé', 'Planifié', 'Mis en œuvre', 'Clos', 'Rejeté'],
-    done: ['Rejeté', 'Clos'],
+    statuses: valueList(['Demandé', 'Évalué', 'Autorisé', 'Planifié', 'Mis en œuvre', 'Clos', 'Rejeté']),
+    done: valueList(['Rejeté', 'Clos']),
     badges: [f('Type', 'changeType', 'label')],
     sections: [
       { title: 'Change', fields: [description, f('Type', 'changeType', 'label'), f('Risk', 'risk', 'label'), f('Advisory board required', 'requiresCab', 'yes'), assignedTo, createdBy('Requested by')] },
@@ -93,8 +94,8 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
   },
   articles: {
     key: 'articles', path: '/knowledge', commentType: 'article', title: 'Knowledge articles', one: 'article', sorts: [NEWEST, BY_STATUS],
-    statuses: ['Brouillon', 'Publié', 'Archivé'],
-    done: ['Archivé'],
+    statuses: valueList(['Brouillon', 'Publié', 'Archivé']),
+    done: valueList(['Archivé']),
     badges: [f('Type', 'articleType', 'label')],
     sections: [
       { title: 'Article', fields: [description, f('Content', 'content', 'block'), f('Keywords', 'keywords'), f('Type', 'articleType', 'label'), assignedTo, createdBy('Written by')] },
@@ -104,8 +105,8 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
   },
   cis: {
     key: 'cis', path: '/configuration-items', commentType: 'ci', title: 'Configuration items', one: 'configuration item', sorts: [NEWEST, BY_STATUS],
-    statuses: ['Planifié', 'En service', 'Hors service', 'Retiré'],
-    done: ['Retiré'],
+    statuses: valueList(['Planifié', 'En service', 'Hors service', 'Retiré']),
+    done: valueList(['Retiré']),
     badges: [f('Type', 'ciType', 'label'), f('Criticality', 'criticality', 'label')],
     sections: [
       { title: 'Configuration item', fields: [description, f('Type', 'ciType', 'label'), f('Environment', 'environment', 'label'), f('Criticality', 'criticality', 'label'), f('Location', 'location'), f('Application code', 'appCode'), f('Lifecycle', 'appLifecycle', 'label'), f('Business unit', 'businessUnit')] },
@@ -117,8 +118,8 @@ export const PRACTICES: Record<PracticeKey, Practice> = {
   },
   services: {
     key: 'services', path: '/services', commentType: 'service', title: 'Services', one: 'service', sorts: [NEWEST, BY_STATUS],
-    statuses: ['En conception', 'En service', 'Retiré'],
-    done: ['Retiré'],
+    statuses: valueList(['En conception', 'En service', 'Retiré']),
+    done: valueList(['Retiré']),
     badges: [f('Criticality', 'criticality', 'label')],
     sections: [
       { title: 'Service', fields: [description, f('Criticality', 'criticality', 'label'), assignedTo, f('Time zone', 'timeZone')] },

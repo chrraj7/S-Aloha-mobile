@@ -57,7 +57,7 @@ The signed-in functions of `api` retrieve the token from session storage before 
 
 The register is read one page at a time (`page`, `size`), its total from the `X-Total-Count` header. An S-Aloha version without pagination ignores `page` and returns the whole register: the page is then cut in the app.
 
-The closed values of the API (statuses, SLA states, impact, urgency, channels, resolution codes) are French words. The app sends and compares them as they are; `src/labels.ts` gives their English labels, and a value it does not know is shown unchanged.
+The closed values of the API (statuses, SLA states, impact, urgency, channels, resolution codes) are French words in the French edition of S-Aloha (`main`) and English words in its English edition (`pub/en`). The app writes them as the French edition names them and reads them through `src/edition.ts`: `v`, `values`, `valueList` and `valueGraph` give the value of the server's edition at the time they are read, so the app compares and sends what the server uses. French to English is one to one or many to one ("Clos" and "Close" are both "Closed"), never ambiguous. The edition of a server is read once from its incident status graph (`GET /api/incidents/transitions`, keys "New"... or "Nouveau"...), before the first signed-in call, and kept for that server; a failure leaves the French edition and is asked again. `src/labels.ts` gives the English labels of the French values, which are the values of the English edition; an English value, like a value the app does not know, is shown unchanged.
 
 ## Counters
 

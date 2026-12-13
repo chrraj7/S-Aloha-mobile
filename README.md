@@ -69,6 +69,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 | S-Aloha | Status | Checked |
 |---|---|---|
 | [v1.1.1](https://github.com/chrraj7/S-Aloha/releases/tag/v1.1.1) | Compatible | 2026-12-12 |
+| [English edition](https://github.com/chrraj7/S-Aloha/tree/pub/en) (`pub/en`, images `edge-en`) | Supported: its English values are recognised (unit tests); not yet run against a live stack | 2026-12-13 |
 
 Checked against the parent project's demo stack (`docker-compose.demo.yml`) running the published `v1.1.1` images, by running this app's API client (`src/api.ts`) with Node.js for the three demo accounts (`demo.admin`, `demo.manager`, `demo.user`): sign-in with `returnToken`, session restore through `GET /api/auth/me`, the incident list and the fields the app reads, sign-out, and a wrong password (HTTP 401). Both addresses were checked: the web interface (nginx), recommended outside a development network, and the API port 8080.
 

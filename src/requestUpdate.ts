@@ -5,10 +5,11 @@
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
+import { valueGraph, values } from './edition.ts';
 import type { SessionUser } from './api';
 import type { PracticeRecord } from './practices';
 
-const STATUS = { submitted: 'Soumise', approved: 'Approuvée', rejected: 'Rejetée', cancelled: 'Annulée', inProgress: 'En cours', fulfilled: 'Satisfaite', closed: 'Close' } as const;
+const STATUS = values({ submitted: 'Soumise', approved: 'Approuvée', rejected: 'Rejetée', cancelled: 'Annulée', inProgress: 'En cours', fulfilled: 'Satisfaite', closed: 'Close' } as const);
 
 /** Body of `PUT /api/requests/{id}`. */
 export type RequestUpdate = {
@@ -127,13 +128,13 @@ export function requestChangesFor(key: RequestActionKey, me: SessionUser, values
 }
 
 /** The status graph of S-Aloha service requests, used until the API has given its own. */
-export const DEFAULT_REQUEST_TRANSITIONS: Record<string, string[]> = {
-  [STATUS.submitted]: [STATUS.approved, STATUS.rejected, STATUS.cancelled],
-  [STATUS.approved]: [STATUS.inProgress, STATUS.cancelled],
-  [STATUS.inProgress]: [STATUS.fulfilled],
-  [STATUS.fulfilled]: [STATUS.inProgress, STATUS.closed],
-  [STATUS.rejected]: [], [STATUS.cancelled]: [], [STATUS.closed]: [],
-};
+export const DEFAULT_REQUEST_TRANSITIONS: Record<string, string[]> = valueGraph({
+  Soumise: ['Approuvée', 'Rejetée', 'Annulée'],
+  'Approuvée': ['En cours', 'Annulée'],
+  'En cours': ['Satisfaite'],
+  Satisfaite: ['En cours', 'Close'],
+  'Rejetée': [], 'Annulée': [], Close: [],
+});
 
 /** A task of a service request (`GET /api/requests/{id}/tasks`). */
 export type RequestTask = {
@@ -148,7 +149,7 @@ export type RequestTask = {
   completedAt?: string | null;
 };
 
-const TASK = { toDo: 'À faire', inProgress: 'En cours', done: 'Terminée', cancelled: 'Annulée' } as const;
+const TASK = values({ toDo: 'À faire', inProgress: 'En cours', done: 'Terminée', cancelled: 'Annulée' } as const);
 
 /** `true` while the task is neither done nor cancelled: the API refuses to fulfil a request with such a task. */
 export const isTaskOpen = (task: RequestTask) => task.status !== TASK.done && task.status !== TASK.cancelled;

@@ -7,6 +7,8 @@
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
 
+import { v } from './edition.ts';
+
 export type HealthFactor = { label: string; count: number; penalty: number; rule?: string };
 export type DayVolume = { date: string; incidents: number; requests: number; changes: number };
 export type PriorityRow = { level: string; incidents: number; problems: number };
@@ -67,4 +69,4 @@ export function volumeBars(volume: DayVolume[], days = 14): { days: (DayVolume &
 }
 
 /** The colour family of a health level. */
-export const healthTone = (level: string): 'good' | 'warning' | 'danger' => (level === 'Bon' ? 'good' : level === 'Dégradé' ? 'warning' : 'danger');
+export const healthTone = (level: string): 'good' | 'warning' | 'danger' => (level === v('Bon') ? 'good' : level === v('Dégradé') ? 'warning' : 'danger');

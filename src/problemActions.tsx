@@ -1,3 +1,4 @@
+import { v } from './edition';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { api, type SessionUser } from './api';
@@ -87,7 +88,7 @@ export function ProblemActions({ record, me, transitions, onChanged, failure }: 
             <>
               <Text style={styles.label}>Closure code</Text>
               <View style={styles.row}>{closureCodesFrom(status).map((code) => <Chip key={code} label={labelOf(code)} onPress={() => enter({ closureCode: code })} selected={values.closureCode === code} />)}</View>
-              {values.closureCode === 'Doublon' ? <Text style={styles.hint}>A duplicate is linked to the problem kept, in its links, before it is closed.</Text> : null}
+              {values.closureCode === v('Doublon') ? <Text style={styles.hint}>A duplicate is linked to the problem kept, in its links, before it is closed.</Text> : null}
             </>
           ) : null}
           {active.input === 'reopenReason' ? (
