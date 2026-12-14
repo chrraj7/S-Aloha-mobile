@@ -58,6 +58,7 @@ The following features are already implemented:
   message and support contact on the login screen, short name in the header; nothing changes
   when the organisation sets none or on an S-Aloha version without the route.
 - `Authorization: Bearer` and `X-S-Aloha: 1` API headers.
+- Both editions of S-Aloha: the French one (`main`) and the English one (`pub/en`), whose closed values (statuses, SLA states, impact...) are English. The edition of a server is read from its incident status graph (`GET /api/incidents/transitions`) before the first signed-in call; the app then compares, sends and filters with the server's values (`src/edition.ts`).
 - Expo Router navigation with login and home screens.
 - iOS and Android identifiers configured in `app.json`.
 - iOS and Android targets through Expo; the web export is a bundling check only (no SecureStore on web).

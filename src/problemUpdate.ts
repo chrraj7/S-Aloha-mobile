@@ -6,10 +6,11 @@
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
+import { v, valueGraph, values } from './edition.ts';
 import type { SessionUser } from './api';
 import type { PracticeRecord } from './practices';
 
-const STATUS = { new: 'Nouveau', analysis: 'En analyse', knownError: 'Erreur connue', resolved: 'Résolu', closed: 'Clos' } as const;
+const STATUS = values({ new: 'Nouveau', analysis: 'En analyse', knownError: 'Erreur connue', resolved: 'Résolu', closed: 'Clos' } as const);
 
 /** Body of `PUT /api/problems/{id}`. */
 export type ProblemUpdate = {
@@ -75,10 +76,10 @@ export type ProblemAction = { key: ProblemActionKey; label: string; input?: Prob
 
 /** Closure codes by the status the problem leaves (S-Aloha `ProblemRules.ClosureCodesFrom`). */
 export function closureCodesFrom(status: string): string[] {
-  if (status === STATUS.resolved) return ['Corrigé'];
-  if (status === STATUS.knownError) return ['Erreur connue acceptée'];
-  if (status === STATUS.new) return ['Doublon', 'Non retenu'];
-  return ['Corrigé', 'Erreur connue acceptée', 'Doublon', 'Non retenu'];
+  if (status === STATUS.resolved) return [v('Corrigé')];
+  if (status === STATUS.knownError) return [v('Erreur connue acceptée')];
+  if (status === STATUS.new) return [v('Doublon'), v('Non retenu')];
+  return ['Corrigé', 'Erreur connue acceptée', 'Doublon', 'Non retenu'].map(v);
 }
 
 const same = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -128,10 +129,10 @@ export function problemChangesFor(key: ProblemActionKey, me: SessionUser, values
 }
 
 /** The status graph of S-Aloha problems, used until the API has given its own. */
-export const DEFAULT_PROBLEM_TRANSITIONS: Record<string, string[]> = {
-  [STATUS.new]: [STATUS.analysis, STATUS.closed],
-  [STATUS.analysis]: [STATUS.knownError, STATUS.resolved],
-  [STATUS.knownError]: [STATUS.resolved, STATUS.closed],
-  [STATUS.resolved]: [STATUS.closed, STATUS.analysis],
-  [STATUS.closed]: [STATUS.analysis],
-};
+export const DEFAULT_PROBLEM_TRANSITIONS: Record<string, string[]> = valueGraph({
+  Nouveau: ['En analyse', 'Clos'],
+  'En analyse': ['Erreur connue', 'Résolu'],
+  'Erreur connue': ['Résolu', 'Clos'],
+  'Résolu': ['Clos', 'En analyse'],
+  Clos: ['En analyse'],
+});

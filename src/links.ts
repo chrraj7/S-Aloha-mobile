@@ -7,6 +7,8 @@
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
 
+import { valueList } from './edition.ts';
+
 /** A record linked to the one on screen, as `GET /api/links` returns it. */
 export type LinkedRecord = {
   /** Identifier of the link itself. */
@@ -81,10 +83,10 @@ export function familyOf(value: unknown): Family {
 }
 
 /** Statuses after which nothing more is expected, whatever the practice (incident, request, problem, change). */
-const DONE = new Set(['Résolu', 'Clos', 'Close', 'Satisfaite', 'Rejetée', 'Annulée', 'Rejeté']);
+const DONE: readonly string[] = valueList(['Résolu', 'Clos', 'Close', 'Satisfaite', 'Rejetée', 'Annulée', 'Rejeté']);
 
 /** `true` when a linked record has reached the end of its life. */
-export const isFinished = (status: string | null | undefined): boolean => !!status && DONE.has(status.trim());
+export const isFinished = (status: string | null | undefined): boolean => !!status && DONE.includes(status.trim());
 
 /** A reference as typed, ready for the API: no spaces, upper case ("prb-2026-0001 " gives "PRB-2026-0001"). */
 export const referenceOf = (text: string): string => text.replace(/\s+/g, '').toUpperCase();

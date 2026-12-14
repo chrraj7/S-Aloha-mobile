@@ -1,3 +1,4 @@
+import { v } from './edition';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { api } from './api';
@@ -50,7 +51,7 @@ export function RequestTasks({ requestId, requestStatus, tasks, onChanged, failu
           <View key={task.id} style={styles.task}>
             <View style={styles.taskTop}>
               <Text style={[styles.taskTitle, !isTaskOpen(task) && styles.finished]}>{task.title}</Text>
-              <Badge label={labelOf(task.status)} tone={task.status === 'Terminée' ? 'good' : isTaskOpen(task) ? 'info' : 'neutral'} />
+              <Badge label={labelOf(task.status)} tone={task.status === v('Terminée') ? 'good' : isTaskOpen(task) ? 'info' : 'neutral'} />
             </View>
             {task.ownerDisplayName || task.ownerId ? <Text style={styles.muted}>{task.ownerDisplayName || task.ownerId}</Text> : null}
             {moves.length ? (
