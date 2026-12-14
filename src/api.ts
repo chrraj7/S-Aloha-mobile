@@ -12,7 +12,7 @@ import type { SortKey } from './register';
 import { newRequestOf, newTaskOf, requalifyOf, requestUpdateOf, taskOwnerOf, taskUpdateOf, type CatalogItem, type RequalifyTarget, type NewRequest, type RequestChanges, type RequestTask } from './requestUpdate';
 import { problemUpdateOf, type ProblemChanges } from './problemUpdate';
 import { changeUpdateOf, type ChangeChanges } from './changeUpdate';
-import { createOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
+import { createOf, inServiceOf, updateOf, type Assignee, type IncidentChanges, type NewIncident } from './incidentUpdate';
 
 export { ApiError, type Page };
 
@@ -331,8 +331,7 @@ export const api = {
 
   /** Services of the catalogue that are in service. */
   services: async () =>
-    (await authorized<{ id: number; title?: string | null; status?: string | null }[]>('/services'))
-      .filter((s) => s.status === 'En service' && s.title).map((s) => ({ id: s.id, title: s.title as string })),
+    inServiceOf(await authorized<{ id: number; title?: string | null; status?: string | null }[]>('/services')),
 
   /** People and groups of the directory whose name contains the text (two characters at least). */
   directory: (text: string) => authorized<Assignee[]>(`/directory/search${query({ q: text.trim() })}`),
