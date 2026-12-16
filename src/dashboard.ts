@@ -29,13 +29,13 @@ export type Tile = {
 export function tilesFor(me: SessionUser | null): Tile[] {
   const tiles: Tile[] = [
     { key: 'new', label: 'New incidents', path: '/incidents', params: { status: v('Nouveau') }, target: { register: 'incidents', view: 'all', status: v('Nouveau') }, tone: 'info' },
-    { key: 'mine', label: 'Mine, in progress', path: '/incidents', params: { owner: 'me', status: 'En cours' }, target: { register: 'incidents', view: 'mine', status: 'En cours' }, tone: 'info' },
+    { key: 'mine', label: 'Mine, in progress', path: '/incidents', params: { owner: 'me', status: v('En cours') }, target: { register: 'incidents', view: 'mine', status: v('En cours') }, tone: 'info' },
     { key: 'sla', label: 'SLA at risk', path: '/incidents', params: { sla: v('risque') }, target: { register: 'incidents', view: 'sla', status: '' }, tone: 'danger' },
   ];
   if (me && me.role !== 'User') {
     tiles.push({ key: 'approve', label: 'Requests to approve', path: '/requests', params: { status: v('Soumise') }, target: { register: 'requests', mine: false, status: v('Soumise') }, tone: 'warning' });
   }
-  tiles.push({ key: 'requests', label: 'My requests to fulfil', path: '/requests', params: { owner: 'me', status: 'En cours' }, target: { register: 'requests', mine: true, status: 'En cours' }, tone: 'info' });
+  tiles.push({ key: 'requests', label: 'My requests to fulfil', path: '/requests', params: { owner: 'me', status: v('En cours') }, target: { register: 'requests', mine: true, status: v('En cours') }, tone: 'info' });
   if (me && me.role !== 'User') {
     // As the web console lists them for managers: problems to qualify, changes to authorise.
     tiles.push({ key: 'qualify', label: 'Problems to qualify', path: '/problems', params: { status: v('Nouveau') }, target: { register: 'problems', mine: false, status: v('Nouveau') }, tone: 'warning' });

@@ -5,13 +5,18 @@
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
  */
-import { valueGraph, valueList, values } from './edition.ts';
+import { v, valueGraph, valueList, values } from './edition.ts';
 import type { Incident, SessionUser } from './api';
 
 const STATUS = values({ new: 'Nouveau', inProgress: 'En cours', onHold: 'En attente', resolved: 'Résolu', closed: 'Clos' } as const);
 
 /** Reasons for waiting and resolution codes, as the API names them (S-Aloha rules INC-07 and INC-08). */
-export const ON_HOLD_REASONS: readonly string[] = ['Attente utilisateur', 'Attente fournisseur', 'Attente changement'];
+export const ON_HOLD_REASONS: readonly string[] = valueList(['Attente utilisateur', 'Attente fournisseur', 'Attente changement']);
+/** Services of the catalogue that are in service, as the new-incident form offers them. */
+export function inServiceOf(services: readonly { id: number; title?: string | null; status?: string | null }[]): { id: number; title: string }[] {
+  return services.filter((s) => s.status === v('En service') && s.title).map((s) => ({ id: s.id, title: s.title as string }));
+}
+
 export const RESOLUTION_CODES: readonly string[] = valueList(['Correctif appliqué', 'Contournement', 'Résolu sans action', 'Non reproductible', 'Doublon']);
 
 /** Body of `PUT /api/incidents/{id}`. */

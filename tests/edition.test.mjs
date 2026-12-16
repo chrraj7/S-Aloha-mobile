@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { edition, editionOf, setEdition, v, valueGraph, valueList, values } from '../src/edition.ts';
 import { INCIDENT_STATUSES, isOpen, labelOf, SLA, slaTone, STATUS } from '../src/labels.ts';
-import { actionsFor, changesFor, CHANNELS, DEFAULT_TRANSITIONS, EMPTY_INCIDENT, IMPACTS, RESOLUTION_CODES } from '../src/incidentUpdate.ts';
+import { actionsFor, changesFor, CHANNELS, DEFAULT_TRANSITIONS, EMPTY_INCIDENT, IMPACTS, inServiceOf, ON_HOLD_REASONS, RESOLUTION_CODES } from '../src/incidentUpdate.ts';
 import { closureCodesFrom, problemActionsFor, problemChangesFor } from '../src/problemUpdate.ts';
 import { requestActionsFor, requestChangesFor } from '../src/requestUpdate.ts';
 import { changeActionsFor, needsReview, OUTCOMES } from '../src/changeUpdate.ts';
@@ -78,6 +78,12 @@ test('incidents of the English edition: actions, statuses sent, options and new 
     assert.ok(keys.includes('hold'), keys.join());
     assert.deepEqual(actionsFor(incident, manager, DEFAULT_TRANSITIONS).map((a) => a.key), keys);
     assert.equal(changesFor('hold', incident, manager, { reason: 'Attente fournisseur' }).status, 'On hold');
+    // The reason sent is one the English edition stores (Incident.OnHoldReasons), never a French one.
+    assert.deepEqual([...ON_HOLD_REASONS], ['Awaiting user', 'Awaiting supplier', 'Awaiting change']);
+    assert.equal(changesFor('hold', incident, manager, { onHoldReason: ON_HOLD_REASONS[1] }).onHoldReason, 'Awaiting supplier');
+    // The service picker keeps the services the English edition says are in service.
+    const services = [{ id: 1, title: 'Mail', status: 'In service' }, { id: 2, title: 'Old', status: 'Retired' }, { id: 3, title: null, status: 'In service' }];
+    assert.deepEqual(inServiceOf(services), [{ id: 1, title: 'Mail' }]);
     assert.equal(STATUS.resolved, 'Resolved');
     assert.deepEqual([...IMPACTS], ['Low', 'Medium', 'High']);
     assert.equal(CHANNELS[0], 'Portal');
@@ -115,6 +121,12 @@ test('counters, links, indicators and registers filter on the English values', (
     assert.ok(params.some((p) => p.status === 'New'), JSON.stringify(params));
     assert.ok(params.some((p) => p.sla === 'at-risk'), JSON.stringify(params));
     assert.ok(!JSON.stringify(params).includes('Nouveau'));
+    // Every counter filters, and opens its register, on a status the English edition stores.
+    const stored = ['New', 'In progress', 'Submitted', 'Assessed', 'Scheduled'];
+    for (const tile of tilesFor(manager)) {
+      if (tile.params.status !== undefined) assert.ok(stored.includes(tile.params.status), `${tile.key}: ${tile.params.status}`);
+      if (tile.target.status) assert.ok(stored.includes(tile.target.status), `${tile.key}: ${tile.target.status}`);
+    }
     assert.equal(isFinished('Closed'), true);
     assert.equal(isFinished('In progress'), false);
     assert.equal(healthTone('Good'), 'good');
