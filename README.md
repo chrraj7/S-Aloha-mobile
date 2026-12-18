@@ -38,7 +38,7 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - See at a glance, on the home screen, how many incidents are new, yours in progress or at risk of an SLA breach, how many requests wait for you, the problems to qualify and changes to authorise (managers) and your scheduled changes; each counter opens its filtered list.
 - See "My work", the lists of the web console (`GET /api/console`): what is assigned or due to the user and, for a manager, the steering lists; each record opens.
 - Read the indicators of S-Aloha for the last 30 days (`GET /api/reports/dashboard/overview`): health score and what lowers it, key figures, daily volume, open work by priority.
-- Browse the incident register through `GET /api/incidents`, one page at a time: search by reference or title, views that combine (mine, major, SLA at risk), a person or a team it is assigned to, status filter and order (newest first, priority, status), all applied by the API and kept for the next session on the same server; take an open incident from the list without opening it. Sorting needs an S-Aloha newer than v1.1.1, which keeps newest first; the app then says so.
+- Browse the incident register through `GET /api/incidents`, one page at a time: search by reference or title, views that combine (mine, major, SLA at risk), a person or a team it is assigned to, status filter and order (newest first, priority, status), all applied by the API and kept for the next session on the same server; take an open incident from the list without opening it. Sorting needs S-Aloha v1.2.0 or later; v1.1.1 keeps newest first, and the app then says so.
 - Read an incident (`GET /api/incidents/{id}`): state, SLA, assignment, classification, times, resolution, and its comments (`GET /api/comments`), work notes included when the account may read them.
 - Report an incident (`POST /api/incidents`): title, description, impact, urgency, the affected user when it is someone else, and the service, category, channel and perimeter that the organisation offers; a manager may declare it major at once.
 - Edit an open or resolved incident, and a closed one as a manager: title, description, impact, urgency, service, category, channel, security mark; only the changed fields are sent over the incident as it is now.
@@ -61,19 +61,22 @@ S-Aloha Mobile is an Expo client for finding, reading and handling incidents fro
 - Fit tablets and landscape: every screen keeps a readable width, centred; more counters on a row; the app follows the orientation of the device.
 - Read the data again when the app comes back to the front after 30 seconds away (a call, another app); registers say when they were last updated.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
-- Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it yet.
+- Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on S-Aloha v1.1.1, which does not have it (v1.2.0 does).
 - Send the `Authorization: Bearer` and `X-S-Aloha: 1` headers with API calls.
 
 ## Compatibility
 
 | S-Aloha | Status | Checked |
 |---|---|---|
+| [v1.2.0](https://github.com/chrraj7/S-Aloha/releases/tag/v1.2.0) | Compatible | 2026-12-18 |
 | [v1.1.1](https://github.com/chrraj7/S-Aloha/releases/tag/v1.1.1) | Compatible | 2026-12-12 |
 | [English edition](https://github.com/chrraj7/S-Aloha/tree/pub/en) (`pub/en`, images `edge-en`) | Supported: its English values are recognised (unit tests); not yet run against a live stack | 2026-12-13 |
 
 Checked against the parent project's demo stack (`docker-compose.demo.yml`) running the published `v1.1.1` images, by running this app's API client (`src/api.ts`) with Node.js for the three demo accounts (`demo.admin`, `demo.manager`, `demo.user`): sign-in with `returnToken`, session restore through `GET /api/auth/me`, the incident list and the fields the app reads, sign-out, and a wrong password (HTTP 401). Both addresses were checked: the web interface (nginx), recommended outside a development network, and the API port 8080.
 
 Checked again on 2026-12-12, through the API port, for the register and the incident screen: pages and totals (`page`, `size`, `X-Total-Count`), search, the four views, the status filter, an incident and its comments, an unknown incident (HTTP 404) and a rejected token (HTTP 401), for the three accounts (the actions on an incident were checked against `main` only, reporting, editing, assigning, the other practices, request submission and handling, tasks and satisfaction against a `main` of 2026-12-09); every closed value of the demo data has its English label. v1.1.1 has no `GET /api/organisation`: times are then shown in the device's time zone. The screens were run in a browser against the parent project's `main` (web export with a session kept in the browser, for that check only), not on a device.
+
+v1.2.0 was checked on 2026-12-18 against the parent project's demo stack from the `v1.2.0` tag, running the published `v1.2.0` images (database, directory, API and optional-features container; without the embeddings service and the web interface), through the API port, by running this app's API client (`src/api.ts` from `main`) with Node.js 24 for the three demo accounts: sign-in, session restore, the incident register with its pages and totals, the four views, search, the status filter and sorting, every field the app declares for an incident (38), an incident, its comments, family and links, an unknown incident (HTTP 404), the registers of requests, problems, changes, articles, configuration items and services with each sort the app offers, status transitions, the console, the dashboard, notifications, search, perimeters and the request catalogue, a comment added then removed, sign-out, a wrong password (HTTP 401), a rejected token (HTTP 401), and `GET /api/organisation` before sign-in: 111 checks, none failed. Not run on a device.
 
 Signing out deletes the token from SecureStore, but S-Aloha does not revoke tokens on the server: a token stays valid until it expires (`Jwt:ExpiryHours`, 8 hours by default), as the parent project's security reference states.
 
