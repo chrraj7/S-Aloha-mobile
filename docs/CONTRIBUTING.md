@@ -29,7 +29,7 @@ Open a pull request from a branch: `main` is protected and only accepts pull req
 
 Every commit carries the line `Signed-off-by: Your Name <address>`, added by `git commit -s`, at the address of the commit author. With this sign-off, you certify that you have the right to submit your contribution under the project license, according to the [Developer Certificate of Origin 1.1](https://developercertificate.org/). You keep your rights; no copyright assignment is requested. The parent project follows the same rule.
 
-Forgot it on the last commit: `git commit --amend -s --no-edit`, then `git push --force-with-lease` on your branch. To sign every commit of the branch afterwards: `git rebase --signoff main`. The **DCO** job of the CI blocks the merge of an unsigned commit. `Signed-off-by` is the only trailer allowed: the **Hygiene** job refuses any other (co-author, session link...).
+Forgot it on the last commit: `git commit --amend -s --no-edit`, then `git push --force-with-lease` on your branch. To sign every commit of the branch afterwards: `git rebase --signoff main`. The **DCO** job of the CI blocks the merge of an unsigned commit. `Signed-off-by` is the only trailer allowed in the project's own commits: the **Hygiene** job refuses any other (co-author, session link...). A pull request from a fork keeps its own trailers, co-author lines included: they are noted, not refused.
 
 ## Project Conventions
 
