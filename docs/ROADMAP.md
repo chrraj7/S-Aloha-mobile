@@ -157,7 +157,7 @@ The following features are already implemented:
 - Explicit support for local self-signed servers (a native setting; several servers, kept in the secure store: done).
 - Language settings.
 - Compatibility: test the app against each S-Aloha release, then name it in the README (v1.1.1
-  checked on 2026-12-11).
+  checked on 2026-12-11, v1.2.0 on 2026-12-18).
 - Privacy settings.
 - Build information (the version is on the account screen).
 - App update handling.
