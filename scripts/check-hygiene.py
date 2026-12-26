@@ -12,8 +12,12 @@
   per line, case-insensitive. They are searched in the author, the commit messages and the
   added lines. A term is never printed: only its number.
 
-Same check as the parent S-Aloha repository. Output: GitHub `::warning` annotations; exit
-code 0, except with --strict (exit code 1 when a problem is found).
+Output: GitHub `::warning` annotations; exit code 0, except with --strict (exit code 1 when
+a problem is found).
+
+Shared control CTL-1 (hygiene), version 1: the same, in French, in S-Aloha
+(scripts/check-hygiene.py). A change is carried over there, and the version is raised on both
+sides.
 """
 import json
 import os

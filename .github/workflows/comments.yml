@@ -1,9 +1,11 @@
 # Removes from texts published by the maintainer's account a footer added automatically by
 # a tool (pattern in the PIED_A_RETIRER secret, never printed): an issue or pull request
-# comment is posted again, clean (without the history of the old text); a pull request
-# description, a review or a line comment is edited. Same workflow as the parent S-Aloha
-# repository. scripts/remove-footer.py only reads the event text and runs nothing from the
-# repository's pull requests.
+# comment is posted again, clean (without the history of the old text); the text of an issue,
+# a pull request description, a review or a line comment is edited.
+# Every morning, the texts of the last three days are read again: some reviews triggered no
+# run (November and December 2026), and GitHub sometimes drops a schedule.
+# scripts/remove-footer.py only reads texts from GitHub and runs nothing from the repository.
+# Shared control CTL-2 with S-Aloha (commentaires.yml): its version is kept in the script.
 name: Comments
 
 on:
@@ -11,12 +13,17 @@ on:
   # default branch, never the code of a pull request.
   issue_comment:  # zizmor: ignore[dangerous-triggers]
     types: [created]
+  issues:
+    types: [opened, edited]
   pull_request_review:
-    types: [submitted]
+    types: [submitted, edited]
   pull_request_review_comment:
     types: [created]
   pull_request:
     types: [opened, edited]
+  schedule:
+    - cron: '29 7 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,7 +31,7 @@ permissions:
 jobs:
   footer:
     name: Footer
-    if: github.actor == github.repository_owner
+    if: github.event_name == 'schedule' || github.actor == github.repository_owner
     runs-on: ubuntu-latest
     permissions:
       contents: read
