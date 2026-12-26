@@ -19,6 +19,8 @@ npm run check
 
 The unit tests (`npm run test`, `tests/*.test.mjs`) use the Node.js test runner, without any added package: Node.js 22.18+ runs the TypeScript modules they import as they are. A module they import has no React Native or Expo import, and only type syntax that can be erased (no `enum`, no parameter property). Add a test with any change to `src/http.ts`, `src/time.ts`, `src/labels.ts`, `src/incidentUpdate.ts`, `src/requestUpdate.ts`, `src/practices.ts`, `src/dashboard.ts`, `src/history.ts`, `src/links.ts`, `src/register.ts`, `src/notifications.ts`, `src/sessionExpiry.ts`, `src/search.ts`, `src/problemUpdate.ts`, `src/changeUpdate.ts`, `src/indicators.ts`, `src/privacy.ts`, `src/diagnostics.ts`, `src/servers.ts`, `src/filterMemory.ts`, `src/layout.ts`, `src/recent.ts`, `src/foreground.ts`, `src/work.ts` or `src/ownerLink.ts`.
 
+The screen tests (`npm run test:screens`, `tests/screens/*.test.tsx`) render a screen with `jest-expo` and `@testing-library/react-native`, and replace only what leaves the device: the API client (`src/api`), the stored session and the router. They check what a user sees and what is sent: a refusal shown under the form, the choices offered to a role, the body given to the API. A rule that lives in a module without a screen still belongs in a unit test.
+
 Add or upgrade Expo-managed packages with `npx expo install <package>` rather than `npm install`, so versions stay aligned with the SDK, and commit the updated `package-lock.json`.
 
 Run locally, `npm run check` also reports newer Expo patch versions, which the CI ignores (it runs `doctor` offline, `EXPO_OFFLINE=1`). Updating them belongs in a pull request of its own, usually after a red run of the weekly **Expo updates** workflow.

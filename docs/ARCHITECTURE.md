@@ -174,6 +174,8 @@ npm run start
 
 `npm run test` runs `tests/*.test.mjs` with the Node.js test runner, without any added package: Node.js 22.18+ runs TypeScript files whose types can simply be erased. The tested modules (`src/http.ts`, `src/time.ts`, `src/labels.ts`) therefore have no React Native or Expo import and stay free of `enum` and parameter properties. The HTTP layer is tested with a replaced `fetch`. Screens are not tested yet.
 
+`npm run test:screens` runs `tests/screens/*.test.tsx` with Jest and the `jest-expo` preset: the screens that report an incident, show an incident with its actions and comments, and submit a service request are rendered for real, with the API client, the stored session and the router replaced. `npm run check` runs both.
+
 The CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` (types, unit tests, dependencies, web export) on every push to `main` and every pull request, with `doctor` offline (`EXPO_OFFLINE=1`, checked against the installed SDK; `.github/workflows/expo-updates.yml` checks online for newer patch versions every Monday), with the DCO, workflow (actionlint, zizmor), dependency review and hygiene (`scripts/check-hygiene.py`) checks; `.github/workflows/codeql.yml` runs CodeQL, and `.github/workflows/comments.yml` removes automatic footers from published texts (`scripts/remove-footer.py`). These are the checks that `main` requires, as in the parent repository.
 
 ## Current Limitations

@@ -114,6 +114,7 @@ The web target (`npm run web`, `npm run build`) only proves that the app bundles
 | `npm run typecheck` | Checks TypeScript types without generating files. |
 | `npm run doctor` | Checks that dependencies match the Expo SDK (`expo install --check`). |
 | `npm run test` | Runs the unit tests in `tests/` with the Node.js test runner (Node.js 22.18+). |
+| `npm run test:screens` | Runs the screen tests in `tests/screens/` with Jest (`jest-expo`): the screens are rendered, the API client and the router are replaced. |
 | `npm run build` | Exports the web bundle to `dist/`. |
 | `npm run check` | Runs `typecheck`, `test`, `doctor`, and `build`, as the CI does. |
 
