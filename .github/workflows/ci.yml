@@ -45,6 +45,8 @@ jobs:
   dco:
     # On a pull request: the commits of the branch. On main: the commits brought by the
     # merge, because a squash whose message was rewritten can lose its Signed-off-by.
+    # Shared control CTL-3 (DCO sign-off), version 1: the same job, in French, in S-Aloha;
+    # a change is carried over there, and the version is raised on both sides.
     name: DCO
     runs-on: ubuntu-latest
     steps:
@@ -84,6 +86,8 @@ jobs:
   workflows:
     # Workflows in .github/: syntax and expressions (actionlint), security (zizmor:
     # injection, triggers, permissions). Tools pinned by version and checksum.
+    # Shared control CTL-4 (workflow analysis), version 1: the same job, in French, in S-Aloha;
+    # a change is carried over there, and the version is raised on both sides.
     name: Workflows
     runs-on: ubuntu-latest
     steps:
@@ -120,7 +124,7 @@ jobs:
   hygiene:
     # Blocking (--strict, required check on main), as in the parent repository: trailers
     # other than Signed-off-by, reserved terms (list in the HYGIENE_TERMES secret, never
-    # printed). scripts/check-hygiene.py.
+    # printed). scripts/check-hygiene.py, shared control CTL-1 with S-Aloha.
     name: Hygiene
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
