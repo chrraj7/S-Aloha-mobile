@@ -23,7 +23,7 @@ export default function LoginScreen() {
 
   useEffect(() => { void loadOrganisation().then(setOrg); }, []);
 
-  // Without any setting, the screen is exactly the S-Aloha one (ORG-02).
+  // Without any setting, the screen is exactly the Tafarina one (ORG-02).
   const logo = logoOf(org);
   const orgName = org?.name?.trim() ?? '';
   const message = org?.loginMessage?.trim() ?? '';
@@ -51,15 +51,15 @@ export default function LoginScreen() {
         {/* Scrolls when the screen is short, the keyboard is open or the organisation adds a message and contacts. */}
         <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {logo || orgName ? (
-          // Co-branding: the organisation first, S-Aloha still named (ORG-04); dark logo, else the light one (ORG-05).
+          // Co-branding: the organisation first, Tafarina still named (ORG-04); dark logo, else the light one (ORG-05).
           <View style={styles.header}>
             {logo ? <Image accessibilityLabel={orgName ? `${orgName} logo` : 'Organisation logo'} resizeMode="contain" source={{ uri: logo }} style={[styles.logo, { width: Math.min(46 * ratio, 160) }]} /> : <BrandMark size={46} />}
-            <View style={styles.headerText}>{orgName ? <Text style={styles.brand}>{orgName}</Text> : null}<Text style={styles.brandSub}>with S-Aloha</Text></View>
+            <View style={styles.headerText}>{orgName ? <Text style={styles.brand}>{orgName}</Text> : null}<Text style={styles.brandSub}>with Tafarina</Text></View>
           </View>
         ) : (
           <View style={styles.header}>
             <BrandMark size={46} />
-            <View><Text style={styles.brand}>S-Aloha</Text><Text style={styles.brandSub}>ITIL Platform</Text></View>
+            <View><Text style={styles.brand}>Tafarina</Text><Text style={styles.brandSub}>ITIL Platform</Text></View>
           </View>
         )}
         <View style={styles.intro}>

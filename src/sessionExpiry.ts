@@ -1,5 +1,5 @@
 /**
- * When the session ends. The session token of S-Aloha is a JWT whose `exp` claim says when it
+ * When the session ends. The session token of Tafarina is a JWT whose `exp` claim says when it
  * expires (8 hours after sign-in by default); the app reads it from the token it keeps, without
  * asking the API, to warn before the session ends rather than only after.
  *

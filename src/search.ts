@@ -1,6 +1,6 @@
 /**
  * Search: a reference opens its record (`GET /api/links/resolve`); any other text searches what
- * S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved
+ * Tafarina indexes for reuse (`GET /api/search`: published articles, known errors and resolved
  * problems, resolved incidents), best match first.
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
@@ -12,7 +12,7 @@ export type SearchHit = { type: string; id: number; reference: string; title: st
 /** A record found by its reference (`GET /api/links/resolve`). */
 export type Resolved = { type: string; id: number; reference: string; title: string; status: string };
 
-/** `true` when the text is a reference of S-Aloha (INC-2026-0007, prb-2026-12, CI-0040...), case and spaces ignored. */
+/** `true` when the text is a reference of Tafarina (INC-2026-0007, prb-2026-12, CI-0040...), case and spaces ignored. */
 export const looksLikeReference = (text: string): boolean => /^[A-Z]{2,4}-\d{2,}(-\d+)?$/i.test(text.replace(/\s+/g, ''));
 
 /** The results from what the API answers; anything unexpected reads as no result. */

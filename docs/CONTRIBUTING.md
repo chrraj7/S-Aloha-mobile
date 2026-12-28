@@ -1,11 +1,11 @@
 # Contributing
 
-Thank you for contributing to S-Aloha Mobile. For major changes, open an issue first. Changes to the API itself belong to the [parent project](https://github.com/chrraj7/S-Aloha).
+Thank you for contributing to Tafarina Mobile. For major changes, open an issue first. Changes to the API itself belong to the [parent project](https://github.com/chrraj7/S-Aloha).
 
 ## Local Environment
 
 1. Install Node.js 22.13+, 24.3+ or 26+ (the CI uses 26) and npm.
-2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` for your S-Aloha instance.
+2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` for your Tafarina instance.
 3. Install the locked dependencies with `npm ci`.
 4. Start the application with `npm run start`.
 

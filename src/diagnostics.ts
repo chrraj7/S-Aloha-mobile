@@ -1,6 +1,6 @@
 /**
- * Testing the connection to S-Aloha, without showing anything sensitive (no token, no password):
- * whether the server answers as an S-Aloha API (`GET /api/organisation`, readable without a
+ * Testing the connection to Tafarina, without showing anything sensitive (no token, no password):
+ * whether the server answers as a Tafarina API (`GET /api/organisation`, readable without a
  * session) and how fast, then whether the stored session is still valid (`GET /api/auth/me`).
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
@@ -23,11 +23,11 @@ export async function diagnose(
   const start = clock();
   try {
     await calls.organisation();
-    checks.push({ key: 'server', label: 'Server', ok: true, detail: `An S-Aloha API answered in ${Math.max(0, Math.round(clock() - start))} ms.` });
+    checks.push({ key: 'server', label: 'Server', ok: true, detail: `A Tafarina API answered in ${Math.max(0, Math.round(clock() - start))} ms.` });
   } catch (e) {
     const status = statusOf(e);
-    // An HTTP error comes from a server that answered: an older S-Aloha without the route (v1.1.1) answers 404.
-    if (status === 404) checks.push({ key: 'server', label: 'Server', ok: true, detail: `Reached in ${Math.max(0, Math.round(clock() - start))} ms; this S-Aloha does not share its organisation yet.` });
+    // An HTTP error comes from a server that answered: an older Tafarina without the route (v1.1.1) answers 404.
+    if (status === 404) checks.push({ key: 'server', label: 'Server', ok: true, detail: `Reached in ${Math.max(0, Math.round(clock() - start))} ms; this Tafarina does not share its organisation yet.` });
     else checks.push({ key: 'server', label: 'Server', ok: false, detail: messageOf(e) });
   }
   if (!calls.me) {

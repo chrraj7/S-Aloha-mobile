@@ -10,7 +10,7 @@ import type { Incident, SessionUser } from './api';
 
 const STATUS = values({ new: 'Nouveau', inProgress: 'En cours', onHold: 'En attente', resolved: 'Résolu', closed: 'Clos' } as const);
 
-/** Reasons for waiting and resolution codes, as the API names them (S-Aloha rules INC-07 and INC-08). */
+/** Reasons for waiting and resolution codes, as the API names them (Tafarina rules INC-07 and INC-08). */
 export const ON_HOLD_REASONS: readonly string[] = valueList(['Attente utilisateur', 'Attente fournisseur', 'Attente changement']);
 /** Services of the catalogue that are in service, as the new-incident form offers them. */
 export function inServiceOf(services: readonly { id: number; title?: string | null; status?: string | null }[]): { id: number; title: string }[] {
@@ -110,9 +110,9 @@ export function actionsFor(incident: Incident, me: SessionUser | null, transitio
   if (status !== STATUS.onHold && to(STATUS.onHold)) actions.push({ key: 'hold', label: 'Put on hold', input: 'onHoldReason' });
   if (open && to(STATUS.resolved)) actions.push({ key: 'resolve', label: 'Resolve', input: 'resolution' });
   if (status === STATUS.resolved && to(STATUS.inProgress)) actions.push({ key: 'reopen', label: 'Reopen', input: 'reopenReason' });
-  // Closing is a manager's decision (S-Aloha rule INC-10); the role is per perimeter, so the API has the last word.
+  // Closing is a manager's decision (Tafarina rule INC-10); the role is per perimeter, so the API has the last word.
   if (status === STATUS.resolved && to(STATUS.closed) && me && me.role !== 'User') actions.push({ key: 'close', label: 'Close', primary: true });
-  // Declaring a major incident, or taking the mark back, is a manager's decision too (S-Aloha rule INC-13); it is confirmed first.
+  // Declaring a major incident, or taking the mark back, is a manager's decision too (Tafarina rule INC-13); it is confirmed first.
   if (open && me && me.role !== 'User') actions.push(incident.isMajor ? { key: 'notMajor', label: 'No longer major', input: 'confirm' } : { key: 'major', label: 'Declare major', input: 'confirm' });
   return actions;
 }
@@ -130,7 +130,7 @@ export type Assignee = { id: string; displayName: string; type: string };
 
 export type ActionValues = { assignee?: Assignee; escalationReason?: string; onHoldReason?: string; resolution?: string; resolutionCode?: string; reopenReason?: string };
 
-/** `true` when the incident would go to another group: the API then asks for the reason (S-Aloha rule INC-17). */
+/** `true` when the incident would go to another group: the API then asks for the reason (Tafarina rule INC-17). */
 export const needsEscalationReason = (incident: Incident, assignee: Assignee | undefined) =>
   assignee?.type === 'Group' && !same(incident.ownerId, assignee.id);
 
@@ -151,7 +151,7 @@ export function changesFor(key: ActionKey, incident: Incident, me: SessionUser, 
     case 'take':
       return {
         ownerType: 'User', ownerId: me.username, ownerDisplayName: me.displayName || me.username,
-        // Taking a new incident starts the work on it (S-Aloha rule INC-06).
+        // Taking a new incident starts the work on it (Tafarina rule INC-06).
         ...(incident.status === STATUS.new ? { status: STATUS.inProgress } : {}),
       };
     case 'assign':
@@ -179,7 +179,7 @@ export function changesFor(key: ActionKey, incident: Incident, me: SessionUser, 
 }
 
 /**
- * What a change of the major mark does, said before it is confirmed (S-Aloha rules INC-13 and
+ * What a change of the major mark does, said before it is confirmed (Tafarina rules INC-13 and
  * INC-15). The API applies these rules; the app only warns.
  */
 export function majorNotice(key: 'major' | 'notMajor', incident: Incident): string[] {
@@ -192,7 +192,7 @@ export function majorNotice(key: 'major' | 'notMajor', incident: Incident): stri
   return notice;
 }
 
-/** The status graph of S-Aloha incidents, used until the API has given its own. */
+/** The status graph of Tafarina incidents, used until the API has given its own. */
 export const DEFAULT_TRANSITIONS: Record<string, string[]> = valueGraph({
   Nouveau: ['En cours', 'Résolu'],
   'En cours': ['En attente', 'Résolu'],
@@ -215,11 +215,11 @@ export type NewIncident = {
   serviceId: number | null;
   channel: string | null;
   isSecurity: boolean;
-  /** Declared major when reported, by a manager (S-Aloha rule INC-13); an edit never changes it (the actions of the incident do). */
+  /** Declared major when reported, by a manager (Tafarina rule INC-13); an edit never changes it (the actions of the incident do). */
   isMajor: boolean;
   /** `null`: the API takes the user's perimeter when they have only one. */
   perimeterId: number | null;
-  /** The affected user (S-Aloha rule INC-05): account name and display name, or `null` for nobody else than the reporter. */
+  /** The affected user (Tafarina rule INC-05): account name and display name, or `null` for nobody else than the reporter. */
   callerId: string | null;
   callerDisplayName: string | null;
 };
@@ -295,7 +295,7 @@ export const isEdited = (form: NewIncident, opened: NewIncident) =>
   Object.keys(editChanges(form, opened, { id: 0, serviceId: 1 })).length > 0;
 
 /**
- * `true` when the user may edit the incident (S-Aloha rule SOC-15): an open or resolved one, as anyone
+ * `true` when the user may edit the incident (Tafarina rule SOC-15): an open or resolved one, as anyone
  * who handles it; a closed one only as a manager, which the API checks again on its perimeter.
  */
 export const canEdit = (incident: Incident, me: SessionUser | null): boolean =>

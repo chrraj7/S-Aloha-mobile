@@ -1,5 +1,5 @@
 /**
- * Links between records, as S-Aloha keeps them: an incident with its parent and its children (one
+ * Links between records, as Tafarina keeps them: an incident with its parent and its children (one
  * outage, `GET /api/incidents/{id}/family`), and any record linked to any other, in either direction
  * (`GET /api/links`): an incident to its problem, a change to the incidents it caused, a request to a
  * configuration item...
@@ -19,7 +19,7 @@ export type LinkedRecord = {
   reference: string;
   title: string;
   status: string;
-  /** A record of a perimeter the user does not see: the link shows, the record does not (S-Aloha rule PER-08). */
+  /** A record of a perimeter the user does not see: the link shows, the record does not (Tafarina rule PER-08). */
   hidden?: boolean;
 };
 
@@ -38,7 +38,7 @@ const TYPES: [string, string][] = [
 const LABELS = new Map(TYPES);
 const RANK = new Map(TYPES.map(([type], index) => [type, index]));
 
-/** The English name of a type of record; an unknown type (a newer S-Aloha) as it is. */
+/** The English name of a type of record; an unknown type (a newer Tafarina) as it is. */
 export const typeLabel = (type: string): string => LABELS.get(type) ?? type;
 
 /** The register of the app that shows a type of record, or `null` when the app does not show it. */
@@ -92,7 +92,7 @@ export const isFinished = (status: string | null | undefined): boolean => !!stat
 export const referenceOf = (text: string): string => text.replace(/\s+/g, '').toUpperCase();
 
 /**
- * What can be done about the parent of an incident (S-Aloha rule INC-16): attach an open incident
+ * What can be done about the parent of an incident (Tafarina rule INC-16): attach an open incident
  * that has neither parent nor children, detach an open one from its parent. A resolved or closed
  * incident keeps its parent. The API checks the rest (same perimeter, one level only...).
  */
@@ -102,6 +102,6 @@ export function parentActionOf(open: boolean, family: Family | null): 'attach' |
   return family.children.length === 0 ? 'attach' : null;
 }
 
-/** `true` for a major incident that no problem is linked to yet: it cannot be resolved so (S-Aloha rule INC-15). */
+/** `true` for a major incident that no problem is linked to yet: it cannot be resolved so (Tafarina rule INC-15). */
 export const needsProblem = (isMajor: boolean, links: LinkedRecord[] | null): boolean =>
   isMajor && links !== null && !links.some((link) => link.type === 'problem');

@@ -12,7 +12,7 @@ import { formatInstant } from '../src/time';
 import { readable } from '../src/layout';
 
 /**
- * The notifications S-Aloha keeps for the user, newest first: what was assigned to them or their
+ * The notifications Tafarina keeps for the user, newest first: what was assigned to them or their
  * group, what waits for their approval, what was resolved... Opening one marks it read and opens
  * its record when the app shows that type.
  */

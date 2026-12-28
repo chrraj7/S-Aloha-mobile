@@ -1,5 +1,5 @@
 /**
- * The indicators of S-Aloha (`GET /api/reports/dashboard/overview`, the last 30 days by default):
+ * The indicators of Tafarina (`GET /api/reports/dashboard/overview`, the last 30 days by default):
  * a health score and what lowers it, key figures, the daily volume of incidents, requests and
  * changes, and the open incidents and problems by priority. The server words its labels in French;
  * this module gives the English of those it knows.

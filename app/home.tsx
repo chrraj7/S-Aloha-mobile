@@ -138,7 +138,7 @@ export default function HomeScreen() {
     if (key === 'mine' && next.mine) { setAssignee(null); setChoosingAssignee(false); }
     setViews(next);
   }
-  /** The API did not sort the list as asked (an S-Aloha without `sort`): it is newest first, and said so. */
+  /** The API did not sort the list as asked (a Tafarina without `sort`): it is newest first, and said so. */
   const unsorted = !loading && !error && !inOrder(incidents, sort, INCIDENT_STATUSES);
 
   // The counters: each is the total of a filtered register. One that fails shows a dash; the list reports the failure.
@@ -284,7 +284,7 @@ export default function HomeScreen() {
       ) : (
         <>
           <Text style={styles.count}>{incidents.length} of {total}{search ? ` for “${search}”` : ''}{updatedAt ? ` · updated ${formatClock(updatedAt, org?.timeZone ?? null)}` : ''}</Text>
-          {unsorted ? <Text accessibilityRole="alert" style={styles.unsorted}>This S-Aloha does not sort its register: incidents are shown newest first.</Text> : null}
+          {unsorted ? <Text accessibilityRole="alert" style={styles.unsorted}>This Tafarina does not sort its register: incidents are shown newest first.</Text> : null}
         </>
       )}
     </View>
@@ -298,7 +298,7 @@ export default function HomeScreen() {
         </Pressable>
       ) : null}
       {moreError ? <Text accessibilityRole="alert" style={styles.message}>{moreError}</Text> : null}
-      <Text style={styles.note}>S-Aloha Mobile · <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.noteStrong}>AGPLv3 source code</Text></Text>
+      <Text style={styles.note}>Tafarina Mobile · <Text accessibilityRole="link" onPress={() => void Linking.openURL(SOURCE_URL)} style={styles.noteStrong}>AGPLv3 source code</Text></Text>
     </View>
   );
 

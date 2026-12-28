@@ -1,5 +1,5 @@
 /**
- * Edition of the S-Aloha server the app talks to. The French edition (`main`) stores and compares
+ * Edition of the Tafarina server the app talks to. The French edition (`main`) stores and compares
  * its closed values in French ("En cours", "Résolu"); the English edition (`pub/en`) in English
  * ("In progress", "Resolved"). The app keeps writing its values in French, as the French edition
  * names them, and reads them through `v`, `values` and `valueList`, which give the value of the

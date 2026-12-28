@@ -81,7 +81,7 @@ export function ProblemActions({ record, me, transitions, onChanged, failure }: 
             <>
               <Text style={styles.label}>Validated root cause</Text>
               <TextInput accessibilityLabel="Root cause" multiline onChangeText={(rootCause) => enter({ rootCause })} placeholder="What caused the incidents" placeholderTextColor={colors.tertiary} style={styles.input} value={values.rootCause ?? ''} />
-              <Text style={styles.hint}>S-Aloha resolves a problem once its corrective actions are done or cancelled; a known error needs at least one done.</Text>
+              <Text style={styles.hint}>Tafarina resolves a problem once its corrective actions are done or cancelled; a known error needs at least one done.</Text>
             </>
           ) : null}
           {active.input === 'closureCode' ? (

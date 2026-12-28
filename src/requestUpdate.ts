@@ -93,7 +93,7 @@ export function requestActionsFor(record: PracticeRecord, me: SessionUser | null
   if (status === STATUS.submitted && manager && to(STATUS.approved)) actions.push({ key: 'approve', label: 'Approve', primary: true });
   if (status === STATUS.submitted && manager && to(STATUS.rejected)) actions.push({ key: 'reject', label: 'Reject', input: 'rejectionReason' });
   if (status === STATUS.approved && to(STATUS.inProgress)) {
-    // Work starts with someone to do it (S-Aloha rule REQ-13): the owner starts, anyone else takes the request.
+    // Work starts with someone to do it (Tafarina rule REQ-13): the owner starts, anyone else takes the request.
     if (mine || (hasOwner && text(record, 'ownerType') === 'Group')) actions.push({ key: 'start', label: 'Start work', primary: true });
     if (!mine) actions.push({ key: 'take', label: 'Take it', primary: !hasOwner });
   }
@@ -127,7 +127,7 @@ export function requestChangesFor(key: RequestActionKey, me: SessionUser, values
   }
 }
 
-/** The status graph of S-Aloha service requests, used until the API has given its own. */
+/** The status graph of Tafarina service requests, used until the API has given its own. */
 export const DEFAULT_REQUEST_TRANSITIONS: Record<string, string[]> = valueGraph({
   Soumise: ['Approuvée', 'Rejetée', 'Annulée'],
   'Approuvée': ['En cours', 'Annulée'],
@@ -164,7 +164,7 @@ export function taskOwnerOf(task: RequestTask, owner: { id: string; displayName:
   return { title: task.title, ownerType: owner.type === 'Group' ? 'Group' : 'User', ownerId: owner.id.trim(), ownerDisplayName: owner.displayName?.trim() || owner.id.trim(), status: task.status };
 }
 
-/** What a request may be requalified as (S-Aloha rule REQ-12). */
+/** What a request may be requalified as (Tafarina rule REQ-12). */
 export type RequalifyTarget = 'incident' | 'change';
 
 /**

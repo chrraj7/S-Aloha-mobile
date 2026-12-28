@@ -12,7 +12,7 @@ import { Badge } from '../src/ui';
 import { readable } from '../src/layout';
 
 /**
- * The indicators of S-Aloha for the last 30 days, as the reporting of the web interface computes
+ * The indicators of Tafarina for the last 30 days, as the reporting of the web interface computes
  * them: health score and what lowers it, key figures, daily volume, open work by priority.
  */
 export default function IndicatorsScreen() {

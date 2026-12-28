@@ -72,7 +72,7 @@ export type IncidentFilter = {
   major?: boolean;
   /** SLA at risk or breached. */
   slaAtRisk?: boolean;
-  /** Order of the register; none: newest first. An S-Aloha without `sort` (v1.1.1) keeps newest first. */
+  /** Order of the register; none: newest first. A Tafarina without `sort` (v1.1.1) keeps newest first. */
   sort?: SortKey;
 };
 
@@ -118,7 +118,7 @@ const editions = new Map<string, Promise<Edition>>();
 
 /**
  * Sets the edition of the server in use before an authorised call: read once per server from
- * `GET /api/incidents/transitions`, a route every S-Aloha version has. A failure leaves the French
+ * `GET /api/incidents/transitions`, a route every Tafarina version has. A failure leaves the French
  * edition, as before, and is asked again at the next call.
  */
 async function useEdition(token: string): Promise<void> {
@@ -256,16 +256,16 @@ export const api = {
   /** The record with this reference, if the user sees it; HTTP 404 otherwise. */
   resolve: (reference: string) => authorized<Resolved>(`/links/resolve${query({ reference: reference.replace(/\s+/g, '').toUpperCase() })}`),
 
-  /** What S-Aloha indexes for reuse (published articles, known errors and resolved problems, resolved incidents), best match first. */
+  /** What Tafarina indexes for reuse (published articles, known errors and resolved problems, resolved incidents), best match first. */
   search: async (text: string, limit = 20) => hitsOf(await authorized<unknown>(`/search${query({ q: text.trim(), limit })}`)),
 
-  /** Records like this one that S-Aloha indexes for reuse (resolved incidents, known errors and resolved problems, published articles), best match first. */
+  /** Records like this one that Tafarina indexes for reuse (resolved incidents, known errors and resolved problems, published articles), best match first. */
   similar: async (type: string, id: number, limit = 5) => hitsOf(await authorized<unknown>(`/search/similar${query({ type, id, limit })}`)),
 
   /** The lists of the web console, their first five rows and their totals (`GET /api/console?limit=5`). */
   work: async () => workOf(await authorized<unknown>(`/console${query({ limit: 5 })}`)),
 
-  /** The indicators of S-Aloha for the last 30 days, in the user's perimeters. */
+  /** The indicators of Tafarina for the last 30 days, in the user's perimeters. */
   overview: async () => overviewOf(await authorized<unknown>('/reports/dashboard/overview')),
 
   /** The user's notifications, newest first, and how many are unread. */
@@ -340,7 +340,7 @@ export const api = {
   addComment: (incidentId: number, body: string, workNote: boolean) =>
     authorized<Comment>('/comments', { method: 'POST', body: JSON.stringify({ type: 'incident', id: incidentId, body, visibility: workNote ? 'Note' : 'Public' }) }),
 
-  /** The organisation's identity, before sign-in; `null` on an S-Aloha version without it (HTTP 404). */
+  /** The organisation's identity, before sign-in; `null` on a Tafarina version without it (HTTP 404). */
   organisation: async () => {
     try {
       return await request<Organisation>('/organisation');

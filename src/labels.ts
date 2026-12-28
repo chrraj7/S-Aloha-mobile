@@ -1,7 +1,7 @@
 /**
- * English labels for the closed values of the S-Aloha API (statuses, SLA states, impact...), which
+ * English labels for the closed values of the Tafarina API (statuses, SLA states, impact...), which
  * are French words in the French edition. The English edition's values are already English: they
- * are shown as they are, like a value unknown here (a newer S-Aloha). The constants give the value
+ * are shown as they are, like a value unknown here (a newer Tafarina). The constants give the value
  * of the server's edition (`./edition.ts`); the API value is what the app sends and compares.
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
@@ -14,7 +14,7 @@ export const STATUS = values({ new: 'Nouveau', inProgress: 'En cours', onHold: '
 /** In the order of the incident's life. */
 export const INCIDENT_STATUSES: readonly string[] = valueList(['Nouveau', 'En cours', 'En attente', 'Résolu', 'Clos']);
 
-/** SLA states, as the API names them (S-Aloha rule INC-24). */
+/** SLA states, as the API names them (Tafarina rule INC-24). */
 export const SLA = values({
   none: 'Sans SLA', breached: 'SLA dépassé', atRisk: 'SLA en risque', within: 'Dans le SLA',
   suspended: 'SLA suspendu', met: 'SLA respecté', missed: 'SLA non respecté',
@@ -56,7 +56,7 @@ const LABELS: Record<string, string> = {
   Public: 'Public', Note: 'Work note',
 };
 
-/** Roles of S-Aloha, global or on a perimeter (S-Aloha rule PER-03). */
+/** Roles of Tafarina, global or on a perimeter (Tafarina rule PER-03). */
 const ROLES: Record<string, string> = { Admin: 'Administrator', Manager: 'Manager', User: 'User' };
 
 /** The English name of a role; an unknown one as it is. */

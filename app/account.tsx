@@ -72,7 +72,7 @@ export default function AccountScreen() {
               <Field label="Account" value={me.username} />
               <Field label="Role" value={roleLabel(me.role)} />
               <Field label="Session ends" value={expiry ? formatInstant(expiry.toISOString(), org?.timeZone ?? null) : null} />
-              <Text style={styles.hint}>The role of your Active Directory groups. On each record, S-Aloha applies your role on its perimeter.</Text>
+              <Text style={styles.hint}>The role of your Active Directory groups. On each record, Tafarina applies your role on its perimeter.</Text>
             </>
           ) : error ? <Text accessibilityRole="alert" style={styles.message}>{error}</Text> : <ActivityIndicator color={colors.accentBlue} style={styles.loader} />}
         </View>
@@ -118,7 +118,7 @@ export default function AccountScreen() {
         <Pressable accessibilityRole="button" disabled={leaving} onPress={() => void logout()} style={({ pressed }) => [styles.logout, (leaving || pressed) && styles.dim]}>
           {leaving ? <ActivityIndicator color={colors.accentBlue} /> : <Text style={styles.logoutText}>Sign out</Text>}
         </Pressable>
-        <Text style={styles.hint}>Signing out removes the session from this device. S-Aloha does not revoke it on the server: it stays valid until it expires, 8 hours after sign-in by default.</Text>
+        <Text style={styles.hint}>Signing out removes the session from this device. Tafarina does not revoke it on the server: it stays valid until it expires, 8 hours after sign-in by default.</Text>
       </ScrollView>
     </SafeAreaView>
   );

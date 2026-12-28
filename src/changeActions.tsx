@@ -84,7 +84,7 @@ export function ChangeActions({ record, me, transitions, zone, onChanged, failur
               <TextInput accessibilityLabel="Implementation plan" multiline onChangeText={(implementationPlan) => enter({ implementationPlan })} placeholder="The steps, in order" placeholderTextColor={colors.tertiary} style={styles.input} value={values.implementationPlan ?? ''} />
               <Text style={styles.label}>Back-out plan</Text>
               <TextInput accessibilityLabel="Back-out plan" multiline onChangeText={(backoutPlan) => enter({ backoutPlan })} placeholder="How to go back if it fails" placeholderTextColor={colors.tertiary} style={styles.input} value={values.backoutPlan ?? ''} />
-              <Text style={styles.hint}>S-Aloha assesses a change once a configuration item is linked to it: its impact analysis starts there.</Text>
+              <Text style={styles.hint}>Tafarina assesses a change once a configuration item is linked to it: its impact analysis starts there.</Text>
             </>
           ) : null}
           {active.input === 'rejectionReason' ? (
@@ -99,7 +99,7 @@ export function ChangeActions({ record, me, transitions, zone, onChanged, failur
               <TextInput accessibilityLabel="Planned start" autoCapitalize="none" onChangeText={(value) => { setStart(value); setError(''); }} placeholder="2026-12-20 22:00" placeholderTextColor={colors.tertiary} style={styles.line} value={start} />
               <Text style={styles.label}>Planned end</Text>
               <TextInput accessibilityLabel="Planned end" autoCapitalize="none" onChangeText={(value) => { setEnd(value); setError(''); }} placeholder="2026-12-20 23:30" placeholderTextColor={colors.tertiary} style={styles.line} value={end} />
-              <Text style={styles.hint}>{zone ? `Times in the organisation's time zone (${zone}). ` : ''}S-Aloha refuses a slot in a freeze window, unless the change is an emergency.</Text>
+              <Text style={styles.hint}>{zone ? `Times in the organisation's time zone (${zone}). ` : ''}Tafarina refuses a slot in a freeze window, unless the change is an emergency.</Text>
             </>
           ) : null}
           {active.input === 'outcome' ? (

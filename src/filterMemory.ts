@@ -1,7 +1,7 @@
 /**
  * The filters and order of the registers, kept from one session to the next: the incident register
  * (views, status, assignee, order) and each other register ("mine", status, order). They belong to
- * the server they were chosen on: a status, a person or a team of another S-Aloha means nothing
+ * the server they were chosen on: a status, a person or a team of another Tafarina means nothing
  * here, so kept filters of another server are left aside. The search text is not kept.
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.

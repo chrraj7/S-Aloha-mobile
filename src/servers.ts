@@ -1,5 +1,5 @@
 /**
- * The S-Aloha servers the app knows: the one built in (`EXPO_PUBLIC_API_URL`), and those the user
+ * The Tafarina servers the app knows: the one built in (`EXPO_PUBLIC_API_URL`), and those the user
  * typed on the sign-in screen. The address is the one of the web interface or of the API, without
  * `/api`; the app adds it.
  *
@@ -11,8 +11,8 @@ export type ServerConfig = { current: string | null; known: string[] };
 export const NO_SERVERS: ServerConfig = { current: null, known: [] };
 
 /**
- * The address of a server as typed ("s-aloha.example.org", "https://host:8443/", "http://localhost:8080/api"),
- * written as the app uses it ("https://s-aloha.example.org"); `null` when it is not an http or https address.
+ * The address of a server as typed ("tafarina.example.org", "https://host:8443/", "http://localhost:8080/api"),
+ * written as the app uses it ("https://tafarina.example.org"); `null` when it is not an http or https address.
  * Without a scheme, https is assumed.
  */
 export function serverOf(text: string): string | null {

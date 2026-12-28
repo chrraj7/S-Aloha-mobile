@@ -97,7 +97,7 @@ export default function RecordsScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const filtered = !!search || mine || !!status;
-  /** The API did not sort the list as asked (an S-Aloha without `sort`): it is newest first, and said so. */
+  /** The API did not sort the list as asked (a Tafarina without `sort`): it is newest first, and said so. */
   const unsorted = !!practice && !loading && !error && !inOrder(records, sort, practice.statuses);
 
   if (!practice) {
@@ -154,7 +154,7 @@ export default function RecordsScreen() {
       ) : (
         <>
           <Text style={styles.count}>{records.length} of {total}{search ? ` for “${search}”` : ''}{updatedAt ? ` · updated ${formatClock(updatedAt, zone)}` : ''}</Text>
-          {unsorted ? <Text accessibilityRole="alert" style={styles.unsorted}>This S-Aloha does not sort its register: {practice.title.toLowerCase()} are shown newest first.</Text> : null}
+          {unsorted ? <Text accessibilityRole="alert" style={styles.unsorted}>This Tafarina does not sort its register: {practice.title.toLowerCase()} are shown newest first.</Text> : null}
         </>
       )}
     </View>

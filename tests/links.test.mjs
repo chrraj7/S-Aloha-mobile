@@ -65,7 +65,7 @@ test('the parent of an open incident: attach without parent nor children, detach
   const child = { id: 2, reference: 'INC-2026-0002', title: 'No mail', status: 'Nouveau' };
   assert.equal(parentActionOf(true, { parent: null, children: [] }), 'attach');
   assert.equal(parentActionOf(true, { parent, children: [] }), 'detach');
-  // One level only: a parent is not attached to another (S-Aloha rule INC-16).
+  // One level only: a parent is not attached to another (Tafarina rule INC-16).
   assert.equal(parentActionOf(true, { parent: null, children: [child] }), null);
   assert.equal(parentActionOf(false, { parent, children: [] }), null);
   assert.equal(parentActionOf(false, { parent: null, children: [] }), null);

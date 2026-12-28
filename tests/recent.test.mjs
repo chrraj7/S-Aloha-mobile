@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contains, listOf, MAX_ITEMS, refOf, refreshed, toggled, withFirst } from '../src/recent.ts';
 
-const S = 'https://s-aloha.example.org';
+const S = 'https://tafarina.example.org';
 const inc = (id, title = `Incident ${id}`) => refOf('incident', { id, reference: `INC-2026-000${id}`, title });
 
 test('a record kept small: its title cut', () => {

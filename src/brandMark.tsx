@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { colors } from './theme';
 
-/** S-Aloha brand mark: the single-stroke hexagonal S and its leading diamond. */
+/** Tafarina brand mark: the single-stroke hexagonal S and its leading diamond. */
 export function BrandMark({ size = 40 }: { size?: number }) {
   return (
     <View accessible={false} style={{ width: size, height: size }}>
