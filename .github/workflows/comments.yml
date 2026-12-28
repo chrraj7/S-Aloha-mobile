@@ -31,7 +31,7 @@ permissions:
 jobs:
   footer:
     name: Footer
-    if: github.event_name == 'schedule' || github.actor == github.repository_owner
+    if: github.event_name == 'schedule' || github.actor == 'chrraj7'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -48,6 +48,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PIED: ${{ secrets.PIED_A_RETIRER }}
+          # Account whose texts are cleaned: the maintainer, not the repository owner, which
+          # is an organization since 2026-12-28.
+          AUTHOR: chrraj7
         run: |
           # Script read from the default branch: missing until this workflow is merged there.
           if [ ! -f scripts/remove-footer.py ]; then echo "Script missing from the default branch: nothing to do."; exit 0; fi
