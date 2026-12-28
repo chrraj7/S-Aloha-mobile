@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for contributing to Tafarina Mobile. For major changes, open an issue first. Changes to the API itself belong to the [parent project](https://github.com/chrraj7/S-Aloha).
+Thank you for contributing to Tafarina Mobile. For major changes, open an issue first. Changes to the API itself belong to the [parent project](https://github.com/tafarina-project/tafarina).
 
 ## Local Environment
 

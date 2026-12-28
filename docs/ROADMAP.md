@@ -1,6 +1,6 @@
 # Roadmap — Tafarina Mobile
 
-> iOS and Android mobile application for [Tafarina](https://github.com/chrraj7/S-Aloha), built with Expo, React Native, and TypeScript.  
+> iOS and Android mobile application for [Tafarina](https://github.com/tafarina-project/tafarina), built with Expo, React Native, and TypeScript.  
 > Current state: Active Directory authentication, secure session storage; incidents and service requests handled; problems and changes read and linked.
 
 ## Scope: the Existing API

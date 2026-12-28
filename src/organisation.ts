@@ -44,4 +44,4 @@ export function supportActionsOf(org: Organisation | null): { label: string; url
 }
 
 /** The app's source code (AGPLv3), linked from every screen. */
-export const SOURCE_URL = 'https://github.com/chrraj7/S-Aloha-mobile';
+export const SOURCE_URL = 'https://github.com/tafarina-project/tafarina-mobile';

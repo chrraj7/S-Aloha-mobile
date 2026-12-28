@@ -7,11 +7,11 @@
 <p align="center"><strong>IT service, everywhere.</strong></p>
 
 <p align="center">
-  Mobile iOS and Android application for <a href="https://github.com/chrraj7/S-Aloha">Tafarina</a>, the open, on-premises ITIL platform for IT teams.
+  Mobile iOS and Android application for <a href="https://github.com/tafarina-project/tafarina">Tafarina</a>, the open, on-premises ITIL platform for IT teams.
 </p>
 
 <p align="center">
-  <a href="https://github.com/chrraj7/S-Aloha-mobile/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/chrraj7/S-Aloha-mobile/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/tafarina-project/tafarina-mobile/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tafarina-project/tafarina-mobile/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg"></a>
   <img alt="Expo SDK 58" src="https://img.shields.io/badge/Expo-SDK%2058-4630EB.svg">
   <img alt="React Native 0.88" src="https://img.shields.io/badge/React%20Native-0.88-61DAFB.svg">
@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chrraj7/S-Aloha">Parent project</a> ·
-  <a href="https://github.com/chrraj7/S-Aloha/blob/main/docs/reference/produit.md">Product (FR)</a> ·
+  <a href="https://github.com/tafarina-project/tafarina">Parent project</a> ·
+  <a href="https://github.com/tafarina-project/tafarina/blob/main/docs/reference/produit.md">Product (FR)</a> ·
   <a href="docs/ARCHITECTURE.md">Mobile architecture</a> ·
   <a href="docs/ROADMAP.md">Roadmap</a> ·
   <a href="docs/SECURITY.md">Security</a>
@@ -68,9 +68,9 @@ Tafarina Mobile is an Expo client for finding, reading and handling incidents fr
 
 | Tafarina | Status | Checked |
 |---|---|---|
-| [v1.2.0](https://github.com/chrraj7/S-Aloha/releases/tag/v1.2.0) | Compatible | 2026-12-18 |
-| [v1.1.1](https://github.com/chrraj7/S-Aloha/releases/tag/v1.1.1) | Compatible | 2026-12-12 |
-| [English edition](https://github.com/chrraj7/S-Aloha/tree/pub/en) (`pub/en`, images `edge-en`) | Supported: its English values are recognised (unit tests); not yet run against a live stack | 2026-12-13 |
+| [v1.2.0](https://github.com/tafarina-project/tafarina/releases/tag/v1.2.0) | Compatible | 2026-12-18 |
+| [v1.1.1](https://github.com/tafarina-project/tafarina/releases/tag/v1.1.1) | Compatible | 2026-12-12 |
+| [English edition](https://github.com/tafarina-project/tafarina/tree/pub/en) (`pub/en`, images `edge-en`) | Supported: its English values are recognised (unit tests); not yet run against a live stack | 2026-12-13 |
 
 Checked against the parent project's demo stack (`docker-compose.demo.yml`) running the published `v1.1.1` images, by running this app's API client (`src/api.ts`) with Node.js for the three demo accounts (`demo.admin`, `demo.manager`, `demo.user`): sign-in with `returnToken`, session restore through `GET /api/auth/me`, the incident list and the fields the app reads, sign-out, and a wrong password (HTTP 401). Both addresses were checked: the web interface (nginx), recommended outside a development network, and the API port 8080.
 
@@ -85,8 +85,8 @@ Signing out deletes the token from SecureStore, but Tafarina does not revoke tok
 **Requirements:** Node.js 22.13+, 24.3+ or 26+ (CI uses 26), npm, an accessible Tafarina instance, and Expo Go or an iOS/Android simulator.
 
 ```bash
-git clone https://github.com/chrraj7/S-Aloha-mobile.git
-cd S-Aloha-mobile
+git clone https://github.com/tafarina-project/tafarina-mobile.git
+cd tafarina-mobile
 cp .env.example .env
 npm ci
 npm run start
@@ -148,4 +148,4 @@ Read the [contribution guide](docs/CONTRIBUTING.md): every commit is signed off 
 
 ## License
 
-AGPL-3.0-or-later, like the [parent project](https://github.com/chrraj7/S-Aloha). See [`LICENSE`](LICENSE).
+AGPL-3.0-or-later, like the [parent project](https://github.com/tafarina-project/tafarina). See [`LICENSE`](LICENSE).
