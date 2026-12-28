@@ -16,10 +16,13 @@ A text is always read again just before it is fixed: the one in the event may be
 and writing it would erase a change made in between.
 
 Without a pattern, or when the text does not contain it, nothing is done. Only the texts of
-the repository owner are touched: the text of another author (the description of their pull
-request edited by the owner, for example) stays as it is (decision of 2026-12-07).
+the maintainer's account are touched (AUTHOR variable, set by the workflow; the repository
+owner when it is missing): the text of another author (the description of their pull request
+edited by the maintainer, for example) stays as it is (decision of 2026-12-07). The account
+is named since 2026-12-28: the repository belongs to an organization, and its owner no
+longer writes any text.
 
-Shared control CTL-2 (footer removal), version 1: the same, in French, in S-Aloha
+Shared control CTL-2 (footer removal), version 2: the same, in French, in S-Aloha
 (scripts/retirer-pied.py, run by commentaires.yml). A change is carried over there, and the
 version is raised on both sides.
 """
@@ -128,7 +131,8 @@ def main():
     if not pattern:
         print('PIED_A_RETIRER secret missing: nothing to do.')
         return
-    event, owner = os.environ['GITHUB_EVENT_NAME'], REPOSITORY.split('/')[0]
+    event = os.environ['GITHUB_EVENT_NAME']
+    owner = os.environ.get('AUTHOR', '').strip() or REPOSITORY.split('/')[0]
     if event not in ('schedule', 'workflow_dispatch'):
         with open(os.environ['GITHUB_EVENT_PATH']) as f:
             method, path, repost = from_event(event, json.load(f))
