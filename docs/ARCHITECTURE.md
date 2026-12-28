@@ -51,7 +51,7 @@ The screens are React Native components and use `SafeAreaView` to account for sy
 
 ## Network Access
 
-`src/api.ts` reads `EXPO_PUBLIC_API_URL` and uses `http://localhost:8080`, the API port of the parent Docker Compose stack, as the default. The client adds the `/api` prefix, the `X-S-Aloha: 1` header, and the `Authorization: Bearer` header when a token is available. Login sends `returnToken: true`, so the API returns the session token in the response body in addition to its cookie.
+`src/api.ts` reads `EXPO_PUBLIC_API_URL` and uses `http://localhost:8080`, the API port of the parent Docker Compose stack, as the default. The client adds the `/api` prefix, the `X-Tafarina: 1` header, and the `Authorization: Bearer` header when a token is available. Login sends `returnToken: true`, so the API returns the session token in the response body in addition to its cookie.
 
 The signed-in functions of `api` retrieve the token from session storage before making requests. `src/http.ts` makes every call and turns every failure into an `ApiError` carrying the HTTP status; screens branch on that status, never on the message text. Status `0` means no usable answer: unreachable server, no answer within 20 seconds, or an answer that is not JSON (a wrong address that returns a web page). An HTTP error shows the message of the API when it gives one (in French, the language of the server), a readable English one otherwise (the API answers 403 and 404 without a message).
 

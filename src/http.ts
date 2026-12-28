@@ -46,7 +46,7 @@ export async function send<T>(transport: Transport, path: string, token?: string
         headers: {
           Accept: 'application/json',
           ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-          'X-S-Aloha': '1',
+          'X-Tafarina': '1',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
           ...init?.headers,
         },
