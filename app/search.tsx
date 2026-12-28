@@ -14,7 +14,7 @@ import { Badge } from '../src/ui';
 import { readable } from '../src/layout';
 
 /**
- * Search: a reference opens its record at once; any other text searches what S-Aloha keeps for
+ * Search: a reference opens its record at once; any other text searches what Tafarina keeps for
  * reuse (published articles, known errors and resolved problems, resolved incidents).
  */
 export default function SearchScreen() {

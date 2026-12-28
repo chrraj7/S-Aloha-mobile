@@ -23,7 +23,7 @@ export default function RootLayout() {
       {covered ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.cover} testID="privacy-cover">
           <BrandMark size={56} />
-          <Text style={styles.coverText}>S-Aloha</Text>
+          <Text style={styles.coverText}>Tafarina</Text>
         </View>
       ) : null}
     </>

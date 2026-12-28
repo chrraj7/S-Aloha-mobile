@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112" role="img" aria-labelledby="title desc">
+  <title id="title">Tafarina emblem</title>
+  <desc id="desc">A light wall crossed by a check mark, on a teal base, inside a midnight-blue tile.</desc>
+  <rect width="112" height="112" rx="25" fill="#070D1A" />
+  <g transform="translate(20 20) scale(1.5)">
+    <path fill="#F2F4F8" fill-rule="evenodd" d="M36.5 1.39L3 10L3 39.25L36.5 30.64ZM14.7 23.89L9.84 19.74L6.21 24L16.09 32.44L34.51 1.9L26.77 3.89Z" />
+    <path fill="#2FE0B5" d="M45 7L39.5 2.29L39.5 33.36L4.57 42.35L10 47L45 38Z" />
+  </g>
+</svg>

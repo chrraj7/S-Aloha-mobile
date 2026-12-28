@@ -1,5 +1,5 @@
 /**
- * Times, in the organisation's time zone (S-Aloha rules ORG-11 and ORG-13). An instant (creation,
+ * Times, in the organisation's time zone (Tafarina rules ORG-11 and ORG-13). An instant (creation,
  * due time, comment) is stored in UTC by the API and shown in the organisation's zone for every
  * user; when the device is elsewhere at that instant, the offset follows the time
  * ("7 Dec 2026, 09:12 UTC+1"). A calendar date (a day without a time) has no zone and is never
@@ -96,7 +96,7 @@ export function localInputOf(value: string | Date | null | undefined, zone: stri
 
 /**
  * The instant of a time typed as "2026-12-20 22:00" (or with a "T") in the organisation's zone, the
- * device's without a known zone (S-Aloha rule ORG-13); `null` when the text is not such a time.
+ * device's without a known zone (Tafarina rule ORG-13); `null` when the text is not such a time.
  */
 export function instantFromLocal(text: string, zone: string | null | undefined): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/.exec(text.trim());

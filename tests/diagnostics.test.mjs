@@ -12,7 +12,7 @@ test('a server that answers, and a valid session', async () => {
   assert.match(checks[1].detail, /demo\.user \(User\)/);
 });
 
-test('an older S-Aloha without the organisation route is still reached', async () => {
+test('an older Tafarina without the organisation route is still reached', async () => {
   const checks = await diagnose({ organisation: fail('Not found', 404), me: null }, ticks(0, 80));
   assert.equal(checks[0].ok, true);
   assert.match(checks[0].detail, /does not share its organisation/);

@@ -12,7 +12,7 @@ import { Chip } from './ui';
 import { readable } from './layout';
 
 /**
- * The form of an incident, to report one or to edit one. The choices are those of this S-Aloha:
+ * The form of an incident, to report one or to edit one. The choices are those of this Tafarina:
  * services in service, active categories, and the account's perimeters when reporting. `onSubmit`
  * sends the form; its failure is shown under the form.
  */
@@ -25,7 +25,7 @@ export function IncidentForm({ heading, backLabel, submitLabel, initial, chooseP
   choosePerimeter: boolean;
   /** Editing only: the service label of the incident when it is not a catalogue service. */
   freeService?: string | null;
-  /** Reporting by a manager: the incident can be declared major at once (S-Aloha rule INC-13). */
+  /** Reporting by a manager: the incident can be declared major at once (Tafarina rule INC-13). */
   offerMajor?: boolean;
   onSubmit: (form: NewIncident) => Promise<void>;
 }) {
@@ -83,7 +83,7 @@ export function IncidentForm({ heading, backLabel, submitLabel, initial, chooseP
 
           <Text style={styles.label}>Urgency</Text>
           <View style={styles.row}>{URGENCIES.map((v) => <Chip key={v} label={labelOf(v)} onPress={() => set({ urgency: v })} selected={form.urgency === v} />)}</View>
-          <Text style={styles.hint}>The priority is computed by S-Aloha from the impact and the urgency.</Text>
+          <Text style={styles.hint}>The priority is computed by Tafarina from the impact and the urgency.</Text>
 
           {services.length ? (
             <>

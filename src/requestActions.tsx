@@ -94,7 +94,7 @@ export function RequestActions({ record, me, transitions, onChanged, failure }: 
 }
 
 /**
- * Requalifies a request that reveals a non-standard need (S-Aloha rule REQ-12): the API creates an
+ * Requalifies a request that reveals a non-standard need (Tafarina rule REQ-12): the API creates an
  * incident or a change from it, links them, and cancels the request with the reason. The new record
  * then opens.
  */
@@ -139,7 +139,7 @@ export function RequalifyPanel({ record, onRequalified, failure }: {
           </View>
           <Text style={styles.label}>Why?</Text>
           <TextInput accessibilityLabel="Reason for the requalification" multiline onChangeText={(text) => { setReason(text); setError(''); }} placeholder="What makes the need non-standard" placeholderTextColor={colors.tertiary} style={styles.input} value={reason} />
-          <Text style={styles.hint}>S-Aloha creates the {target === 'change' ? 'change' : target === 'incident' ? 'incident' : 'record'} from this request, links them, and cancels the request with this reason.</Text>
+          <Text style={styles.hint}>Tafarina creates the {target === 'change' ? 'change' : target === 'incident' ? 'incident' : 'record'} from this request, links them, and cancels the request with this reason.</Text>
           <View style={styles.row}>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => void send()} style={({ pressed }) => [styles.button, styles.primary, (busy || pressed) && styles.dim]}>
               {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={[styles.buttonText, styles.primaryText]}>Requalify</Text>}

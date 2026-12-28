@@ -11,7 +11,7 @@ test('every status of every practice has an English label, and done statuses are
   }
 });
 
-test('the statuses are those of S-Aloha', () => {
+test('the statuses are those of Tafarina', () => {
   assert.deepEqual([...PRACTICES.requests.statuses].sort(), ['Annulée', 'Approuvée', 'Close', 'En cours', 'Rejetée', 'Satisfaite', 'Soumise']);
   assert.deepEqual([...PRACTICES.problems.statuses].sort(), ['Clos', 'En analyse', 'Erreur connue', 'Nouveau', 'Résolu']);
   assert.deepEqual([...PRACTICES.changes.statuses].sort(), ['Autorisé', 'Clos', 'Demandé', 'Mis en œuvre', 'Planifié', 'Rejeté', 'Évalué']);

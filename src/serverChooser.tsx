@@ -8,8 +8,8 @@ import { colors, radius, typography } from './theme';
 import { Chip } from './ui';
 
 /**
- * The server, on the sign-in screen: shown, and changed to another S-Aloha (typed, or one used
- * before). The new address is tried first: an S-Aloha API must answer there, or nothing changes.
+ * The server, on the sign-in screen: shown, and changed to another Tafarina (typed, or one used
+ * before). The new address is tried first: a Tafarina API must answer there, or nothing changes.
  * The choice is kept on the device, in the secure store.
  */
 export function ServerChooser({ onChanged }: { onChanged: () => void }) {
@@ -25,12 +25,12 @@ export function ServerChooser({ onChanged }: { onChanged: () => void }) {
 
   async function use() {
     if (busy) return;
-    if (!typed) { setError('Write the address of S-Aloha, as https://s-aloha.example.org.'); return; }
+    if (!typed) { setError('Write the address of Tafarina, as https://tafarina.example.org.'); return; }
     setBusy(true); setError('');
     const previous = currentServer();
     switchServer(typed);
     try {
-      // An S-Aloha API must answer there (an older one without the organisation route answers too).
+      // A Tafarina API must answer there (an older one without the organisation route answers too).
       await api.organisation();
       const next = remember(known, typed);
       setKnown(next);
@@ -56,8 +56,8 @@ export function ServerChooser({ onChanged }: { onChanged: () => void }) {
   }
   return (
     <View style={styles.panel}>
-      <Text style={styles.label}>S-Aloha server</Text>
-      <TextInput accessibilityLabel="Address of the S-Aloha server" autoCapitalize="none" autoCorrect={false} keyboardType="url" onChangeText={(value) => { setText(value); setError(''); }} onSubmitEditing={() => void use()} placeholder="https://s-aloha.example.org" placeholderTextColor={colors.tertiary} style={styles.input} value={text} />
+      <Text style={styles.label}>Tafarina server</Text>
+      <TextInput accessibilityLabel="Address of the Tafarina server" autoCapitalize="none" autoCorrect={false} keyboardType="url" onChangeText={(value) => { setText(value); setError(''); }} onSubmitEditing={() => void use()} placeholder="https://tafarina.example.org" placeholderTextColor={colors.tertiary} style={styles.input} value={text} />
       {choices.length > 1 ? <View style={styles.chips}>{choices.map((s) => <Chip key={s} label={s.replace(/^https?:\/\//, '')} onPress={() => { setText(s); setError(''); }} selected={typed === s} />)}</View> : null}
       {typed && isClearText(typed) ? <Text style={styles.warning}>This address is not encrypted (http): your password would cross the network in clear text.</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}

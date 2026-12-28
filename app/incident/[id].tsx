@@ -51,7 +51,7 @@ export default function IncidentScreen() {
       if (!mounted.current) return;
       setZone(org?.timeZone ?? null); setIncident(record); setMe(user); setError(''); setLoads((n) => n + 1);
       noteViewed(refOf('incident', record));
-      // The status graph of this S-Aloha; the one known to the app stays when it cannot be read.
+      // The status graph of this Tafarina; the one known to the app stays when it cannot be read.
       api.incidentTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setTransitions(graph); }, () => {});
       try {
         const thread = await api.comments(id);

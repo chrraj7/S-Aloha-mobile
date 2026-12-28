@@ -5,7 +5,7 @@ import { ApiError, fallbackMessage, pageOf, query, send } from '../src/http.ts';
 const json = (body, init = {}) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json', ...init.headers }, status: init.status ?? 200 });
 const transport = (fetcher, timeoutMs) => ({ baseUrl: 'https://itsm.example', fetcher, timeoutMs });
 
-test('sends the S-Aloha headers and the token, under /api', async () => {
+test('sends the Tafarina headers and the token, under /api', async () => {
   let seen;
   const answer = await send(transport(async (url, init) => { seen = { url, init }; return json([{ id: 1 }], { headers: { 'X-Total-Count': '57' } }); }), '/incidents?page=1', 'tok');
   assert.equal(seen.url, 'https://itsm.example/api/incidents?page=1');
@@ -50,7 +50,7 @@ test('a server that does not answer in time is status 0, and says so', async () 
 
 test('an answer that is not JSON (wrong address) is status 0, not a syntax error', async () => {
   await assert.rejects(send(transport(async () => new Response('<!doctype html><title>Welcome</title>', { status: 200 })), '/organisation'),
-    (e) => e instanceof ApiError && e.status === 0 && /S-Aloha API/.test(e.message));
+    (e) => e instanceof ApiError && e.status === 0 && /Tafarina API/.test(e.message));
 });
 
 test('HTTP 204 has no data', async () => {
@@ -66,7 +66,7 @@ test('a paginated answer is used as it is', () => {
   assert.deepEqual(pageOf({ data: [1, 2], total: 57 }, 3, 2), { items: [1, 2], total: 57 });
 });
 
-test('a whole register (S-Aloha without pagination) is cut here', () => {
+test('a whole register (Tafarina without pagination) is cut here', () => {
   assert.deepEqual(pageOf({ data: [1, 2, 3, 4, 5], total: null }, 2, 2), { items: [3, 4], total: 5 });
   assert.deepEqual(pageOf({ data: [1, 2, 3, 4, 5], total: null }, 4, 2), { items: [], total: 5 });
   assert.deepEqual(pageOf({ data: null, total: null }, 1, 2), { items: [], total: 0 });

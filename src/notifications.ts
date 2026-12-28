@@ -1,5 +1,5 @@
 /**
- * The notifications S-Aloha keeps for the user (`GET /api/notifications`): one per event, the 50
+ * The notifications Tafarina keeps for the user (`GET /api/notifications`): one per event, the 50
  * newest of the last 30 days, with how many are unread. The server names each event in French;
  * this module gives the English wording of those it knows and leaves the others as they are.
  *

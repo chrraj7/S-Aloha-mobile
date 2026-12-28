@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-const KEY = 'saloha_filters';
+const KEY = 'tafarina_filters';
 
 /** The kept filters as stored, read at once (a register starts with them, without a second load); `null` when none or unreadable. */
 export function readKeptFilters(): string | null {

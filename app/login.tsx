@@ -23,7 +23,7 @@ export default function LoginScreen() {
 
   useEffect(() => { void loadOrganisation().then(setOrg); }, []);
 
-  // Without any setting, the screen is exactly the S-Aloha one (ORG-02).
+  // Without any setting, the screen is exactly the Tafarina one (ORG-02).
   const logo = logoOf(org);
   const orgName = org?.name?.trim() ?? '';
   const message = org?.loginMessage?.trim() ?? '';
@@ -51,21 +51,20 @@ export default function LoginScreen() {
         {/* Scrolls when the screen is short, the keyboard is open or the organisation adds a message and contacts. */}
         <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {logo || orgName ? (
-          // Co-branding: the organisation first, S-Aloha still named (ORG-04); dark logo, else the light one (ORG-05).
+          // Co-branding: the organisation first, Tafarina still named (ORG-04); dark logo, else the light one (ORG-05).
           <View style={styles.header}>
             {logo ? <Image accessibilityLabel={orgName ? `${orgName} logo` : 'Organisation logo'} resizeMode="contain" source={{ uri: logo }} style={[styles.logo, { width: Math.min(46 * ratio, 160) }]} /> : <BrandMark size={46} />}
-            <View style={styles.headerText}>{orgName ? <Text style={styles.brand}>{orgName}</Text> : null}<Text style={styles.brandSub}>with S-Aloha</Text></View>
+            <View style={styles.headerText}>{orgName ? <Text style={styles.brand}>{orgName}</Text> : null}<Text style={styles.brandSub}>with Tafarina</Text></View>
           </View>
         ) : (
           <View style={styles.header}>
             <BrandMark size={46} />
-            <View><Text style={styles.brand}>S-Aloha</Text><Text style={styles.brandSub}>ITIL Platform</Text></View>
+            <View><Text style={styles.brand}>Tafarina</Text><Text style={styles.brandSub}>ITIL Platform</Text></View>
           </View>
         )}
         <View style={styles.intro}>
           <Text style={styles.kicker}>ITIL PLATFORM FOR IT</Text>
           <Text style={styles.title}>Manage IT service, from incidents to improvement.</Text>
-          <View style={styles.motto}><Text style={styles.mottoMg}>« Service alohan’ny zavatra rehetra »</Text><Text style={styles.mottoEn}>Service comes before everything else.</Text></View>
         </View>
         <View style={styles.card}>
           <Text style={styles.formTitle}>Sign in</Text>
@@ -112,9 +111,6 @@ const styles = StyleSheet.create({
   intro: { marginBottom: 24 },
   kicker: { color: colors.accentTeal, fontFamily: typography.body, fontSize: 11, fontWeight: '700', letterSpacing: 1.4, marginBottom: 10 },
   title: { color: colors.text, fontFamily: typography.display, fontSize: 27, fontWeight: '500', lineHeight: 35, letterSpacing: -0.5 },
-  motto: { borderLeftColor: colors.accentTeal, borderLeftWidth: 2, marginTop: 18, paddingLeft: 12 },
-  mottoMg: { color: colors.text, fontFamily: typography.body, fontSize: 14, fontStyle: 'italic' },
-  mottoEn: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, marginTop: 3 },
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.panel, borderWidth: 1, padding: 22 },
   formTitle: { color: colors.text, fontFamily: typography.display, fontSize: 20, fontWeight: '500' },
   formSubtitle: { color: colors.secondary, fontFamily: typography.body, fontSize: 13, marginBottom: 18, marginTop: 5 },

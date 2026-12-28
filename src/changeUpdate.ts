@@ -67,7 +67,7 @@ export const OUTCOMES: readonly string[] = valueList(['Réussi', 'Échoué']);
 
 /**
  * Actions offered on a change, from its status and the status graph of the API
- * (`GET /api/changes/transitions`). Authorising and rejecting are a manager's decision in S-Aloha;
+ * (`GET /api/changes/transitions`). Authorising and rejecting are a manager's decision in Tafarina;
  * the rest is offered to anyone, and the API says who may (the owner or a manager implements and closes).
  */
 export function changeActionsFor(record: PracticeRecord, me: SessionUser | null, transitions: Record<string, string[]>): ChangeAction[] {
@@ -126,7 +126,7 @@ export function changeChangesFor(key: ChangeActionKey, current: PracticeRecord, 
   }
 }
 
-/** The status graph of S-Aloha changes, used until the API has given its own. */
+/** The status graph of Tafarina changes, used until the API has given its own. */
 export const DEFAULT_CHANGE_TRANSITIONS: Record<string, string[]> = valueGraph({
   'Demandé': ['Évalué'],
   'Évalué': ['Autorisé', 'Rejeté'],

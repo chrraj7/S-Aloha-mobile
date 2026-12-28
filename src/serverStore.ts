@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { configOf, NO_SERVERS, type ServerConfig } from './servers';
 
-const KEY = 'saloha_servers';
+const KEY = 'tafarina_servers';
 
 /** The servers kept on the device; none when nothing is kept or the store cannot be read. */
 export async function loadServers(): Promise<ServerConfig> {

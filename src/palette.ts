@@ -1,6 +1,6 @@
 /**
  * The two palettes of the app. The dark one is the native equivalent of the visual tokens of
- * S-Aloha (frontend/src/styles.css); the light one keeps its accents, darkened where needed so that
+ * Tafarina (frontend/src/styles.css); the light one keeps its accents, darkened where needed so that
  * text keeps a contrast of 4.5:1 at least on its backgrounds (WCAG AA), which the tests check.
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.

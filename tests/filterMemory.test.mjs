@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkedHome, checkedRegister, keptOf, withHome, withRegister } from '../src/filterMemory.ts';
 
-const S = 'https://s-aloha.example.org';
+const S = 'https://tafarina.example.org';
 const home = { views: { mine: false, major: true, sla: false }, status: 'En cours', sort: 'priority', assignee: { id: 'GRP-SUPPORT', displayName: 'Support', type: 'Group' } };
 
 test('kept filters come back for their server only', () => {

@@ -1,11 +1,11 @@
-# Roadmap — S-Aloha Mobile
+# Roadmap — Tafarina Mobile
 
-> iOS and Android mobile application for [S-Aloha](https://github.com/chrraj7/S-Aloha), built with Expo, React Native, and TypeScript.  
+> iOS and Android mobile application for [Tafarina](https://github.com/tafarina-project/tafarina), built with Expo, React Native, and TypeScript.  
 > Current state: Active Directory authentication, secure session storage; incidents and service requests handled; problems and changes read and linked.
 
 ## Scope: the Existing API
 
-The app keeps to the S-Aloha API as it is (decision of the maintainer, 2026-12-12): no route is added or changed for it. Every entry below can be built on the routes S-Aloha already has; what would need a new or changed route is listed under [Out of Scope](#out-of-scope) and is not planned.
+The app keeps to the Tafarina API as it is (decision of the maintainer, 2026-12-12): no route is added or changed for it. Every entry below can be built on the routes Tafarina already has; what would need a new or changed route is listed under [Out of Scope](#out-of-scope) and is not planned.
 
 ## Current Status
 
@@ -17,11 +17,11 @@ The following features are already implemented:
 - Session restoration at launch, validated through `GET /api/auth/me`.
 - Warning on the home screen in the last 30 minutes of the session, from the expiry its token carries (the `exp` claim of the JWT), with "Sign in again"; the end of the session on the account screen.
 - Sign-out through `POST /api/auth/logout`.
-- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), a person or a team of the directory it is assigned to (`owner`), status filter, order (newest first, priority, status); filters and order are applied by the API, kept while an incident is open, and kept for the next session on the same server (those of every register; the search text is not kept). An open incident that is not the user's can be taken from the list ("Take it", which starts a new one, or "Assign to me"), without opening it. An S-Aloha that does not sort its register (v1.1.1) keeps newest first, and the app says so.
+- Incident register through `GET /api/incidents`, one page at a time (20 incidents, "Show more"): search by reference or title, views that combine (mine, major, SLA at risk; all), a person or a team of the directory it is assigned to (`owner`), status filter, order (newest first, priority, status); filters and order are applied by the API, kept while an incident is open, and kept for the next session on the same server (those of every register; the search text is not kept). An open incident that is not the user's can be taken from the list ("Take it", which starts a new one, or "Assign to me"), without opening it. A Tafarina that does not sort its register (v1.1.1) keeps newest first, and the app says so.
 - Incident details through `GET /api/incidents/{id}`: description, status and SLA state, assignment, affected user, classification, times and due times, resolution.
 - Comments of an incident through `GET /api/comments` and `POST /api/comments`: public comments, and work notes when the account may read and write them. One's own comment removed after a confirmation (`DELETE /api/comments/{id}`; any comment for an admin), on every record.
 - Reporting an incident through `POST /api/incidents`: title, description, impact, urgency, security mark, and the choices of the organisation (services in service, active categories, channel; perimeter when the account has several); declared major at once by a manager. Reference, status, priority and due times come from the API.
-- Editing an open or resolved incident, and a closed one for manager and admin roles (S-Aloha rule SOC-15): title, description, impact, urgency, service, category, channel, security mark. Only the fields the user changed are written over the incident as it is at that moment; a service label that is not in the catalogue is kept.
+- Editing an open or resolved incident, and a closed one for manager and admin roles (Tafarina rule SOC-15): title, description, impact, urgency, service, category, channel, security mark. Only the fields the user changed are written over the incident as it is at that moment; a service label that is not in the catalogue is kept.
 - Assigning an incident to a person or a group found through `GET /api/directory/search`; a move to another group asks for its reason.
 - Actions on an incident through `PUT /api/incidents/{id}`: take it (assign to oneself; a new incident starts), start, put on hold with its reason, resume, resolve with resolution and code, reopen with a reason, close; declare it major or take the mark back (manager and admin roles), after a confirmation. The app offers what the status graph of the API allows (`GET /api/incidents/transitions`); the API decides, and its refusal is shown.
 - Service requests, problems and changes (`GET /api/requests`, `/api/problems`, `/api/changes`): register with search, "mine", status filter and order (newest first; requests by due date, problems by priority; all by status), one page at a time; record with its fields, times and comments.
@@ -33,10 +33,10 @@ The following features are already implemented:
 - Knowledge articles (`/api/knowledge`), read and linked: register with search, "mine", status and order; the article with its content, keywords, version, publication and next review (a calendar date, shown as entered).
 - Configuration items (`/api/configuration-items`) and services (`/api/services`), read and linked: register with search, "mine", status and order; the record with its type, environment, criticality, owners, technical details, RTO and RPO, GDPR and NIS 2 marks, purchase, warranty and support dates (calendar dates, shown as entered), service hours; opened also from a link.
 - Pinned and recent records: "☆ Pin" at the top of any record; the "Pinned and recent" screen lists the pinned records, then the ten last viewed, each opening its screen; kept in the secure store, per server, with titles cut to stay small.
-- Search screen: a reference opens its record (`GET /api/links/resolve`); words search what S-Aloha indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents); "People and teams" searches the directory, and choosing someone opens the incident register filtered on them, as "Their incidents ›" does from the owner of an incident.
-- Notifications of S-Aloha (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
-- Server chosen on the sign-in screen: the one built in (`EXPO_PUBLIC_API_URL`), one used before, or a typed address (`https` assumed, `/api` added by the app); an S-Aloha API must answer there or nothing changes; an address in clear text to another machine is flagged; the choice and the last five servers are kept in the secure store and used at the next launch. Changing the server happens signed out: a session belongs to its server.
-- Connection test, on the sign-in screen ("Cannot sign in? Test the connection") and the account screen: the server address, whether an S-Aloha API answers (`GET /api/organisation`, without a session) and in how many milliseconds, whether the stored session is valid (`GET /api/auth/me`); no token or password shown.
+- Search screen: a reference opens its record (`GET /api/links/resolve`); words search what Tafarina indexes for reuse (`GET /api/search`: published articles, known errors and resolved problems, resolved incidents); "People and teams" searches the directory, and choosing someone opens the incident register filtered on them, as "Their incidents ›" does from the owner of an incident.
+- Notifications of Tafarina (`GET /api/notifications`), newest first, events in English when the app knows them; unread count on the home screen ("Inbox"); opening one marks it read and opens its record; "Mark all as read".
+- Server chosen on the sign-in screen: the one built in (`EXPO_PUBLIC_API_URL`), one used before, or a typed address (`https` assumed, `/api` added by the app); a Tafarina API must answer there or nothing changes; an address in clear text to another machine is flagged; the choice and the last five servers are kept in the secure store and used at the next launch. Changing the server happens signed out: a session belongs to its server.
+- Connection test, on the sign-in screen ("Cannot sign in? Test the connection") and the account screen: the server address, whether a Tafarina API answers (`GET /api/organisation`, without a session) and in how many milliseconds, whether the stored session is valid (`GET /api/auth/me`); no token or password shown.
 - Account screen: name, account, role, the role on each perimeter (`GET /api/perimeters`), organisation, server address, time zone, version and licence of the app, sign-out.
 - Counters at the top of the home screen: new incidents, mine in progress, SLA at risk, requests to approve, problems to qualify and changes to authorise (manager and admin roles), my requests to fulfil, my scheduled changes.
 - "My work" (`GET /api/console?limit=5`): the lists of the web console, what is assigned or due to the user (assignments, incidents at SLA risk, corrective actions, follow-ups, configuration items to verify, restoration tests, durability checks, articles, projects, problems reported) and, for managers, the steering lists (major incidents, decisions to take, problems to qualify, overdue actions and requests, agreements expiring...); five rows and the total of each, every record the app shows opening.
@@ -46,19 +46,19 @@ The following features are already implemented:
 - Tasks of a service request (`/api/requests/{id}/tasks`): open and total count, start, done, cancel, reopen while the request is not finished, add a task to an approved or running request, give an open task to a person or a group of the directory.
 - Acting on a problem, for manager and admin roles (`PUT /api/problems/{id}`, offered from the status graph `GET /api/problems/transitions`): take it, start the analysis, record the known error with its workaround, resolve with the validated root cause, close with a code allowed from its status, reopen with a reason; the API checks the conditions (a reactive problem linked to an incident, corrective actions finished...) and its refusal is shown.
 - Acting on a change (`PUT /api/changes/{id}`, from `GET /api/changes/transitions`): assess with the implementation and back-out plans, authorise or reject with a reason (manager and admin roles), schedule with the planned start and end typed in the organisation's time zone, start the implementation (actual start dated then), close with the outcome and, for an emergency or failed change, the post-implementation review (actual end dated then); the API checks the rules (a configuration item linked, not authorised by its requester, the advisory board, freeze windows...).
-- Requalifying a submitted or approved request as an incident or a change, by its requester or a manager, with the reason (`POST /api/requests/{id}/requalify`, S-Aloha rule REQ-12): the API creates the record, links it and cancels the request; the new record opens.
+- Requalifying a submitted or approved request as an incident or a change, by its requester or a manager, with the reason (`POST /api/requests/{id}/requalify`, Tafarina rule REQ-12): the API creates the record, links it and cancels the request; the new record opens.
 - Satisfaction survey of a closed request (`POST /api/requests/{id}/satisfaction`), for its requester or beneficiary: score from 1 to 5 and a comment.
 - Times in the organisation's time zone (`timeZone` from `GET /api/organisation`), with the offset when the device is elsewhere.
 - Light and dark themes (`src/palette.ts`, text contrast of 4.5:1 at least checked by the tests): the system's appearance at launch, or the one chosen on the account screen ("As the system", "Light", "Dark"), kept in the secure store and applied at the next launch; the status bar and the organisation's logo follow.
 - Back to the front after 30 seconds away at least (a call, another app, a locked screen): the home screen reads its list, counters and notifications again, a register its list, a record itself; registers show when they were last updated ("updated 21:04", in the organisation's time zone).
 - Tablets and landscape: the content of every screen keeps a readable width (760 points, 480 for the sign-in form), centred; three to five counters on a row by width; the app follows the orientation of the device (`orientation: default`).
-- Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from an S-Aloha API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
+- Network failures handled in one place: unreachable server, no answer within 20 seconds, answer that is not from a Tafarina API, HTTP errors with a readable message; an expired session returns to sign-in from every screen.
 - Unit tests of the HTTP layer, times and labels, run by the CI.
 - Organisation identity from `GET /api/organisation`, read before sign-in: logo, name, sign-in
   message and support contact on the login screen, short name in the header; nothing changes
-  when the organisation sets none or on an S-Aloha version without the route.
+  when the organisation sets none or on a Tafarina version without the route.
 - `Authorization: Bearer` and `X-S-Aloha: 1` API headers.
-- Both editions of S-Aloha: the French one (`main`) and the English one (`pub/en`), whose closed values (statuses, SLA states, impact...) are English. The edition of a server is read from its incident status graph (`GET /api/incidents/transitions`) before the first signed-in call; the app then compares, sends and filters with the server's values (`src/edition.ts`).
+- Both editions of Tafarina: the French one (`main`) and the English one (`pub/en`), whose closed values (statuses, SLA states, impact...) are English. The edition of a server is read from its incident status graph (`GET /api/incidents/transitions`) before the first signed-in call; the app then compares, sends and filters with the server's values (`src/edition.ts`).
 - Expo Router navigation with login and home screens.
 - iOS and Android identifiers configured in `app.json`.
 - iOS and Android targets through Expo; the web export is a bundling check only (no SecureStore on web).
@@ -83,7 +83,7 @@ The following features are already implemented:
 ### Other ITIL Objects
 - (Service requests: submitting, for oneself or someone else, approving, fulfilling, contesting, confirming, cancelling, tasks and their owners, requalifying, satisfaction: done.)
 - Show a problem's analyses and corrective actions; the advisory board approvals and schedule conflicts of a change (reading problems and changes, moving both through their statuses: done).
-- Respect S-Aloha server workflows and business rules.
+- Respect Tafarina server workflows and business rules.
 
 ## 2. Authentication and Account
 
@@ -93,7 +93,7 @@ The following features are already implemented:
 
 ## 3. Notifications
 
-- Local notifications on the device from the notifications of S-Aloha (reading them, with the unread count, opening the record, marking one or all as read: done), when the app reads it (in use, or refreshed in the background as the system allows).
+- Local notifications on the device from the notifications of Tafarina (reading them, with the unread count, opening the record, marking one or all as read: done), when the app reads it (in use, or refreshed in the background as the system allows).
 - Deep links to the related record.
 - Respect system permissions and user notification settings.
 - (Push notifications and preferences by priority, team, category, or event type: [out of scope](#out-of-scope).)
@@ -156,7 +156,7 @@ The following features are already implemented:
 
 - Explicit support for local self-signed servers (a native setting; several servers, kept in the secure store: done).
 - Language settings.
-- Compatibility: test the app against each S-Aloha release, then name it in the README (v1.1.1
+- Compatibility: test the app against each Tafarina release, then name it in the README (v1.1.1
   checked on 2026-12-11, v1.2.0 on 2026-12-18).
 - Privacy settings.
 - Build information (the version is on the account screen).
@@ -190,7 +190,7 @@ The following features are already implemented:
 
 ## Out of Scope
 
-These would need a new or changed route of the S-Aloha API, which the app does not ask for (see [Scope](#scope-the-existing-api)):
+These would need a new or changed route of the Tafarina API, which the app does not ask for (see [Scope](#scope-the-existing-api)):
 
 - Editing a comment (the API adds and removes comments).
 - Searching by requester or description (the API searches the reference and the title).
@@ -244,7 +244,7 @@ Before a public release, the application should:
 - support primary actions allowed by user roles;
 - restore or terminate a session reliably;
 - display network errors without misleading data;
-- show the notifications S-Aloha keeps for the user;
+- show the notifications Tafarina keeps for the user;
 - be tested on iOS and Android;
 - meet access, security, and privacy requirements;
 - have a reproducible build and publishing process;

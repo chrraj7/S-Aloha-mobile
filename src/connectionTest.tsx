@@ -6,7 +6,7 @@ import { getToken } from './session';
 import { colors, radius, typography } from './theme';
 
 /**
- * "Test the connection": whether the server answers as an S-Aloha API and how fast, then whether the
+ * "Test the connection": whether the server answers as a Tafarina API and how fast, then whether the
  * stored session is valid. Shows the address and the results, nothing sensitive (no token).
  */
 export function ConnectionTest() {

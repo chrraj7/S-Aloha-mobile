@@ -70,7 +70,7 @@ export default function RecordScreen() {
         api.problemTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setProblemTransitions(graph); }, () => {});
       }
       if (handled) {
-        // The tasks and the status graph of this S-Aloha.
+        // The tasks and the status graph of this Tafarina.
         api.requestTasks(id).then((list) => { if (mounted.current && Array.isArray(list)) setTasks(list); }, () => {});
         api.requestTransitions().then((graph) => { if (mounted.current && graph && typeof graph === 'object') setTransitions(graph); }, () => {});
       }

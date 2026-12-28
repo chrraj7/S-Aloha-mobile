@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "S-Aloha Mobile",
-    "slug": "s-aloha-mobile",
-    "scheme": "saloha",
+    "name": "Tafarina Mobile",
+    "slug": "tafarina-mobile",
+    "scheme": "tafarina",
     "version": "0.1.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
@@ -16,10 +16,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "fr.saloha.mobile"
+      "bundleIdentifier": "fr.tafarina.mobile"
     },
     "android": {
-      "package": "fr.saloha.mobile"
+      "package": "fr.tafarina.mobile"
     },
     "web": {
       "bundler": "metro"

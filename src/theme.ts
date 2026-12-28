@@ -2,7 +2,7 @@ import { Appearance } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { DARK, LIGHT, preferenceOf, themeOf, type ThemePreference } from './palette';
 
-const KEY = 'saloha_theme';
+const KEY = 'tafarina_theme';
 
 /** The preference kept on the device, read at once: every style of the app is built from the palette chosen here. */
 function readPreference(): ThemePreference {

@@ -3,7 +3,7 @@
  * for the tests in `tests/`.
  */
 
-/** Error returned by the S-Aloha API; `status` is 0 when the server gave no usable answer. */
+/** Error returned by the Tafarina API; `status` is 0 when the server gave no usable answer. */
 export class ApiError extends Error {
   readonly status: number;
 
@@ -71,7 +71,7 @@ export async function send<T>(transport: Transport, path: string, token?: string
     } catch {
       throw new ApiError(controller.signal.aborted
         ? `The API (${baseUrl}) did not answer in time. Check the network and try again.`
-        : `The server at ${baseUrl} did not answer as an S-Aloha API. Check the address.`, 0);
+        : `The server at ${baseUrl} did not answer as a Tafarina API. Check the address.`, 0);
     }
     const count = Number.parseInt(response.headers.get('X-Total-Count') ?? '', 10);
     return { data, total: Number.isFinite(count) ? count : null };
@@ -101,7 +101,7 @@ export function query(params: Record<string, string | number | null | undefined>
 export type Page<T> = { items: T[]; total: number };
 
 /**
- * The page of a register answer. An S-Aloha version without pagination ignores `page` and returns
+ * The page of a register answer. A Tafarina version without pagination ignores `page` and returns
  * the whole register, without `X-Total-Count`: the page is then cut here.
  */
 export function pageOf<T>(answer: Answer<T[]>, page: number, size: number): Page<T> {

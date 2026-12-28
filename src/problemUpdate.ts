@@ -1,7 +1,7 @@
 /**
  * What the app may do to a problem, and the body it sends. As for incidents and requests, the API
  * has no partial update: `PUT /api/problems/{id}` replaces every field, so a change is sent with all
- * the others as they were just read. Only a manager changes a problem in S-Aloha; the API checks the
+ * the others as they were just read. Only a manager changes a problem in Tafarina; the API checks the
  * perimeter and the conditions of each status (PRB-10 to PRB-13, PRB-20), and its refusal is shown.
  *
  * No React Native or Expo import: Node.js runs this file as it is, for the tests in `tests/`.
@@ -74,7 +74,7 @@ export type ProblemActionKey = 'take' | 'analyse' | 'knownError' | 'resolve' | '
 export type ProblemInput = 'workaround' | 'rootCause' | 'closureCode' | 'reopenReason';
 export type ProblemAction = { key: ProblemActionKey; label: string; input?: ProblemInput; primary?: boolean };
 
-/** Closure codes by the status the problem leaves (S-Aloha `ProblemRules.ClosureCodesFrom`). */
+/** Closure codes by the status the problem leaves (Tafarina `ProblemRules.ClosureCodesFrom`). */
 export function closureCodesFrom(status: string): string[] {
   if (status === STATUS.resolved) return [v('Corrigé')];
   if (status === STATUS.knownError) return [v('Erreur connue acceptée')];
@@ -128,7 +128,7 @@ export function problemChangesFor(key: ProblemActionKey, me: SessionUser, values
   }
 }
 
-/** The status graph of S-Aloha problems, used until the API has given its own. */
+/** The status graph of Tafarina problems, used until the API has given its own. */
 export const DEFAULT_PROBLEM_TRANSITIONS: Record<string, string[]> = valueGraph({
   Nouveau: ['En analyse', 'Clos'],
   'En analyse': ['Erreur connue', 'Résolu'],

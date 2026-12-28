@@ -1,5 +1,5 @@
 /**
- * The history of a record, from the audit journal of S-Aloha (`GET /api/audit`): who changed what,
+ * The history of a record, from the audit journal of Tafarina (`GET /api/audit`): who changed what,
  * when. The journal names actions in French and fields by their API key; this module gives their
  * English wording and leaves anything it does not know as it is.
  *

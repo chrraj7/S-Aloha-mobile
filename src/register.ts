@@ -1,7 +1,7 @@
 /**
  * Views and order of the registers. The views of the incident register combine (mine and major,
  * for instance): each is a filter of the API (`owner=me`, `major=1`, `sla=risque`), and the API
- * applies them together. The order is the API's too (`sort`); an S-Aloha that does not sort its
+ * applies them together. The order is the API's too (`sort`); a Tafarina that does not sort its
  * registers (v1.1.1 and before) answers newest first, which `inOrder` notices so that the app never
  * claims an order the list does not have.
  *
