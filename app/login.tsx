@@ -65,7 +65,6 @@ export default function LoginScreen() {
         <View style={styles.intro}>
           <Text style={styles.kicker}>ITIL PLATFORM FOR IT</Text>
           <Text style={styles.title}>Manage IT service, from incidents to improvement.</Text>
-          <View style={styles.motto}><Text style={styles.mottoMg}>« Service alohan’ny zavatra rehetra »</Text><Text style={styles.mottoEn}>Service comes before everything else.</Text></View>
         </View>
         <View style={styles.card}>
           <Text style={styles.formTitle}>Sign in</Text>
@@ -112,9 +111,6 @@ const styles = StyleSheet.create({
   intro: { marginBottom: 24 },
   kicker: { color: colors.accentTeal, fontFamily: typography.body, fontSize: 11, fontWeight: '700', letterSpacing: 1.4, marginBottom: 10 },
   title: { color: colors.text, fontFamily: typography.display, fontSize: 27, fontWeight: '500', lineHeight: 35, letterSpacing: -0.5 },
-  motto: { borderLeftColor: colors.accentTeal, borderLeftWidth: 2, marginTop: 18, paddingLeft: 12 },
-  mottoMg: { color: colors.text, fontFamily: typography.body, fontSize: 14, fontStyle: 'italic' },
-  mottoEn: { color: colors.secondary, fontFamily: typography.body, fontSize: 12, marginTop: 3 },
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.panel, borderWidth: 1, padding: 22 },
   formTitle: { color: colors.text, fontFamily: typography.display, fontSize: 20, fontWeight: '500' },
   formSubtitle: { color: colors.secondary, fontFamily: typography.body, fontSize: 13, marginBottom: 18, marginTop: 5 },
