@@ -2,8 +2,8 @@ import * as SecureStore from 'expo-secure-store';
 import { currentServer } from './api';
 import { listOf, refreshed, toggled, withFirst, type KeptList, type RecordRef } from './recent';
 
-const RECENT = 'saloha_recent';
-const PINNED = 'saloha_pinned';
+const RECENT = 'tafarina_recent';
+const PINNED = 'tafarina_pinned';
 
 function read(key: string): KeptList {
   let text: string | null = null;
