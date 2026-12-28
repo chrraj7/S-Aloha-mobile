@@ -155,7 +155,7 @@ Use HTTPS for shared and production environments. `localhost` is only suitable f
 - `src/theme.ts` chooses the palette once, when the app starts: the preference kept in the secure store (read at once), or the system's appearance (`Appearance`, with `userInterfaceStyle: automatic` in `app.json`). Every style is built from it, so a new choice on the account screen, or a change of the system's appearance, applies at the next launch; the status bar and the organisation's logo follow the theme. It also holds the radii and typography references.
 - `src/ui.tsx` holds the components shared by the screens: badge (priority, SLA state) and filter chip.
 - `src/brandMark.tsx` draws the vector emblem with `react-native-svg`.
-- `assets/s-aloha-mark.svg` is the brand icon displayed in the README. It is not currently configured as a native Expo icon.
+- `assets/tafarina-mark.svg` is the brand icon displayed in the README. It is not currently configured as a native Expo icon.
 
 The theme references Geologica and IBM Plex, but native font files are not included; compatible system fallback fonts should be provided.
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/s-aloha-mark.svg" alt="Tafarina Mobile" width="112" height="112" />
+  <img src="./assets/tafarina-mark.svg" alt="Tafarina Mobile" width="112" height="112" />
 </p>
 
 # Tafarina Mobile
