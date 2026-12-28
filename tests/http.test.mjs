@@ -9,7 +9,7 @@ test('sends the Tafarina headers and the token, under /api', async () => {
   let seen;
   const answer = await send(transport(async (url, init) => { seen = { url, init }; return json([{ id: 1 }], { headers: { 'X-Total-Count': '57' } }); }), '/incidents?page=1', 'tok');
   assert.equal(seen.url, 'https://itsm.example/api/incidents?page=1');
-  assert.equal(seen.init.headers['X-S-Aloha'], '1');
+  assert.equal(seen.init.headers['X-Tafarina'], '1');
   assert.equal(seen.init.headers.Authorization, 'Bearer tok');
   assert.equal(seen.init.headers['Content-Type'], undefined);
   assert.deepEqual(answer, { data: [{ id: 1 }], total: 57 });

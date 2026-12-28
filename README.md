@@ -62,7 +62,7 @@ Tafarina Mobile is an Expo client for finding, reading and handling incidents fr
 - Read the data again when the app comes back to the front after 30 seconds away (a call, another app); registers say when they were last updated.
 - Show every time in the organisation's time zone, with the offset when the device is elsewhere.
 - Show the organisation's identity (logo, name, sign-in message, support contact) from `GET /api/organisation`, read before sign-in; unchanged when none is set or on Tafarina v1.1.1, which does not have it (v1.2.0 does).
-- Send the `Authorization: Bearer` and `X-S-Aloha: 1` headers with API calls.
+- Send the `Authorization: Bearer` and `X-Tafarina: 1` headers with API calls.
 
 ## Compatibility
 
